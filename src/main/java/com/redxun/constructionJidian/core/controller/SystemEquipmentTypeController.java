@@ -1,0 +1,36 @@
+package com.redxun.constructionJidian.core.controller;
+
+import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.base.db.BaseService;
+import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
+import com.redxun.constructionJidian.core.service.SystemEquipmentTypeServiceImpl;
+import com.redxun.web.controller.BaseController;
+import io.swagger.annotations.Api;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Slf4j
+@RestController
+@RequestMapping("/constructionJidian/core/systemEquipmentType")
+@Api(tags = "系统与设备类型")
+@ClassDefine(title = "系统与设备类型", alias = "SystemEquipmentTypeController", path = "/constructionJidian/core/systemEquipmentType", packages = "core", packageName = "子系统名称")
+public class SystemEquipmentTypeController extends BaseController<SystemEquipmentType> {
+
+    @Autowired
+    SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
+
+
+    @Override
+    public BaseService getBaseService() {
+        return systemEquipmentTypeService;
+    }
+
+    @Override
+    public String getComment() {
+        return "系统与设备类型";
+    }
+
+}
+

@@ -1,4 +1,3 @@
-
 /**
  * <pre>
  *
@@ -21,23 +20,21 @@ import com.redxun.common.base.entity.BaseExtEntity;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import java.util.ArrayList;
-import java.util.List;
 
 
 @Setter
 @Getter
 @Accessors(chain = true)
 @TableName(value = "w_nest_config")
-public class NestConfig  extends BaseExtEntity<java.lang.String> {
+public class NestConfig extends BaseExtEntity<java.lang.String> {
 
     @JsonCreator
     public NestConfig() {
     }
 
     //主键
-    @TableId(value = "ID_",type = IdType.INPUT)
-	private String id;
+    @TableId(value = "ID_", type = IdType.INPUT)
+    private String id;
     //项目id
     @TableField(value = "PROJECT_ID_")
     private String projectId;
@@ -58,13 +55,13 @@ public class NestConfig  extends BaseExtEntity<java.lang.String> {
 
     @Override
     public void setPkId(String pkId) {
-        this.id=pkId;
+        this.id = pkId;
     }
 
 
     /**
-    生成子表属性的Array List
-    */
+     生成子表属性的Array List
+     */
 
 }
 

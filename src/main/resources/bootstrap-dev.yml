@@ -1,0 +1,10 @@
+nacos:
+  address: 10.199.209.134:8848
+  namespace: local
+  password: hdwadevnacos
+spring:
+  cloud:
+    nacos:
+      discovery:
+        #是否注册到nacos注册中心中，默认为true（注册）
+        register-enabled: false

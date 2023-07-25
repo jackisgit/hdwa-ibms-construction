@@ -1,0 +1,4 @@
+nacos:
+  address: 10.199.87.109:8848
+  namespace: local
+  password: hdwadevnacos

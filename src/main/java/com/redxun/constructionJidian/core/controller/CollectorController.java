@@ -1,4 +1,3 @@
-
 package com.redxun.constructionJidian.core.controller;
 
 import com.redxun.common.annotation.ClassDefine;
@@ -34,7 +33,7 @@ public class CollectorController extends BaseController<Collector> {
     }
 
     @RequestMapping("/test")
-    public String test(){
+    public String test() {
         return "test";
     }
 

@@ -1,4 +1,4 @@
-package com.redxun.constructionJidian.config;
+package com.redxun.demo.config;
 
 
 import org.springframework.context.annotation.Bean;
@@ -38,7 +38,7 @@ public class ClientWebsecurityConfigurer extends WebSecurityConfigurerAdapter {
     public void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                .antMatchers("/", "/login", "/constructionJidian/**", "/restApi/**", "/executor/**",
+                .antMatchers("/", "/login", "/demo/**", "/restApi/**", "/executor/**",
                         "/actuator/**", "/wxent/**", "/dd/**",
                         "/global/**", "/druid/**", "/v2/api-docs/**", "/test").permitAll()
                 .anyRequest().authenticated()

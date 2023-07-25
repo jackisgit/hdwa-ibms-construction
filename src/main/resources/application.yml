@@ -1,5 +1,3 @@
-
-
 defaultDs:
   string:
     url: ${constructionJidian.datasource.url:jdbc:mysql://10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=GMT%2B8}
@@ -55,8 +53,8 @@ redxun:
   #聚合文档
   swagger:
     enabled: true
-    title: demo项目
-    description: demo接口文档
+    title: 项目构建机电
+    description: ${redxun.swagger.title}接口文档
     version: 1.0
     base-package: com.redxun.construtionJidian.core.controller
   cache-manager:
@@ -83,7 +81,7 @@ seata:
       application: seata-server
       namespace: ${nacos.namespace:local}
       server-addr: ${nacos.address:10.199.209.134:8848}
-      group : DEFAULT_GROUP
+      group: DEFAULT_GROUP
       userName:
       password:
 

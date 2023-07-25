@@ -1,4 +1,3 @@
-
 /**
  * <pre>
  *
@@ -21,23 +20,21 @@ import com.redxun.common.base.entity.BaseExtEntity;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import java.util.ArrayList;
-import java.util.List;
 
 
 @Setter
 @Getter
 @Accessors(chain = true)
 @TableName(value = "w_collector")
-public class Collector  extends BaseExtEntity<java.lang.String> {
+public class Collector extends BaseExtEntity<java.lang.String> {
 
     @JsonCreator
     public Collector() {
     }
 
     //主键
-    @TableId(value = "ID_",type = IdType.INPUT)
-	private String id;
+    @TableId(value = "ID_", type = IdType.INPUT)
+    private String id;
 
     //采集器编号​
     @TableField(value = "CODE_")
@@ -53,13 +50,13 @@ public class Collector  extends BaseExtEntity<java.lang.String> {
 
     @Override
     public void setPkId(String pkId) {
-        this.id=pkId;
+        this.id = pkId;
     }
 
 
     /**
-    生成子表属性的Array List
-    */
+     生成子表属性的Array List
+     */
 
 }
 
