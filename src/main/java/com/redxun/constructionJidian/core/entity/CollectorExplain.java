@@ -39,36 +39,12 @@ public class CollectorExplain extends BaseExtEntity<java.lang.String> {
     //​采集器编码
     @TableField(value = "CODE_")
     private String code;
-    //公司ID
-    @TableField(value = "COMPANY_ID_")
-    private String companyId;
-    //创建人名称
-    @TableField(value = "CREATE_BY_NAME")
-    private String createByName;
-    //流程实例ID
-    @TableField(value = "INST_ID_")
-    private String instId;
-    //状态
-    @TableField(value = "INST_STATUS_")
-    private String instStatus;
     //采集器名称
     @TableField(value = "NAME_")
     private String name;
-    //父ID
-    @TableField(value = "PARENT_ID_")
-    private String parentId;
-    //外键
-    @TableField(value = "REF_ID_")
-    private String refId;
     //备注
     @TableField(value = "REMARK_")
     private String remark;
-    //更新人名称
-    @TableField(value = "UPDATE_BY_NAME")
-    private String updateByName;
-    //版本号
-    @TableField(value = "UPDATE_VERSION_")
-    private Long updateVersion;
 
 
     @Override

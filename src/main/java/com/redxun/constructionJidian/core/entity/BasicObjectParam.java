@@ -39,21 +39,9 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     //采集器编号，如果为空则向上查找。点位→(设备→)系统
     @TableField(value = "COLLECT_CODE_")
     private String collectCode;
-    //公司ID
-    @TableField(value = "COMPANY_ID_")
-    private String companyId;
-    //创建人名称
-    @TableField(value = "CREATE_BY_NAME")
-    private String createByName;
     //是否计算
     @TableField(value = "IF_CALC_")
     private String ifCalc;
-    //流程实例ID
-    @TableField(value = "INST_ID_")
-    private String instId;
-    //状态
-    @TableField(value = "INST_STATUS_")
-    private String instStatus;
     //设备id
     @TableField(value = "OBJECT_ID_")
     private String objectId;
@@ -78,18 +66,6 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     //点位名称
     @TableField(value = "PARAM_NAME_")
     private String paramName;
-    //父ID
-    @TableField(value = "PARENT_ID_")
-    private String parentId;
-    //外键
-    @TableField(value = "REF_ID_")
-    private String refId;
-    //更新人名称
-    @TableField(value = "UPDATE_BY_NAME")
-    private String updateByName;
-    //版本号
-    @TableField(value = "UPDATE_VERSION_")
-    private Long updateVersion;
 
 
     @Override

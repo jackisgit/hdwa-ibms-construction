@@ -39,7 +39,6 @@ public class SystemEquipmentType extends BaseExtEntity<java.lang.String> {
     //编码
     @TableField(value = "CLASS_CODE_")
     private String classCode;
-    private String instStatus;
     //名称
     @TableField(value = "NAME_")
     private String name;

@@ -35,50 +35,18 @@ public class BasicRelation extends BaseExtEntity<java.lang.String> {
     //主键id
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
-    //公司ID
-    @TableField(value = "COMPANY_ID_")
-    private String companyId;
-    //创建人名称
-    @TableField(value = "CREATE_BY_NAME")
-    private String createByName;
-    //图id
-    @TableField(value = "GRAPH_CODE_")
-    private String graphCode;
-    //流程实例ID
-    @TableField(value = "INST_ID_")
-    private String instId;
-    //状态
-    @TableField(value = "INST_STATUS_")
-    private String instStatus;
     //主对象
     @TableField(value = "OBJECT_FROM_")
     private String objectFrom;
     //从对象
     @TableField(value = "OBJECT_TO_")
     private String objectTo;
-    //父ID
-    @TableField(value = "PARENT_ID_")
-    private String parentId;
     //项目id
     @TableField(value = "PROJECT_ID_")
     private String projectId;
-    //外键
-    @TableField(value = "REF_ID_")
-    private String refId;
     //关系类型
     @TableField(value = "REL_CODE_")
     private String relCode;
-    //状态
-    @TableField(value = "STATUS_")
-    private Integer status;
-    //更新人名称
-    @TableField(value = "UPDATE_BY_NAME")
-    private String updateByName;
-    //版本号
-    @TableField(value = "UPDATE_VERSION_")
-    private Long updateVersion;
-
 
     @Override
     public String getPkId() {

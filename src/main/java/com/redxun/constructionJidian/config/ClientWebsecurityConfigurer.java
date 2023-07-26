@@ -38,9 +38,9 @@ public class ClientWebsecurityConfigurer extends WebSecurityConfigurerAdapter {
     public void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                .antMatchers("/", "/login", "/demo/**", "/restApi/**", "/executor/**",
+                .antMatchers("/**", "/login", "/demo/**", "/restApi/**", "/executor/**",
                         "/actuator/**", "/wxent/**", "/dd/**",
-                        "/global/**", "/druid/**", "/v2/api-docs/**", "/test").permitAll()
+                        "/global/**", "/druid/**", "/v2/api-docs/**", "/constructionJidian/**").permitAll()
                 .anyRequest().authenticated()
                 .withObjectPostProcessor(urlObjectPostProcessor());
 

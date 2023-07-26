@@ -1,16 +1,16 @@
 defaultDs:
   string:
-    url: ${constructionJidian.datasource.url:jdbc:mysql://10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=GMT%2B8}
-    username: ${constructionJidian.datasource.username:root}
-    password: ${constructionJidian.datasource.password:123456}
-    driverClassName: ${constructionJidian.datasource.driver:com.mysql.jdbc.Driver}
-    connection-init-sqls: ${constructionJidian.datasource.connection}
-    validationQuery: ${constructionJidian.datasource.vaildQuery:select 1}
+    url: ${construction-jidian.datasource.url:jdbc:mysql://10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=GMT%2B8}
+    username: ${construction-jidian.datasource.username:root}
+    password: ${construction-jidian.datasource.password:123456}
+    driverClassName: ${construction-jidian.datasource.driver:com.mysql.jdbc.Driver}
+    connection-init-sqls: ${construction-jidian.datasource.connection}
+    validationQuery: ${construction-jidian.datasource.vaildQuery:select 1}
     filters: stat
   int:
-    initialSize: ${constructionJidian.datasource.minSize:20}
-    minIdle: ${constructionJidian.datasource.minSize:20}
-    maxActive: ${constructionJidian.datasource.maxSize:20}
+    initialSize: ${construction-jidian.datasource.minSize:20}
+    minIdle: ${construction-jidian.datasource.minSize:20}
+    maxActive: ${construction-jidian.datasource.maxSize:20}
     maxPoolPreparedStatementPerConnectionSize: 20
   long:
     maxWait: 60000
@@ -56,7 +56,7 @@ redxun:
     title: 项目构建机电
     description: ${redxun.swagger.title}接口文档
     version: 1.0
-    base-package: com.redxun.construtionJidian.core.controller
+    base-package: com.redxun.constructionJidian.core.controller
   cache-manager:
     configs:
       - key: menu

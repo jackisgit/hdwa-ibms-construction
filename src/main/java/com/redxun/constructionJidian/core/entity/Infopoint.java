@@ -42,15 +42,9 @@ public class Infopoint extends BaseExtEntity<java.lang.String> {
     //信息点编码,同类型下唯一,标准驼峰格式
     @TableField(value = "CODE_")
     private String code;
-    //公司ID
-    @TableField(value = "COMPANY_ID_")
-    private String companyId;
     //项目构建是否显示
     @TableField(value = "CONTRUCTION_SHOW_")
     private Integer contructionShow;
-    //创建人名称
-    @TableField(value = "CREATE_BY_NAME")
-    private String createByName;
     //数据源取值范围/枚举值清单等,根据dataType有不同的内容
     @TableField(value = "DATA_SOURCE_")
     private String dataSource;
@@ -69,24 +63,12 @@ public class Infopoint extends BaseExtEntity<java.lang.String> {
     //慧云是否显示
     @TableField(value = "HUIYUN_SHOW_")
     private Integer huiyunShow;
-    //流程实例ID
-    @TableField(value = "INST_ID_")
-    private String instId;
-    //状态
-    @TableField(value = "INST_STATUS_")
-    private String instStatus;
     //信息点名称
     @TableField(value = "NAME_")
     private String name;
-    //父ID
-    @TableField(value = "PARENT_ID_")
-    private String parentId;
     //项目id
     @TableField(value = "PROJECT_ID_")
     private String projectId;
-    //外键
-    @TableField(value = "REF_ID_")
-    private String refId;
     //排序
     @TableField(value = "SORT_")
     private Integer sort;
@@ -99,12 +81,6 @@ public class Infopoint extends BaseExtEntity<java.lang.String> {
     //单位
     @TableField(value = "UNIT_")
     private String unit;
-    //更新人名称
-    @TableField(value = "UPDATE_BY_NAME")
-    private String updateByName;
-    //版本号
-    @TableField(value = "UPDATE_VERSION_")
-    private Long updateVersion;
 
 
     @Override

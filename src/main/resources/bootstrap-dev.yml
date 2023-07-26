@@ -7,4 +7,4 @@ spring:
     nacos:
       discovery:
         #是否注册到nacos注册中心中，默认为true（注册）
-        register-enabled: false
+        register-enabled: true

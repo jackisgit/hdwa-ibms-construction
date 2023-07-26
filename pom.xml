@@ -8,10 +8,10 @@
     </parent>
 
     <packaging>jar</packaging>
-    <artifactId>jpaas-construction-jidian</artifactId>
+    <artifactId>construction-jidian</artifactId>
     <version>1.0.0-R20230724</version>
     <description>demo项目</description>
-    <name>jpaas-construction-jidian-${version}</name>
+    <name>construction-jidian-${version}</name>
 
     <properties>
         <revision>6.7.0-SNAPSHOT</revision>
@@ -263,7 +263,7 @@
                             <!--一定要找对目录，否则jar找不到依赖lib，前边加../是因为jar在bin下，而bin与lib是平级目录-->
                             <classpathPrefix>../lib</classpathPrefix>
                             <!--指定jar启动入口类 -->
-                            <mainClass>com.redxun.JpaasUserApplication</mainClass>
+                            <mainClass>com.redxun.ConstructionJidianApplication</mainClass>
                         </manifest>
                         <manifestEntries>
                             <!-- 假如这个项目可能要引入一些外部资源，但是你打包的时候并不想把 这些资源文件打进包里面，这个时候你必须在
@@ -332,6 +332,6 @@
             </plugin>
 
         </plugins>
-        <finalName>${project.artifactId}</finalName>
+        <finalName>${project.name}</finalName>
     </build>
 </project>

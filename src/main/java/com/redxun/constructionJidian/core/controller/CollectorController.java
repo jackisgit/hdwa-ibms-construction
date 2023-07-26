@@ -2,6 +2,7 @@ package com.redxun.constructionJidian.core.controller;
 
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.Collector;
 import com.redxun.constructionJidian.core.service.CollectorServiceImpl;
 import com.redxun.web.controller.BaseController;
@@ -21,6 +22,9 @@ public class CollectorController extends BaseController<Collector> {
     @Autowired
     CollectorServiceImpl collectorService;
 
+    @Autowired
+    private ConsructionJidianClient consructionJidianClient;
+
 
     @Override
     public BaseService getBaseService() {
@@ -34,6 +38,11 @@ public class CollectorController extends BaseController<Collector> {
 
     @RequestMapping("/test")
     public String test() {
+        try {
+            JsonResult all = consructionJidianClient.getAll();
+        } catch (Exception e) {
+            log.error("访问异常", e);
+        }
         return "test";
     }
 
