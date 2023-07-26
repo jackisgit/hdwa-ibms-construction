@@ -1,11 +1,10 @@
-
 /**
  * <pre>
  *
  * 描述：对象实例表实体类定义
  * 表:w_basic_object
  * 作者：孙率众
- * 邮箱: 
+ * 邮箱:
  * 日期:2023-07-25 17:01:27
  * 版权：万达
  * </pre>
@@ -21,23 +20,21 @@ import com.redxun.common.base.entity.BaseExtEntity;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import java.util.ArrayList;
-import java.util.List;
 
 
 @Setter
 @Getter
 @Accessors(chain = true)
 @TableName(value = "w_basic_object")
-public class BasicObject  extends BaseExtEntity<java.lang.String> {
+public class BasicObject extends BaseExtEntity<java.lang.String> {
 
     @JsonCreator
     public BasicObject() {
     }
 
     //ID_
-    @TableId(value = "ID_",type = IdType.INPUT)
-	private String id;
+    @TableId(value = "ID_", type = IdType.INPUT)
+    private String id;
 
     //对象类型编码
     @TableField(value = "CLASS_CODE_")
@@ -83,7 +80,6 @@ public class BasicObject  extends BaseExtEntity<java.lang.String> {
     private String xkzxName;
 
 
-
     @Override
     public String getPkId() {
         return id;
@@ -91,13 +87,13 @@ public class BasicObject  extends BaseExtEntity<java.lang.String> {
 
     @Override
     public void setPkId(String pkId) {
-        this.id=pkId;
+        this.id = pkId;
     }
 
 
     /**
-    生成子表属性的Array List
-    */
+     生成子表属性的Array List
+     */
 
 }
 

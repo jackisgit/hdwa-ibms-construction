@@ -3,41 +3,43 @@
 <mapper namespace="com.redxun.constructionJidian.core.mapper.InfopointMapper">
 
     <resultMap id="Infopoint" type="com.redxun.constructionJidian.core.entity.Infopoint">
-                <id property="id" column="ID_" jdbcType="VARCHAR"/>
-                <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
-                <result property="code" column="CODE_" jdbcType="VARCHAR"/>
-                <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
-                <result property="contructionShow" column="CONTRUCTION_SHOW_" jdbcType="NUMERIC"/>
-                <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
-                <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
-                <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
-                <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="dataSource" column="DATA_SOURCE_" jdbcType="VARCHAR"/>
-                <result property="dataType" column="DATA_TYPE_" jdbcType="VARCHAR"/>
-                <result property="dmp" column="DMP_" jdbcType="NUMERIC"/>
-                <result property="gnh" column="GNH_" jdbcType="NUMERIC"/>
-                <result property="huiyunBatchControlShow" column="HUIYUN_BATCH_CONTROL_SHOW_" jdbcType="NUMERIC"/>
-                <result property="huiyunShow" column="HUIYUN_SHOW_" jdbcType="NUMERIC"/>
-                <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
-                <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
-                <result property="name" column="NAME_" jdbcType="VARCHAR"/>
-                <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
-                <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
-                <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
-                <result property="sort" column="SORT_" jdbcType="NUMERIC"/>
-                <result property="system" column="SYSTEM_" jdbcType="VARCHAR"/>
-                <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
-                <result property="type" column="TYPE_" jdbcType="VARCHAR"/>
-                <result property="unit" column="UNIT_" jdbcType="VARCHAR"/>
-                <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
-                <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
-                <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
+        <id property="id" column="ID_" jdbcType="VARCHAR"/>
+        <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
+        <result property="code" column="CODE_" jdbcType="VARCHAR"/>
+        <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
+        <result property="contructionShow" column="CONTRUCTION_SHOW_" jdbcType="NUMERIC"/>
+        <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
+        <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
+        <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
+        <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="dataSource" column="DATA_SOURCE_" jdbcType="VARCHAR"/>
+        <result property="dataType" column="DATA_TYPE_" jdbcType="VARCHAR"/>
+        <result property="dmp" column="DMP_" jdbcType="NUMERIC"/>
+        <result property="gnh" column="GNH_" jdbcType="NUMERIC"/>
+        <result property="huiyunBatchControlShow" column="HUIYUN_BATCH_CONTROL_SHOW_" jdbcType="NUMERIC"/>
+        <result property="huiyunShow" column="HUIYUN_SHOW_" jdbcType="NUMERIC"/>
+        <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
+        <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
+        <result property="name" column="NAME_" jdbcType="VARCHAR"/>
+        <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
+        <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
+        <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
+        <result property="sort" column="SORT_" jdbcType="NUMERIC"/>
+        <result property="system" column="SYSTEM_" jdbcType="VARCHAR"/>
+        <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
+        <result property="type" column="TYPE_" jdbcType="VARCHAR"/>
+        <result property="unit" column="UNIT_" jdbcType="VARCHAR"/>
+        <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
+        <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
     </resultMap>
 
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.Infopoint" parameterType="java.util.Map">
-        select CLASS_CODE_,CODE_,COMPANY_ID_,CONTRUCTION_SHOW_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DATA_TYPE_,DMP_,GNH_,HUIYUN_BATCH_CONTROL_SHOW_,HUIYUN_SHOW_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SORT_,SYSTEM_,TENANT_ID_,TYPE_,UNIT_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_ from w_infopoint
+        select
+        CLASS_CODE_,CODE_,COMPANY_ID_,CONTRUCTION_SHOW_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DATA_TYPE_,DMP_,GNH_,HUIYUN_BATCH_CONTROL_SHOW_,HUIYUN_SHOW_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SORT_,SYSTEM_,TENANT_ID_,TYPE_,UNIT_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        from w_infopoint
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
                 ${w.whereSql}
@@ -47,7 +49,7 @@
             ORDER BY ${w.orderBySql}
         </if>
         <if test="@rx.Ognl@isEmpty(w.orderBySql)">
-            ORDER BY  ID_ DESC
+            ORDER BY ID_ DESC
         </if>
     </select>
 

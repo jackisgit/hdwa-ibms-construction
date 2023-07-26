@@ -70,7 +70,7 @@ public class BasicRelation extends BaseExtEntity<java.lang.String> {
     @TableField(value = "REL_CODE_")
     private String relCode;
     //状态
-    @TableField(value = "STATUS")
+    @TableField(value = "STATUS_")
     private Integer status;
     //更新人名称
     @TableField(value = "UPDATE_BY_NAME")

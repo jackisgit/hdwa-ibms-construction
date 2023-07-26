@@ -1,11 +1,10 @@
-
 /**
  * <pre>
  *
  * 描述：对象点位（系统、空间、设备）实体类定义
  * 表:w_basic_object_param
  * 作者：孙率众
- * 邮箱: 
+ * 邮箱:
  * 日期:2023-07-25 17:01:27
  * 版权：万达
  * </pre>
@@ -21,23 +20,21 @@ import com.redxun.common.base.entity.BaseExtEntity;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import java.util.ArrayList;
-import java.util.List;
 
 
 @Setter
 @Getter
 @Accessors(chain = true)
 @TableName(value = "w_basic_object_param")
-public class BasicObjectParam  extends BaseExtEntity<java.lang.String> {
+public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
 
     @JsonCreator
     public BasicObjectParam() {
     }
 
     //主键
-    @TableId(value = "ID_",type = IdType.INPUT)
-	private String id;
+    @TableId(value = "ID_", type = IdType.INPUT)
+    private String id;
 
     //采集器编号，如果为空则向上查找。点位→(设备→)系统
     @TableField(value = "COLLECT_CODE_")
@@ -95,7 +92,6 @@ public class BasicObjectParam  extends BaseExtEntity<java.lang.String> {
     private Long updateVersion;
 
 
-
     @Override
     public String getPkId() {
         return id;
@@ -103,13 +99,13 @@ public class BasicObjectParam  extends BaseExtEntity<java.lang.String> {
 
     @Override
     public void setPkId(String pkId) {
-        this.id=pkId;
+        this.id = pkId;
     }
 
 
     /**
-    生成子表属性的Array List
-    */
+     生成子表属性的Array List
+     */
 
 }
 

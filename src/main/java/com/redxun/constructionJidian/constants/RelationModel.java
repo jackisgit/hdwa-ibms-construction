@@ -13,9 +13,12 @@ import java.util.List;
  */
 public enum RelationModel {
 
-    BD2FL("Bd2Fl", "建筑下的楼层", "ArchSubset"), BD2SP("Bd2Sp", "建筑下的空间", "ArchSubset"), FL2SP("Fl2Sp", "楼层下的空间", "ArchSubset"), EQCTRL("EqCtrl", "设备控制设备", "MechCtrl"),
-    EQ2SP("Eq2Sp", "设备服务空间", "MechInArch"), EQ2BD("Eq2Bd", "设备所在建筑", "MechInArch"), EQ2FL("Eq2Fl", "设备所在楼层", "MechInArch"), SY2BD("Sy2Bd", "系统所在建筑", "MechInArch"),
-    SP2SY("Sp2Sy", "空间所属系统", "MechInArch"), EQNORMAL("EqNormal", "照明配电箱供电照明控制模块", "MechPower"), SY2EQ("Sy2Eq", "系统下的设备", "MechSubset");
+    BD2FL("Bd2Fl", "建筑下的楼层", "ArchSubset"), BD2SP("Bd2Sp", "建筑下的空间", "ArchSubset"),
+    FL2SP("Fl2Sp", "楼层下的空间", "ArchSubset"), EQCTRL("EqCtrl", "设备控制设备", "MechCtrl"),
+    EQ2SP("Eq2Sp", "设备服务空间", "MechInArch"), EQ2BD("Eq2Bd", "设备所在建筑", "MechInArch"),
+    EQ2FL("Eq2Fl", "设备所在楼层", "MechInArch"), SY2BD("Sy2Bd", "系统所在建筑", "MechInArch"),
+    SP2SY("Sp2Sy", "空间所属系统", "MechInArch"), EQNORMAL("EqNormal", "照明配电箱供电照明控制模块", "MechPower"),
+    SY2EQ("Sy2Eq", "系统下的设备", "MechSubset");
 
     /**
      * 关系编码
