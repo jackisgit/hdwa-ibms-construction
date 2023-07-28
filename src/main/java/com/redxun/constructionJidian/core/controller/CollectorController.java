@@ -22,10 +22,6 @@ public class CollectorController extends BaseController<Collector> {
     @Autowired
     CollectorServiceImpl collectorService;
 
-    @Autowired
-    private ConsructionJidianClient consructionJidianClient;
-
-
     @Override
     public BaseService getBaseService() {
         return collectorService;
@@ -34,16 +30,6 @@ public class CollectorController extends BaseController<Collector> {
     @Override
     public String getComment() {
         return "采集器管理";
-    }
-
-    @RequestMapping("/test")
-    public String test() {
-        try {
-            JsonResult all = consructionJidianClient.getAll();
-        } catch (Exception e) {
-            log.error("访问异常", e);
-        }
-        return "test";
     }
 
 }
