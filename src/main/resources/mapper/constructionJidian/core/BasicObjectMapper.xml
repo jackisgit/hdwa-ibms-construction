@@ -17,7 +17,6 @@
         <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
-        <result property="status" column="STATUS_" jdbcType="NUMERIC"/>
         <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
         <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
         <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
@@ -29,7 +28,7 @@
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.BasicObject" parameterType="java.util.Map">
         select
-        CLASS_CODE_,CODE_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,STATUS_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,XKZX_NAME_
+        CLASS_CODE_,CODE_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,XKZX_NAME_
         from w_basic_object
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

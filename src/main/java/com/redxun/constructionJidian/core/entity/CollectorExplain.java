@@ -5,7 +5,7 @@
  * 表:w_collector_explain
  * 作者：孙率众
  * 邮箱:
- * 日期:2023-07-25 16:22:27
+ * 日期:2023-07-31 19:04:50
  * 版权：万达
  * </pre>
  */
@@ -39,12 +39,34 @@ public class CollectorExplain extends BaseExtEntity<java.lang.String> {
     //​采集器编码
     @TableField(value = "CODE_")
     private String code;
+
+    //创建人名称
+    @TableField(value = "CREATE_BY_NAME")
+    private String createByName;
+    //流程实例ID
+    @TableField(value = "INST_ID_")
+    private String instId;
+    //状态
+    @TableField(value = "INST_STATUS_")
+    private String instStatus;
     //采集器名称
     @TableField(value = "NAME_")
     private String name;
+    //父ID
+    @TableField(value = "PARENT_ID_")
+    private String parentId;
+    //外键
+    @TableField(value = "REF_ID_")
+    private String refId;
     //备注
     @TableField(value = "REMARK_")
     private String remark;
+    //更新人名称
+    @TableField(value = "UPDATE_BY_NAME")
+    private String updateByName;
+    //版本号
+    @TableField(value = "UPDATE_VERSION_")
+    private Long updateVersion;
 
 
     @Override

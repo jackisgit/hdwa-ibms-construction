@@ -2,7 +2,6 @@ package com.redxun.constructionJidian.core.controller;
 
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
-import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.Collector;
 import com.redxun.constructionJidian.core.service.CollectorServiceImpl;
 import com.redxun.web.controller.BaseController;

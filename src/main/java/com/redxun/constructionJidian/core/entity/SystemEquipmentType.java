@@ -5,7 +5,7 @@
  * 表:w_system_equipment_type
  * 作者：孙率众
  * 邮箱:
- * 日期:2023-07-24 19:59:36
+ * 日期:2023-07-31 19:04:50
  * 版权：万达
  * </pre>
  */
@@ -39,15 +39,37 @@ public class SystemEquipmentType extends BaseExtEntity<java.lang.String> {
     //编码
     @TableField(value = "CLASS_CODE_")
     private String classCode;
+
+    //创建人名称
+    @TableField(value = "CREATE_BY_NAME")
+    private String createByName;
+    //是否参与构建树，默认1参与
+    @TableField(value = "IF_TREE_")
+    private Integer ifTree;
+    //流程实例ID
+    @TableField(value = "INST_ID_")
+    private String instId;
+    //状态
+    @TableField(value = "INST_STATUS_")
+    private String instStatus;
     //名称
     @TableField(value = "NAME_")
     private String name;
     //父ID
     @TableField(value = "PARENT_ID_")
     private String parentId;
+    //外键
+    @TableField(value = "REF_ID_")
+    private String refId;
     //类型
     @TableField(value = "TYPE_")
     private String type;
+    //更新人名称
+    @TableField(value = "UPDATE_BY_NAME")
+    private String updateByName;
+    //版本号
+    @TableField(value = "UPDATE_VERSION_")
+    private Long updateVersion;
     //信科中心编码
     @TableField(value = "XKZX_CODE_")
     private String xkzxCode;

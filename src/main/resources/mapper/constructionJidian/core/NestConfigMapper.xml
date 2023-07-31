@@ -15,7 +15,6 @@
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
         <result property="subsystemCode" column="SUBSYSTEM_CODE_" jdbcType="VARCHAR"/>
-        <result property="subsystemName" column="SUBSYSTEM_NAME_" jdbcType="VARCHAR"/>
         <result property="subsystemUrl" column="SUBSYSTEM_URL_" jdbcType="VARCHAR"/>
         <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
         <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
@@ -27,7 +26,7 @@
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.NestConfig" parameterType="java.util.Map">
         select
-        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,PARENT_ID_,PROJECT_ID_,REF_ID_,SUBSYSTEM_CODE_,SUBSYSTEM_NAME_,SUBSYSTEM_URL_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,PARENT_ID_,PROJECT_ID_,REF_ID_,SUBSYSTEM_CODE_,SUBSYSTEM_URL_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_nest_config
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

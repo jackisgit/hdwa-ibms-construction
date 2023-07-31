@@ -9,9 +9,9 @@
 
     <packaging>jar</packaging>
     <artifactId>construction-jidian</artifactId>
-    <version>1.0.0-R20230724</version>
+    <version>1.0.0-R20230728</version>
     <description>demo项目</description>
-    <name>construction-jidian-${version}</name>
+    <name>construction-jidian</name>
 
     <properties>
         <revision>6.7.0-SNAPSHOT</revision>
@@ -190,6 +190,32 @@
             <artifactId>jpaas-job-spring-boot-starter</artifactId>
         </dependency>
 
+        <!-- easypoi 核销包 -->
+        <dependency>
+            <groupId>cn.afterturn</groupId>
+            <artifactId>easypoi-base</artifactId>
+            <version>4.1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.google.guava</groupId>
+                    <artifactId>guava</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- easypoi web包 -->
+        <dependency>
+            <groupId>cn.afterturn</groupId>
+            <artifactId>easypoi-web</artifactId>
+            <version>4.1.0</version>
+        </dependency>
+        <!-- easypoi 注解包 -->
+        <dependency>
+            <groupId>cn.afterturn</groupId>
+            <artifactId>easypoi-annotation</artifactId>
+            <version>4.1.0</version>
+        </dependency>
+
+
 
     </dependencies>
 
@@ -332,6 +358,6 @@
             </plugin>
 
         </plugins>
-        <finalName>${project.name}</finalName>
+        <finalName>${project.name}-${project.version}</finalName>
     </build>
 </project>

@@ -9,7 +9,6 @@
         <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
         <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
         <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
-        <result property="graphCode" column="GRAPH_CODE_" jdbcType="VARCHAR"/>
         <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
         <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
         <result property="objectFrom" column="OBJECT_FROM_" jdbcType="VARCHAR"/>
@@ -18,7 +17,6 @@
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
         <result property="relCode" column="REL_CODE_" jdbcType="VARCHAR"/>
-        <result property="status" column="STATUS" jdbcType="NUMERIC"/>
         <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
         <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
         <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
@@ -30,7 +28,7 @@
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.BasicRelation"
             parameterType="java.util.Map">
         select
-        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,GRAPH_CODE_,ID_,INST_ID_,INST_STATUS_,OBJECT_FROM_,OBJECT_TO_,PARENT_ID_,PROJECT_ID_,REF_ID_,REL_CODE_,STATUS,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,OBJECT_FROM_,OBJECT_TO_,PARENT_ID_,PROJECT_ID_,REF_ID_,REL_CODE_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_basic_relation
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

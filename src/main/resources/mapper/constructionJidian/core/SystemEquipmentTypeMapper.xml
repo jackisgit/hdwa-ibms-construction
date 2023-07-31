@@ -3,13 +3,14 @@
 <mapper namespace="com.redxun.constructionJidian.core.mapper.SystemEquipmentTypeMapper">
 
     <resultMap id="SystemEquipmentType" type="com.redxun.constructionJidian.core.entity.SystemEquipmentType">
-        <id property="id" column="ID_" jdbcType="NUMERIC"/>
+        <id property="id" column="ID_" jdbcType="VARCHAR"/>
         <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
         <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
         <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
         <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
         <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
         <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="ifTree" column="IF_TREE_" jdbcType="NUMERIC"/>
         <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
         <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
         <result property="name" column="NAME_" jdbcType="VARCHAR"/>
@@ -28,7 +29,7 @@
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.SystemEquipmentType"
             parameterType="java.util.Map">
         select
-        CLASS_CODE_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,REF_ID_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,XKZX_CODE_
+        CLASS_CODE_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,IF_TREE_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,REF_ID_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,XKZX_CODE_
         from w_system_equipment_type
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

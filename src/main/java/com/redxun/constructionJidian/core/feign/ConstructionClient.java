@@ -22,6 +22,7 @@ import java.util.List;
 public interface ConstructionClient {
     /**
      * 查询我的所有已办
+     *
      * @return
      * @throws Exception
      */
@@ -30,6 +31,7 @@ public interface ConstructionClient {
 
     /**
      * 查询我的所有已办历史
+     *
      * @return
      * @throws Exception
      */
@@ -38,6 +40,7 @@ public interface ConstructionClient {
 
     /**
      * 查询我的已经办流程历史
+     *
      * @param queryData
      * @return
      */
@@ -47,6 +50,7 @@ public interface ConstructionClient {
 
     /**
      * 查询我的已办流程实例数
+     *
      * @return
      */
     @GetMapping("/bpm/core/bpmInst/getMyApprovedInstCount")
@@ -54,6 +58,7 @@ public interface ConstructionClient {
 
     /**
      * 按条件查询所有的个人待办
+     *
      * @return
      * @throws Exception
      */
@@ -62,6 +67,7 @@ public interface ConstructionClient {
 
     /**
      * 查询我的待办数
+     *
      * @return
      * @throws Exception
      */
@@ -75,6 +81,7 @@ public interface ConstructionClient {
 
     /**
      * 保存草稿。
+     *
      * @param startCmd
      * @return
      */
@@ -84,6 +91,7 @@ public interface ConstructionClient {
 
     /**
      * 启动流程。
+     *
      * @param startCmd
      * @return
      */
@@ -92,17 +100,19 @@ public interface ConstructionClient {
 
     /**
      * 让流程继续往下执行。
+     *
      * @param executionId
      * @param jumpType
      * @param opinion
      */
     @GetMapping("/bpm/core/bpmInst/trigger")
-    void trigger(@RequestParam(value="executionId") String executionId,
-                 @RequestParam(value="jumpType")String jumpType,
-                 @RequestParam(value="opinion")String opinion);
+    void trigger(@RequestParam(value = "executionId") String executionId,
+                 @RequestParam(value = "jumpType") String jumpType,
+                 @RequestParam(value = "opinion") String opinion);
 
     /**
      * 根据instId查询OpinionName不为空的审批意见
+     *
      * @param instId
      * @return
      */
@@ -112,16 +122,18 @@ public interface ConstructionClient {
 
     /**
      * 获取任务所有明细
+     *
      * @param taskId 任务ID
      * @return
      */
     @GetMapping("/bpm/core/bpmTask/getTaskInfo")
     JsonResult getTaskInfo(@RequestParam(value = "taskId") String taskId,
-                           @RequestParam(value = "checkType", required = false)String checkType,
-                           @RequestParam(value ="isMobile", required = false) String isMobile);
+                           @RequestParam(value = "checkType", required = false) String checkType,
+                           @RequestParam(value = "isMobile", required = false) String isMobile);
 
     /**
      * 任务审批/回退
+     *
      * @param cmd 任务ID
      * @return
      */
@@ -131,6 +143,7 @@ public interface ConstructionClient {
 
     /**
      * 根据流程实例ID获取流程相关任务
+     *
      * @param instId 流程实例ID
      * @return
      */
