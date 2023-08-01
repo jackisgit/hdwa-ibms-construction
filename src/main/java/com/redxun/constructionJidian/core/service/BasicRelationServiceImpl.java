@@ -64,7 +64,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 .eq(StringUtils.isNotBlank(projectId), BasicRelation::getProjectId, projectId)
                 .eq(StringUtils.isNotBlank(relCode), BasicRelation::getRelCode, relCode)
                 .eq(StringUtils.isNotBlank(objectFrom), BasicRelation::getObjectFrom, objectFrom)
-                .eq(StringUtils.isNotBlank(objectTo), BasicRelation::getObjectTo, objectTo));
+                .eq(StringUtils.isNotBlank(objectTo), BasicRelation::getObjectTo, objectTo)
+                .eq(BasicRelation::getStatus, 0));
         // todo 查询中台项目构建的对象数据
 
         // todo 本项目和中台项目构建数据集取合集

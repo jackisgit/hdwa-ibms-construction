@@ -1,6 +1,7 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
@@ -9,17 +10,25 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.base.search.QueryFilter;
 import com.redxun.common.base.search.QueryFilterBuilder;
+import com.redxun.common.tool.BeanUtil;
+import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.constants.RelationModel;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.po.RelationCount;
 import com.redxun.constructionJidian.core.service.BasicRelationServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationDetail;
+import com.redxun.log.model.LogContext;
+import com.redxun.log.util.EntityUtil;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -27,7 +36,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -40,9 +51,27 @@ import java.util.List;
 @ClassDefine(title = "w_basic_relation", alias = "BasicRelationController", path = "/constructionJidian/core/basicRelation", packages = "core", packageName = "子系统名称")
 public class BasicRelationController extends BaseController<BasicRelation> {
 
+    /**
+     * 主对象
+     */
+    static List<String> listObject = new ArrayList<>();
+    /**
+     * 从对象
+     */
+    static List<String> listTo = new ArrayList<>();
+
+    static {
+        listObject.add(RelationModel.EQ2BD.getRelCode());
+        listObject.add(RelationModel.EQ2FL.getRelCode());
+        listObject.add(RelationModel.EQ2SP.getRelCode());
+        listTo.add(RelationModel.BD2FL.getRelCode());
+        listTo.add(RelationModel.BD2SP.getRelCode());
+        listTo.add(RelationModel.FL2SP.getRelCode());
+        listTo.add(RelationModel.SY2EQ.getRelCode());
+    }
+
     @Autowired
     BasicRelationServiceImpl basicRelationService;
-
 
     @Override
     public BaseService getBaseService() {
@@ -51,7 +80,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     @Override
     public String getComment() {
-        return "w_basic_relation";
+        return "对象关系";
     }
 
     /**
@@ -79,6 +108,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
+            queryData.getParams().put("Q_STATUS__S_EQ", "0");
             QueryFilter filter = QueryFilterBuilder.createQueryFilter(queryData);
             this.handleFilter(filter);
             IPage page = this.getBaseService().query(filter);
@@ -99,10 +129,10 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             this.handlePage(page);
             jsonResult.setPageData(page);
             this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
-        } catch (Exception var10) {
+        } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
-            this.logger.error(ExceptionUtil.getExceptionMessage(var10));
-            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(var10));
+            this.logger.error(ExceptionUtil.getExceptionMessage(e));
+            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(e));
         }
 
         return jsonResult;
@@ -126,6 +156,96 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             return JsonResult.Fail("文件不能为空！");
         }
         return basicRelationService.importTotalBudgetStatisticsList(file, projectId);
+    }
+
+    @Override
+    @PostMapping({"/save"})
+    public JsonResult save(@Validated @ApiParam @RequestBody BasicRelation entity, BindingResult validResult) throws Exception {
+        JsonResult result = null;
+        Serializable pkId = entity.getPkId();
+        String str = "";
+        String operation = "";
+
+        String fieldInfo;
+        try {
+            if (BeanUtil.isEmpty(pkId)) {
+                if (listObject.contains(entity.getRelCode())) {
+                    int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjectFrom, entity.getObjectFrom()));
+                    if (count > 0) {
+                        return JsonResult.Fail("主对象重复");
+                    }
+                } else if (listTo.contains(entity.getRelCode())) {
+                    int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjectFrom, entity.getObjectFrom()));
+                    if (count > 0) {
+                        return JsonResult.Fail("从对象重复");
+                    }
+                }
+                fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                entity.setStatus(0);
+                this.getBaseService().insert(entity);
+                LogContext.put("PK", entity.getPkId());
+                LogContext.put("action", "ADD");
+                LogContext.put("detail", fieldInfo);
+                str = "添加" + this.getComment() + "成功";
+                operation = "添加" + this.getComment();
+                LogContext.put("operation", operation);
+            } else {
+                BasicRelation oldEnt = (BasicRelation) this.getBaseService().get(pkId);
+                fieldInfo = EntityUtil.getUpdInfo(oldEnt, entity);
+                LogContext.put("action", "UPD");
+                LogContext.put("PK", pkId);
+                LogContext.put("detail", "更新" + this.getComment() + ":" + fieldInfo);
+                this.getBaseService().update(entity);
+                str = "更新" + this.getComment() + "成功";
+                operation = "更新" + this.getComment();
+                LogContext.put("operation", operation);
+            }
+
+            result = JsonResult.getSuccessResult(str);
+            result.setData(entity);
+        } catch (Exception e) {
+            fieldInfo = ExceptionUtil.getExceptionMessage(e);
+            if (BeanUtil.isEmpty(pkId)) {
+                str = "添加" + this.getComment() + "失败!";
+            } else {
+                str = "更新" + this.getComment() + "失败!";
+            }
+
+            LogContext.put("operation", operation);
+            LogContext.put("detail", fieldInfo);
+            result = JsonResult.getFailResult(str);
+            result.setData(fieldInfo);
+        }
+
+        return result;
+    }
+
+    @Override
+    @PostMapping({"del"})
+    public JsonResult del(@RequestParam("ids") String ids) {
+        if (StringUtils.isEmpty(ids)) {
+            return new JsonResult(false, "参数不能为空");
+        }
+        List<String> list = Arrays.asList(ids.split(","));
+        JsonResult result = JsonResult.getSuccessResult("删除" + this.getComment() + "成功!");
+        LogContext.put("operation", "删除" + this.getComment());
+        String detail = "";
+        LogContext.put("action", "DEL");
+        List<BasicRelation> basicRelationList = new ArrayList<>();
+        for (String id : list) {
+            BasicRelation ent = (BasicRelation) this.getBaseService().get(id);
+            ent.setStatus(1);
+            basicRelationList.add(ent);
+            if (ent != null) {
+                String fieldInfo = EntityUtil.getInfo(ent, false);
+                detail = detail + fieldInfo + "\r\n";
+            }
+        }
+        LogContext.put("detail", detail);
+        basicRelationService.updateBatchById(basicRelationList);
+        return result;
     }
 
 }

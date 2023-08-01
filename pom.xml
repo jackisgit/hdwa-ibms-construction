@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
     <artifactId>construction-jidian</artifactId>
     <version>1.0.0-R20230728</version>
-    <description>demo项目</description>
+    <description>项目构建-机电</description>
     <name>construction-jidian</name>
 
     <properties>
