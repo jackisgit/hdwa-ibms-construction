@@ -18,7 +18,7 @@ import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.po.RelationCount;
 import com.redxun.constructionJidian.core.service.BasicRelationServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
-import com.redxun.constructionJidian.core.vo.RelationDetail;
+import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import com.redxun.log.model.LogContext;
 import com.redxun.log.util.EntityUtil;
 import com.redxun.web.controller.BaseController;
@@ -84,21 +84,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     }
 
     /**
-     * 根据关系类型分组统计（关系总览）
-     *
-     * @param projectId 项目id
+     * 查询
+     * @param queryData
      * @return
+     * @throws Exception
      */
-    @RequestMapping("/groupByRelCode")
-    public JsonPageResult groupByRelCode(@RequestParam String projectId) {
-        List<RelationCount> data = basicRelationService.groupByRelCode(projectId);
-        // todo 调用中台接口进行取并集返回给前端
-        JsonPageResult result = new JsonPageResult();
-        result.setData(data);
-        result.setShow(false);
-        return result;
-    }
-
     @Override
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
@@ -118,12 +108,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             if (page == null) {
                 return null;
             }
-            List<RelationDetail> data = new ArrayList<>();
+            List<RelationDetailVo> data = new ArrayList<>();
             for (Object obj : page.getRecords()) {
                 BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(obj), BasicRelation.class);
                 // todo 根据类型查询项目、建筑、空间、楼层、系统、设备等显示名称、类型等显示数据。
-                RelationDetail relationDetail = RelationDetail.basicRelation2RelationDetail(basicRelation);
-                data.add(relationDetail);
+                RelationDetailVo relationDetailVo = RelationDetailVo.basicRelation2RelationDetail(basicRelation);
+                data.add(relationDetailVo);
             }
             page.setRecords(data);
             this.handlePage(page);
@@ -138,26 +128,13 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         return jsonResult;
     }
 
-    @RequestMapping({"/exportExcelByProjectIdAndRelCode"})
-    public void exportExcelByProjectIdAndRelCode(@RequestParam String projectId, @RequestParam String relCode, String objectFrom, String objectTo, HttpServletResponse res) {
-        List<RelationDetail> data = basicRelationService.listByProjectIdAndRelCode(projectId, relCode, objectFrom, objectTo);
-        if (CollectionUtils.isEmpty(data)) {
-            return;
-        }
-        //导出的excel的名称
-        String fileName = "关系";
-        FileUtil.exportExcel(data, fileName, fileName, RelationDetail.class, fileName + System.currentTimeMillis() + ".xlsx", res);
-    }
-
-    @RequestMapping({"/importExcel"})
-    public JsonResult<RelationDetail> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file, @RequestParam String projectId) throws Exception {
-        // 参数过滤
-        if (file == null || file.getBytes() == null) {
-            return JsonResult.Fail("文件不能为空！");
-        }
-        return basicRelationService.importTotalBudgetStatisticsList(file, projectId);
-    }
-
+    /**
+     * 保存
+     * @param entity
+     * @param validResult
+     * @return
+     * @throws Exception
+     */
     @Override
     @PostMapping({"/save"})
     public JsonResult save(@Validated @ApiParam @RequestBody BasicRelation entity, BindingResult validResult) throws Exception {
@@ -222,6 +199,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         return result;
     }
 
+    /**
+     * 删除
+     * @param ids 1,2
+     * @return
+     */
     @Override
     @PostMapping({"del"})
     public JsonResult del(@RequestParam("ids") String ids) {
@@ -246,6 +228,42 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         LogContext.put("detail", detail);
         basicRelationService.updateBatchById(basicRelationList);
         return result;
+    }
+
+    /**
+     * 根据关系类型分组统计（关系总览）
+     *
+     * @param projectId 项目id
+     * @return
+     */
+    @RequestMapping("/groupByRelCode")
+    public JsonPageResult groupByRelCode(@RequestParam String projectId) {
+        List<RelationCount> data = basicRelationService.groupByRelCode(projectId);
+        // todo 调用中台接口进行取并集返回给前端
+        JsonPageResult result = new JsonPageResult();
+        result.setData(data);
+        result.setShow(false);
+        return result;
+    }
+
+    @RequestMapping({"/exportExcelByProjectIdAndRelCode"})
+    public void exportExcelByProjectIdAndRelCode(@RequestParam String projectId, @RequestParam String relCode, String objectFrom, String objectTo, HttpServletResponse res) {
+        List<RelationDetailVo> data = basicRelationService.listByProjectIdAndRelCode(projectId, relCode, objectFrom, objectTo);
+        if (CollectionUtils.isEmpty(data)) {
+            return;
+        }
+        //导出的excel的名称
+        String fileName = "关系";
+        FileUtil.exportExcel(data, fileName, fileName, RelationDetailVo.class, fileName + System.currentTimeMillis() + ".xlsx", res);
+    }
+
+    @RequestMapping({"/importExcel"})
+    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file, @RequestParam String projectId) throws Exception {
+        // 参数过滤
+        if (file == null || file.getBytes() == null) {
+            return JsonResult.Fail("文件不能为空！");
+        }
+        return basicRelationService.importExcel(file, projectId);
     }
 
 }

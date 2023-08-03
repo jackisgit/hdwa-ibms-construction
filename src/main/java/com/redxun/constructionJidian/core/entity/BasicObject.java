@@ -72,6 +72,11 @@ public class BasicObject extends BaseExtEntity<java.lang.String> {
     //信科中心名称
     @TableField(value = "XKZX_NAME_")
     private String xkzxName;
+    /**
+     * 逻辑删除 1删除 0未删除
+     */
+    @TableField(value = "STATUS_")
+    private Integer status;
 
 
     @Override

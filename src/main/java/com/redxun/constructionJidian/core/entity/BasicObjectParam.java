@@ -11,6 +11,7 @@
  */
 package com.redxun.constructionJidian.core.entity;
 
+import cn.afterturn.easypoi.excel.annotation.Excel;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -28,21 +29,19 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_basic_object_param")
 public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public BasicObjectParam() {
-    }
-
     //主键
+    @Excel(name = "主键id", orderNum = "1", width = 25)
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     //采集器编号，如果为空则向上查找。点位→(设备→)系统
     @TableField(value = "COLLECT_CODE_")
+    @Excel(name = "关系类型", orderNum = "1", width = 25)
     private String collectCode;
     //创建人名称
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
     //是否计算
+    @Excel(name = "是否计算", orderNum = "1", width = 25)
     @TableField(value = "IF_CALC_")
     private String ifCalc;
     //流程实例ID
@@ -56,23 +55,30 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     private String objectId;
     //运算符
     @TableField(value = "OPERATOR")
+    @Excel(name = "运算符", orderNum = "1", width = 25)
     private String operator;
     //参数
     @TableField(value = "OPERATOR_PARAM_")
+    @Excel(name = "参数", orderNum = "1", width = 25)
     private String operatorParam;
     //控制语句
+    @Excel(name = "控制语句", orderNum = "1", width = 25)
     @TableField(value = "OPRATOR_CONTROL_")
     private String opratorControl;
     //状态语句
+    @Excel(name = "状态语句", orderNum = "1", width = 25)
     @TableField(value = "OPRATOR_STATUS_")
     private String opratorStatus;
     //子系统地址
+    @Excel(name = "子系统地址", orderNum = "1", width = 25)
     @TableField(value = "OUT_PARAM_ID_")
     private String outParamId;
     //点位id
+    @Excel(name = "点位编号", orderNum = "1", width = 25)
     @TableField(value = "PARAM_ID_")
     private String paramId;
     //点位名称
+    @Excel(name = "点位名称", orderNum = "1", width = 25)
     @TableField(value = "PARAM_NAME_")
     private String paramName;
     //父ID
@@ -87,7 +93,9 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     //版本号
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
-
+    @JsonCreator
+    public BasicObjectParam() {
+    }
 
     @Override
     public String getPkId() {

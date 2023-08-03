@@ -12,7 +12,7 @@ import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
 import com.redxun.constructionJidian.core.po.RelationCount;
 import com.redxun.constructionJidian.core.util.FileUtil;
-import com.redxun.constructionJidian.core.vo.RelationDetail;
+import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -58,7 +58,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @param relCode   关系类型
      * @return
      */
-    public List<RelationDetail> listByProjectIdAndRelCode(String projectId, String relCode, String objectFrom, String objectTo) {
+    public List<RelationDetailVo> listByProjectIdAndRelCode(String projectId, String relCode, String objectFrom, String objectTo) {
         //查询项目构建-机电（本项目）的对象数据
         List<BasicRelation> list = list(new LambdaQueryWrapper<BasicRelation>()
                 .eq(StringUtils.isNotBlank(projectId), BasicRelation::getProjectId, projectId)
@@ -73,24 +73,24 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         if (CollectionUtils.isEmpty(list)) {
             return null;
         }
-        List<RelationDetail> data = new ArrayList<>();
+        List<RelationDetailVo> data = new ArrayList<>();
         for (BasicRelation basicRelation : list) {
             // todo 根据类型查询项目、建筑、空间、楼层、系统、设备等显示名称、类型等显示数据。
-            RelationDetail relationDetail = RelationDetail.basicRelation2RelationDetail(basicRelation);
-            data.add(relationDetail);
+            RelationDetailVo relationDetailVo = RelationDetailVo.basicRelation2RelationDetail(basicRelation);
+            data.add(relationDetailVo);
         }
         return data;
     }
 
     /**
-     * 局系统总预算信息列表--导入
+     * excel导入
      *
      * @param file 文件
      * @throws Exception
      */
-    public JsonResult importTotalBudgetStatisticsList(MultipartFile file, String projectId) {
+    public JsonResult importExcel(MultipartFile file, String projectId) {
         // 先将excel数据转换为list集合数据
-        List<RelationDetail> list = FileUtil.importExcel(file, 1, 1, RelationDetail.class);
+        List<RelationDetailVo> list = FileUtil.importExcel(file, 1, 1, RelationDetailVo.class);
         log.info("从Excel导入数据到数据库的详细为 ：{}", JSONObject.toJSONString(list));
         if (CollectionUtils.isEmpty(list)) {
             return JsonResult.Fail("Excel数据为空，excel转化失败！");
@@ -104,11 +104,12 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         int successIndex = 0;
         BasicRelation basicRelation = new BasicRelation();
 
-        for (RelationDetail relationDetail : list) {
-            BeanUtils.copyProperties(relationDetail, basicRelation);
+        for (RelationDetailVo relationDetailVo : list) {
+            BeanUtils.copyProperties(relationDetailVo, basicRelation);
             if (StringUtils.isEmpty(basicRelation.getId())) {
                 Snowflake snowflake = IdUtil.getSnowflake(1, 1);
                 basicRelation.setId(snowflake.nextIdStr());
+                basicRelation.setStatus(0);
                 basicRelation.setProjectId(projectId);
             }
             try {
