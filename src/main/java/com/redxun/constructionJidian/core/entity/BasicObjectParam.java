@@ -95,11 +95,17 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     @TableField(value = "OPERATOR_STATUS_")
     private String operatorStatus;
     /**
-     * 子系统地址jj
+     * 子系统地址
      */
     @Excel(name = "子系统地址", orderNum = "1", width = 25)
     @TableField(value = "OUT_PARAM_ID_")
     private String outParamId;
+    /**
+     * 子系统地址
+     */
+    @Excel(name = "读数", orderNum = "1", width = 25)
+    @TableField(value = "READING_")
+    private String reading;
     /**
      * 点位id
      */

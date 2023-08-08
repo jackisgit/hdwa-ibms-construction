@@ -1,4 +1,3 @@
-
 package com.redxun.constructionJidian.core;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -32,9 +31,9 @@ public class ConstructionMappingServiceTest {
      * 测试获取记录
      */
     @Test
-    public void testGet(){
-        String id="1001";
-        ConstructionMapping constructionMapping=constructionMappingService.get(id);
+    public void testGet() {
+        String id = "1001";
+        ConstructionMapping constructionMapping = constructionMappingService.get(id);
         Assert.assertNotNull(constructionMapping);
     }
 
@@ -42,9 +41,9 @@ public class ConstructionMappingServiceTest {
      * 测试获取所有记录
      */
     @Test
-    public void testGetAll(){
-        List<ConstructionMapping> list=constructionMappingService.getAll();
-        Assert.assertTrue(list.size()>0);
+    public void testGetAll() {
+        List<ConstructionMapping> list = constructionMappingService.getAll();
+        Assert.assertTrue(list.size() > 0);
     }
 
     /**
@@ -52,25 +51,25 @@ public class ConstructionMappingServiceTest {
      */
     @Test
     public void testQueryAll() {
-        QueryFilter filter=new QueryFilter();
-        filter.addQueryParam("Q_name__S_LK","表单");
-        IPage<ConstructionMapping> page=constructionMappingService.query(filter);
-        Assert.assertTrue(page.getRecords().size()>0);
+        QueryFilter filter = new QueryFilter();
+        filter.addQueryParam("Q_name__S_LK", "表单");
+        IPage<ConstructionMapping> page = constructionMappingService.query(filter);
+        Assert.assertTrue(page.getRecords().size() > 0);
     }
 
     /**
      * 查询添厍
      */
     @Test
-    public void testAddAndUpdate(){
+    public void testAddAndUpdate() {
     }
 
     /**
      * 测试删除记录
      */
     @Test
-    public void testDel(){
-        String id="1200733561548824578";
+    public void testDel() {
+        String id = "1200733561548824578";
         constructionMappingService.delete(id);
     }
 

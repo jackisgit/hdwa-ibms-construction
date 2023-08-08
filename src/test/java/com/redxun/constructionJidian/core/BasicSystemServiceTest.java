@@ -3,8 +3,8 @@ package com.redxun.constructionJidian.core;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.base.search.QueryFilter;
 import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
-import com.redxun.constructionJidian.core.entity.BasicObject;
-import com.redxun.constructionJidian.core.service.BasicObjectServiceImpl;
+import com.redxun.constructionJidian.core.entity.BasicSystem;
+import com.redxun.constructionJidian.core.service.BasicSystemServiceImpl;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,16 +16,16 @@ import javax.annotation.Resource;
 import java.util.List;
 
 /**
- * BasicObject服务测试用例
+ * BasicSystem服务测试用例
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest
 @EnableFeignInterceptor
 @EnableFeignClients
-public class BasicObjectServiceTest {
+public class BasicSystemServiceTest {
 
     @Resource
-    BasicObjectServiceImpl basicObjectService;
+    BasicSystemServiceImpl basicSystemService;
 
     /**
      * 测试获取记录
@@ -33,8 +33,8 @@ public class BasicObjectServiceTest {
     @Test
     public void testGet() {
         String id = "1001";
-        BasicObject basicObject = basicObjectService.get(id);
-        Assert.assertNotNull(basicObject);
+        BasicSystem basicSystem = basicSystemService.get(id);
+        Assert.assertNotNull(basicSystem);
     }
 
     /**
@@ -42,7 +42,7 @@ public class BasicObjectServiceTest {
      */
     @Test
     public void testGetAll() {
-        List<BasicObject> list = basicObjectService.getAll();
+        List<BasicSystem> list = basicSystemService.getAll();
         Assert.assertTrue(list.size() > 0);
     }
 
@@ -53,7 +53,7 @@ public class BasicObjectServiceTest {
     public void testQueryAll() {
         QueryFilter filter = new QueryFilter();
         filter.addQueryParam("Q_name__S_LK", "表单");
-        IPage<BasicObject> page = basicObjectService.query(filter);
+        IPage<BasicSystem> page = basicSystemService.query(filter);
         Assert.assertTrue(page.getRecords().size() > 0);
     }
 
@@ -70,7 +70,7 @@ public class BasicObjectServiceTest {
     @Test
     public void testDel() {
         String id = "1200733561548824578";
-        basicObjectService.delete(id);
+        basicSystemService.delete(id);
     }
 
 }

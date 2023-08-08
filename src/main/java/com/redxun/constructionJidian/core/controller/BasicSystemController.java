@@ -1,0 +1,171 @@
+package com.redxun.constructionJidian.core.controller;
+
+import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.tool.BeanUtil;
+import com.redxun.common.tool.StringUtils;
+import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.entity.BasicSystem;
+import com.redxun.constructionJidian.core.service.BasicSystemServiceImpl;
+import com.redxun.log.model.LogContext;
+import com.redxun.log.util.EntityUtil;
+import com.redxun.web.controller.BaseController;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiParam;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("/constructionJidian/core/basicSystem")
+@Api(tags = "系统表")
+@ClassDefine(title = "系统表", alias = "BasicSystemController", path = "/constructionJidian/core/basicSystem", packages = "core", packageName = "子系统名称")
+public class BasicSystemController extends BaseController<BasicSystem> {
+
+    @Autowired
+    BasicSystemServiceImpl basicSystemService;
+
+
+    @Override
+    public BaseService getBaseService() {
+        return basicSystemService;
+    }
+
+    @Override
+    public String getComment() {
+        return "系统表";
+    }
+
+    /**
+     * 保存
+     *
+     * @param entity
+     * @param validResult
+     * @return
+     * @throws Exception
+     */
+    @Override
+    @PostMapping({"/save"})
+    public JsonResult save(@Validated @ApiParam @RequestBody BasicSystem entity, BindingResult validResult) throws Exception {
+        if (validResult.hasErrors()) {
+            return JsonResult.Fail("参数校验失败");
+        }
+        JsonResult result = null;
+        Serializable pkId = entity.getPkId();
+        String str = "";
+        String operation = "";
+
+        String fieldInfo;
+        try {
+            if (BeanUtil.isEmpty(pkId)) {
+                fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                entity.setStatus(0);
+                this.getBaseService().insert(entity);
+                LogContext.put("PK", entity.getPkId());
+                LogContext.put("action", "ADD");
+                LogContext.put("detail", fieldInfo);
+                str = "添加" + this.getComment() + "成功";
+                operation = "添加" + this.getComment();
+                LogContext.put("operation", operation);
+            } else {
+                BasicSystem oldEnt = (BasicSystem) this.getBaseService().get(pkId);
+                fieldInfo = EntityUtil.getUpdInfo(oldEnt, entity);
+                LogContext.put("action", "UPD");
+                LogContext.put("PK", pkId);
+                LogContext.put("detail", "更新" + this.getComment() + ":" + fieldInfo);
+                this.getBaseService().update(entity);
+                str = "更新" + this.getComment() + "成功";
+                operation = "更新" + this.getComment();
+                LogContext.put("operation", operation);
+            }
+
+            result = JsonResult.getSuccessResult(str);
+            result.setData(entity);
+        } catch (Exception e) {
+            fieldInfo = ExceptionUtil.getExceptionMessage(e);
+            if (BeanUtil.isEmpty(pkId)) {
+                str = "添加" + this.getComment() + "失败!";
+            } else {
+                str = "更新" + this.getComment() + "失败!";
+            }
+
+            LogContext.put("operation", operation);
+            LogContext.put("detail", fieldInfo);
+            result = JsonResult.getFailResult(str);
+            result.setData(fieldInfo);
+        }
+
+        return result;
+    }
+
+    /**
+     * 删除
+     *
+     * @param ids 1,2
+     * @return
+     */
+    @Override
+    @PostMapping({"del"})
+    public JsonResult del(@RequestParam("ids") String ids) {
+        if (StringUtils.isEmpty(ids)) {
+            return new JsonResult(false, "参数不能为空");
+        }
+        List<String> list = Arrays.asList(ids.split(","));
+        JsonResult result = JsonResult.getSuccessResult("删除" + this.getComment() + "成功!");
+        LogContext.put("operation", "删除" + this.getComment());
+        String detail = "";
+        LogContext.put("action", "DEL");
+        List<BasicSystem> BasicSystemList = new ArrayList<>();
+        for (String id : list) {
+            BasicSystem ent = (BasicSystem) this.getBaseService().get(id);
+            ent.setStatus(1);
+            BasicSystemList.add(ent);
+            if (ent != null) {
+                String fieldInfo = EntityUtil.getInfo(ent, false);
+                detail = detail + fieldInfo + "\r\n";
+            }
+        }
+        LogContext.put("detail", detail);
+        basicSystemService.updateBatchById(BasicSystemList);
+        return result;
+    }
+
+    /**
+     * 查询列表
+     *
+     * @param queryData
+     * @return
+     * @throws Exception
+     */
+    @Override
+    @PostMapping({"/query"})
+    public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
+        return basicSystemService.listSpaceByParam(queryData);
+    }
+
+    /**
+     * 查询详情
+     *
+     * @param ids
+     * @return
+     * @throws Exception
+     */
+    @GetMapping({"/queryByIds"})
+    public JsonResult queryByIds(@RequestParam String ids) {
+        return basicSystemService.getByIds(ids);
+    }
+
+
+}
+
