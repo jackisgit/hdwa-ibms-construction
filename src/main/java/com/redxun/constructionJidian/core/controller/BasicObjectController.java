@@ -1,28 +1,37 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.IUser;
+import com.redxun.common.base.entity.JsonPageResult;
+import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.tool.BeanUtil;
+import com.redxun.common.tool.StringUtils;
+import com.redxun.common.utils.ContextUtil;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.entity.BasicObject;
+import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.BasicObjectServiceImpl;
-import com.redxun.constructionJidian.core.vo.JsonPageResultVo;
-import com.redxun.constructionJidian.core.vo.SpaceVo;
+import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
+import com.redxun.constructionJidian.core.vo.ObjectVo;
+import com.redxun.log.model.LogContext;
+import com.redxun.log.util.EntityUtil;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.Serializable;
+import java.util.*;
 
 @Slf4j
 @RestController
@@ -33,6 +42,12 @@ public class BasicObjectController extends BaseController<BasicObject> {
 
     @Autowired
     BasicObjectServiceImpl basicObjectService;
+
+    @Autowired
+    BasicObjectParamServiceImpl basicObjectParamService;
+
+    @Autowired
+    InfopointServiceImpl infopointService;
 
     @Override
     public BaseService getBaseService() {
@@ -45,7 +60,7 @@ public class BasicObjectController extends BaseController<BasicObject> {
     }
 
     /**
-     * 查询
+     * 查询列表
      *
      * @param queryData
      * @return
@@ -53,75 +68,25 @@ public class BasicObjectController extends BaseController<BasicObject> {
      */
     @Override
     @PostMapping({"/query"})
-    public JsonPageResultVo query(@RequestBody QueryData queryData) throws Exception {
-        JsonPageResultVo jsonResult = new JsonPageResultVo();
+    public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
+        JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            // todo 查询中台项目构建的对象数据,现在为mock
-            IPage page = new Page();
-            List<SpaceVo> list = new ArrayList<>();
-            SpaceVo spaceVo1 = new SpaceVo();
-            spaceVo1.setBuilding("A座");
-            spaceVo1.setId("中台id1");
-            spaceVo1.setJidianId("机电id1");
-            spaceVo1.setCode("对象编码1");
-            spaceVo1.setFloor("2楼");
-            spaceVo1.setName("对象名称1");
-            spaceVo1.setClassCode("StrongEleWell");
-            spaceVo1.setClassName("强电井");
-            SpaceVo spaceVo2 = new SpaceVo();
-            spaceVo2.setBuilding("A座");
-            spaceVo2.setId("中台id2");
-            spaceVo1.setJidianId("机电id2");
-            spaceVo2.setCode("对象编码2");
-            spaceVo1.setFloor("2楼");
-            spaceVo1.setName("对象名称2");
-            spaceVo2.setClassCode("StrongEleWell");
-            spaceVo1.setClassName("强电井");
-            list.add(spaceVo1);
-            list.add(spaceVo2);
-
-            for (SpaceVo spaceVo : list) {
-                List<SpaceVo.infopointVo> infopointVos = new ArrayList<>();
-                SpaceVo.infopointVo infopointVo = new SpaceVo.infopointVo();
-                Map<String, List<SpaceVo.infopointVo>> SpaceVoInfopointVo = new HashMap<>();
-                infopointVo.setCode("switchStatusCtrl");
-                infopointVo.setName("开闭状态控制");
-                infopointVo.setValue("0");
-                infopointVo.setDataSource("[{\"code\": \"0\", \"name\": \"关闭\"}, {\"code\": \"1\", \"name\": \"开启\"}]");
-                infopointVos.add(infopointVo);
-                SpaceVo.infopointVo infopointVo2 = new SpaceVo.infopointVo();
-                infopointVo2.setCode("fanPressAlarm");
-                infopointVo2.setName("风机送风欠压报警");
-                infopointVo2.setValue("1");
-                infopointVo2.setDataSource("[{\"code\": \"0\", \"name\": \"正常\"}, {\"code\": \"1\", \"name\": \"报警\"}]");
-                infopointVos.add(infopointVo2);
-                SpaceVoInfopointVo.put("static", infopointVos);
-                List<SpaceVo.infopointVo> infopointVos2 = new ArrayList<>();
-                SpaceVo.infopointVo infopointVo3 = new SpaceVo.infopointVo();
-                infopointVo3.setCode("ctrlLoopErrorAlarm");
-                infopointVo3.setName("控制回路异常报警");
-                infopointVo3.setValue("0");
-                infopointVo3.setDataSource("[{\"code\": \"0\", \"name\": \"正常\"}, {\"code\": \"1\", \"name\": \"报警\"}]");
-
-                infopointVos2.add(infopointVo3);
-                SpaceVo.infopointVo infopointVo4 = new SpaceVo.infopointVo();
-                infopointVo4.setCode("in2TripSwitch");
-                infopointVo4.setName("进线2跳位开入");
-                infopointVo4.setValue("1");
-                infopointVo4.setDataSource("[{\"code\": \"0\", \"name\": \"正常\"}, {\"code\": \"1\", \"name\": \"动作\"}]");
-                infopointVos2.add(infopointVo4);
-                SpaceVoInfopointVo.put("dynamic", infopointVos2);
-                spaceVo.setInfopoint(SpaceVoInfopointVo);
-            }
-            page.setRecords(list);
-            this.handlePage(page);
-            jsonResult.setPageData(page);
-            jsonResult.setAllCount(100);
-            jsonResult.setMessage("查询成功");
+            Map<String, String> params = queryData.getParams();
+            //参数转换
+            QueryData mdQueryData = new QueryData();
+            BeanUtils.copyProperties(queryData, mdQueryData);
+            Map<String, String> mdParams = mdQueryData.getParams();
+            mdParams.put("jdProjectId", params.get("projectId"));
+            mdParams.put("buildingId", params.get("buildingId"));
+            mdParams.put("floorId", params.get("floorId"));
+            IUser currentUser = ContextUtil.getCurrentUser();
+            mdParams.put("tenantId", currentUser.getTenantId());
+            mdParams.put("objType", "snap,guard");
+            jsonResult = basicObjectService.listByParam(mdQueryData);
             this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
@@ -132,64 +97,118 @@ public class BasicObjectController extends BaseController<BasicObject> {
     }
 
     /**
-     * 查询
+     * 保存
      *
-     * @param jidianId
+     * @param entity
+     * @param validResult
      * @return
      * @throws Exception
      */
-    @GetMapping({"/queryByJidianId"})
-    public JsonPageResultVo queryByJidianId(@RequestParam String jidianId) {
-        JsonPageResultVo jsonResult = new JsonPageResultVo();
+    @Override
+    @PostMapping({"/save"})
+    public JsonResult save(@Validated @ApiParam @RequestBody BasicObject entity, BindingResult validResult) throws Exception {
+        if (validResult.hasErrors()) {
+            return JsonResult.Fail("参数校验失败");
+        }
+        JsonResult result = null;
+        Serializable pkId = entity.getPkId();
+        String str = "";
+        String operation = "";
+
+        String fieldInfo;
+        try {
+            if (BeanUtil.isEmpty(pkId)) {
+                fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                entity.setStatus(0);
+                this.getBaseService().insert(entity);
+                LogContext.put("PK", entity.getPkId());
+                LogContext.put("action", "ADD");
+                LogContext.put("detail", fieldInfo);
+                str = "添加" + this.getComment() + "成功";
+                operation = "添加" + this.getComment();
+                LogContext.put("operation", operation);
+            } else {
+                BasicObject oldEnt = (BasicObject) this.getBaseService().get(pkId);
+                fieldInfo = EntityUtil.getUpdInfo(oldEnt, entity);
+                LogContext.put("action", "UPD");
+                LogContext.put("PK", pkId);
+                LogContext.put("detail", "更新" + this.getComment() + ":" + fieldInfo);
+                this.getBaseService().update(entity);
+                str = "更新" + this.getComment() + "成功";
+                operation = "更新" + this.getComment();
+                LogContext.put("operation", operation);
+            }
+
+            result = JsonResult.getSuccessResult(str);
+            result.setData(entity);
+        } catch (Exception e) {
+            fieldInfo = ExceptionUtil.getExceptionMessage(e);
+            if (BeanUtil.isEmpty(pkId)) {
+                str = "添加" + this.getComment() + "失败!";
+            } else {
+                str = "更新" + this.getComment() + "失败!";
+            }
+
+            LogContext.put("operation", operation);
+            LogContext.put("detail", fieldInfo);
+            result = JsonResult.getFailResult(str);
+            result.setData(fieldInfo);
+        }
+
+        return result;
+    }
+
+    /**
+     * 删除
+     *
+     * @param ids 1,2
+     * @return
+     */
+    @Override
+    @PostMapping({"del"})
+    public JsonResult del(@RequestParam("ids") String ids) {
+        if (StringUtils.isEmpty(ids)) {
+            return new JsonResult(false, "参数不能为空");
+        }
+        List<String> list = Arrays.asList(ids.split(","));
+        JsonResult result = JsonResult.getSuccessResult("删除" + this.getComment() + "成功!");
+        LogContext.put("operation", "删除" + this.getComment());
+        String detail = "";
+        LogContext.put("action", "DEL");
+        List<BasicObject> basicObjectList = new ArrayList<>();
+        for (String id : list) {
+            BasicObject ent = (BasicObject) this.getBaseService().get(id);
+            ent.setStatus(1);
+            basicObjectList.add(ent);
+            if (ent != null) {
+                String fieldInfo = EntityUtil.getInfo(ent, false);
+                detail = detail + fieldInfo + "\r\n";
+            }
+        }
+        LogContext.put("detail", detail);
+        basicObjectService.updateBatchById(basicObjectList);
+        return result;
+    }
+
+    /**
+     * 查询详情
+     *
+     * @param ids
+     * @return
+     * @throws Exception
+     */
+    @GetMapping({"/queryByIds"})
+    public JsonResult queryByIds(@RequestParam String ids) {
+        JsonResult jsonResult = new JsonResult();
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            // todo 查询中台项目构建的对象数据,现在为mock
-            SpaceVo spaceVo1 = new SpaceVo();
-            spaceVo1.setBuilding("A座");
-            spaceVo1.setId("中台id1");
-            spaceVo1.setJidianId("机电id1");
-            spaceVo1.setCode("对象编码1");
-            spaceVo1.setFloor("2楼");
-            spaceVo1.setName("对象名称1");
-            spaceVo1.setClassCode("StrongEleWell");
-            spaceVo1.setClassName("强电井");
-
-            List<SpaceVo.infopointVo> infopointVos = new ArrayList<>();
-            SpaceVo.infopointVo infopointVo = new SpaceVo.infopointVo();
-            Map<String, List<SpaceVo.infopointVo>> SpaceVoInfopointVo = new HashMap<>();
-            infopointVo.setCode("switchStatusCtrl");
-            infopointVo.setName("开闭状态控制");
-            infopointVo.setValue("0");
-            infopointVo.setDataSource("[{\"code\": \"0\", \"name\": \"关闭\"}, {\"code\": \"1\", \"name\": \"开启\"}]");
-            infopointVos.add(infopointVo);
-            SpaceVo.infopointVo infopointVo2 = new SpaceVo.infopointVo();
-            infopointVo2.setCode("fanPressAlarm");
-            infopointVo2.setName("风机送风欠压报警");
-            infopointVo2.setValue("1");
-            infopointVo2.setDataSource("[{\"code\": \"0\", \"name\": \"正常\"}, {\"code\": \"1\", \"name\": \"报警\"}]");
-            infopointVos.add(infopointVo2);
-            SpaceVoInfopointVo.put("static", infopointVos);
-            List<SpaceVo.infopointVo> infopointVos2 = new ArrayList<>();
-            SpaceVo.infopointVo infopointVo3 = new SpaceVo.infopointVo();
-            infopointVo3.setCode("ctrlLoopErrorAlarm");
-            infopointVo3.setName("控制回路异常报警");
-            infopointVo3.setValue("0");
-            infopointVo3.setDataSource("[{\"code\": \"0\", \"name\": \"正常\"}, {\"code\": \"1\", \"name\": \"报警\"}]");
-
-            infopointVos2.add(infopointVo3);
-            SpaceVo.infopointVo infopointVo4 = new SpaceVo.infopointVo();
-            infopointVo4.setCode("in2TripSwitch");
-            infopointVo4.setName("进线2跳位开入");
-            infopointVo4.setValue("1");
-            infopointVo4.setDataSource("[{\"code\": \"0\", \"name\": \"正常\"}, {\"code\": \"1\", \"name\": \"动作\"}]");
-            infopointVos2.add(infopointVo4);
-            SpaceVoInfopointVo.put("dynamic", infopointVos2);
-            spaceVo1.setInfopoint(SpaceVoInfopointVo);
-            jsonResult.setData(spaceVo1);
+            List<ObjectVo> list = basicObjectService.getByIds(ids);
+            jsonResult.setData(list);
             jsonResult.setMessage("查询成功");
+            jsonResult.setShow(false);
             this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);

@@ -3,6 +3,7 @@ package com.redxun.constructionJidian.core.service;
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
@@ -19,7 +20,11 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * [对象点位（系统、空间、设备）]业务服务类
@@ -82,6 +87,59 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         }
         // 返回结果
         return JsonResult.Success(lastMsg.toString());
+    }
+
+    /**
+     * 通过参数导出excel
+     *
+     * @param res
+     */
+    public void exportExcelByParam(HttpServletResponse res) {
+        List<BasicObjectParamVo> data = new ArrayList<>();
+        // todo 根据传入条件获取中台列表
+        List<Map<String, Object>> objectList = mockMd();
+        if (CollectionUtils.isEmpty(objectList)) {
+            return;
+        }
+        for (Map<String, Object> object : objectList) {
+            List<BasicObjectParam> basicObjectParamList = list(
+                    new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, object.get("jidianId")));
+            if (CollectionUtils.isEmpty(basicObjectParamList)) {
+                continue;
+            }
+            for (BasicObjectParam basicObjectParam : basicObjectParamList) {
+                BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
+                BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
+                basicObjectParamVo.setObjectName(object.get("name").toString());
+                data.add(basicObjectParamVo);
+            }
+        }
+        if (CollectionUtils.isEmpty(data)) {
+            return;
+        }
+        //导出的excel的名称
+        String fileName = "设备点位";
+        FileUtil.exportExcel(data, fileName, fileName, BasicObjectParamVo.class, fileName + System.currentTimeMillis() + ".xlsx", res);
+    }
+
+    /**
+     * mock中台数据
+     * // todo替换为中台接口
+     *
+     * @return
+     */
+    private List<Map<String, Object>> mockMd() {
+        List<Map<String, Object>> objectList = new ArrayList<>();
+        //模拟中台数据
+        Map<String, Object> map = new HashMap<>();
+        map.put("jidianId", "123");
+        map.put("name", "测试1");
+        objectList.add(map);
+        Map<String, Object> map2 = new HashMap<>();
+        map2.put("jidianId", "234");
+        map2.put("name", "测试2");
+        objectList.add(map2);
+        return objectList;
     }
 
 }

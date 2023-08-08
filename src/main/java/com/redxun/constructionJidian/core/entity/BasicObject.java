@@ -40,8 +40,8 @@ public class BasicObject extends BaseExtEntity<java.lang.String> {
     @TableField(value = "CLASS_CODE_")
     private String classCode;
     //编码
-    @TableField(value = "CODE_")
-    private String code;
+    @TableField(value = "LOCAL_ID_")
+    private String localId;
     //创建人名称
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
@@ -52,8 +52,8 @@ public class BasicObject extends BaseExtEntity<java.lang.String> {
     @TableField(value = "INST_STATUS_")
     private String instStatus;
     //名称
-    @TableField(value = "NAME_")
-    private String name;
+    @TableField(value = "LOCAL_NAME_")
+    private String localName;
     //父ID
     @TableField(value = "PARENT_ID_")
     private String parentId;

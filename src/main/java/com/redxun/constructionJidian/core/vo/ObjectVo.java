@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.vo;
 
+import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import lombok.Data;
 
 import java.util.List;
@@ -11,70 +12,57 @@ import java.util.Map;
  * @author 孙率众
  */
 @Data
-public class SpaceVo {
-
-    /**
-     * 项目构建id
-     */
-    private String id;
+public class ObjectVo {
 
     /**
      * 机电id
      */
-    private String jidianId;
+    private String id;
 
     /**
-     * 空间类型名称
+     * 类型名称
      */
     private String className;
 
     /**
-     * 空间类型编码
+     * 类型编码
      */
     private String classCode;
 
     /**
-     * 空间名称
+     * 名称
      */
-    private String name;
+    private String localName;
 
     /**
-     * 空间编码
+     * 编码
      */
-    private String code;
+    private String localId;
 
     /**
      * 所在楼层
      */
-    private String floor;
+    private String floorName;
 
     /**
      * 所在建筑
      */
-    private String building;
+    private String buildingName;
 
     /**
      * 信息点
      */
-    private Map<String, List<infopointVo>> infopoint;
+    private Map<String, List<BasicObjectParamVo>> infopoint;
 
     /**
      * 信息点
      */
     @Data
-    public static class infopointVo {
+    public static class BasicObjectParamVo extends BasicObjectParam {
         /**
-         * 编码
-         */
-        private String code;
-        /**
-         * 名称
+         * 列名
          */
         private String name;
-        /**
-         * 值
-         */
-        private String value;
         /**
          * 下拉框选项
          */

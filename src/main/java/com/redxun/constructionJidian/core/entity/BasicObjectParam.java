@@ -22,6 +22,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import javax.validation.constraints.NotBlank;
+
 
 @Setter
 @Getter
@@ -29,70 +31,108 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_basic_object_param")
 public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
 
-    //主键
+    /**
+     * 主键
+     */
     @Excel(name = "主键id", orderNum = "1", width = 25)
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-    //采集器编号，如果为空则向上查找。点位→(设备→)系统
+    /**
+     * 采集器编号，如果为空则向上查找。点位→(设备→)系统
+     */
     @TableField(value = "COLLECT_CODE_")
-    @Excel(name = "关系类型", orderNum = "1", width = 25)
+    @Excel(name = "采集器类型", orderNum = "1", width = 25)
     private String collectCode;
-    //创建人名称
+    /**
+     * 创建人名称
+     */
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
-    //是否计算
+    /**
+     * 是否计算
+     */
     @Excel(name = "是否计算", orderNum = "1", width = 25)
     @TableField(value = "IF_CALC_")
     private String ifCalc;
-    //流程实例ID
+    /**
+     * 流程实例ID
+     */
     @TableField(value = "INST_ID_")
     private String instId;
-    //状态
+    /**
+     * 状态
+     */
     @TableField(value = "INST_STATUS_")
     private String instStatus;
-    //设备id
+    /**
+     * 设备id
+     */
+    @NotBlank(message = "对象不能为空")
     @TableField(value = "OBJECT_ID_")
     private String objectId;
-    //运算符
-    @TableField(value = "OPERATOR")
+    /**
+     * 运算符
+     */
+    @TableField(value = "OPERATOR_")
     @Excel(name = "运算符", orderNum = "1", width = 25)
     private String operator;
-    //参数
+    /**
+     * 参数
+     */
     @TableField(value = "OPERATOR_PARAM_")
     @Excel(name = "参数", orderNum = "1", width = 25)
     private String operatorParam;
-    //控制语句
+    /**
+     * 控制语句
+     */
     @Excel(name = "控制语句", orderNum = "1", width = 25)
-    @TableField(value = "OPRATOR_CONTROL_")
-    private String opratorControl;
-    //状态语句
+    @TableField(value = "OPERATOR_CONTROL_")
+    private String operatorControl;
+    /**
+     * 状态语句
+     */
     @Excel(name = "状态语句", orderNum = "1", width = 25)
-    @TableField(value = "OPRATOR_STATUS_")
-    private String opratorStatus;
-    //子系统地址
+    @TableField(value = "OPERATOR_STATUS_")
+    private String operatorStatus;
+    /**
+     * 子系统地址jj
+     */
     @Excel(name = "子系统地址", orderNum = "1", width = 25)
     @TableField(value = "OUT_PARAM_ID_")
     private String outParamId;
-    //点位id
+    /**
+     * 点位id
+     */
     @Excel(name = "点位编号", orderNum = "1", width = 25)
     @TableField(value = "PARAM_ID_")
-    private String paramId;
-    //点位名称
+    private Integer paramId;
+    /**
+     * 点位名称
+     */
     @Excel(name = "点位名称", orderNum = "1", width = 25)
     @TableField(value = "PARAM_NAME_")
     private String paramName;
-    //父ID
+    /**
+     * 父ID
+     */
     @TableField(value = "PARENT_ID_")
     private String parentId;
-    //外键
+    /**
+     * 外键
+     */
     @TableField(value = "REF_ID_")
     private String refId;
-    //更新人名称
+    /**
+     * 更新人名称
+     */
     @TableField(value = "UPDATE_BY_NAME")
     private String updateByName;
-    //版本号
+    /**
+     * 版本号
+     */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+
     @JsonCreator
     public BasicObjectParam() {
     }

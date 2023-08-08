@@ -36,6 +36,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,6 +46,7 @@ import java.util.List;
 /**
  * 关系维护
  */
+@Valid
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/basicRelation")
@@ -85,6 +88,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     /**
      * 查询
+     *
      * @param queryData
      * @return
      * @throws Exception
@@ -118,6 +122,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             page.setRecords(data);
             this.handlePage(page);
             jsonResult.setPageData(page);
+            jsonResult.setShow(false);
             this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
@@ -130,6 +135,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     /**
      * 保存
+     *
      * @param entity
      * @param validResult
      * @return
@@ -138,6 +144,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @Override
     @PostMapping({"/save"})
     public JsonResult save(@Validated @ApiParam @RequestBody BasicRelation entity, BindingResult validResult) throws Exception {
+        if (validResult.hasErrors()) {
+            return JsonResult.Fail("参数校验失败");
+        }
         JsonResult result = null;
         Serializable pkId = entity.getPkId();
         String str = "";
@@ -201,6 +210,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     /**
      * 删除
+     *
      * @param ids 1,2
      * @return
      */
@@ -247,7 +257,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     }
 
     @RequestMapping({"/exportExcelByProjectIdAndRelCode"})
-    public void exportExcelByProjectIdAndRelCode(@RequestParam String projectId, @RequestParam String relCode, String objectFrom, String objectTo, HttpServletResponse res) {
+    public void exportExcelByProjectIdAndRelCode(
+            @RequestParam @NotBlank(message = "请选择项目") String projectId, @RequestParam String relCode,
+            String objectFrom, String objectTo, HttpServletResponse res) {
         List<RelationDetailVo> data = basicRelationService.listByProjectIdAndRelCode(projectId, relCode, objectFrom, objectTo);
         if (CollectionUtils.isEmpty(data)) {
             return;

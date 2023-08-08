@@ -93,7 +93,7 @@ public class Infopoint extends BaseExtEntity<java.lang.String> {
     private String system;
     //信息点类型1基础参数；2（设定）.3（运行）动态参数
     @TableField(value = "TYPE_")
-    private String type;
+    private Integer type;
     //单位
     @TableField(value = "UNIT_")
     private String unit;

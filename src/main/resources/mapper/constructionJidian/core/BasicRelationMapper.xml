@@ -48,9 +48,9 @@
         select REL_CODE_ as relCode,count(*) as count
         from w_basic_relation
         where STATUS_='0'
-            <if test="projectId !=null || projectId !=''">
-                and PROJECT_ID_=#{projectId}
-            </if>
+        <if test="projectId !=null || projectId !=''">
+            and PROJECT_ID_=#{projectId}
+        </if>
         group BY REL_CODE_
     </select>
 
