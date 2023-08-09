@@ -46,7 +46,7 @@ public class MpObjectController {
      * @return
      * @throws Exception
      */
-    @PostMapping({"/queryWithSpace"})
+    @PostMapping({"/query"})
     public JsonPageResult queryWithSpace(@RequestBody QueryData queryData) throws Exception {
         JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
@@ -101,6 +101,10 @@ public class MpObjectController {
             jsonResult.setMessage("查询失败");
         }
         return jsonResult;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(11111);
     }
 
 }

@@ -6,7 +6,9 @@ import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.Infopoint;
+import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
+import com.redxun.constructionJidian.core.vo.ObjectVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -27,6 +30,9 @@ public class InfopointController extends BaseController<Infopoint> {
 
     @Autowired
     InfopointServiceImpl infopointService;
+
+    @Autowired
+    private BasicObjectParamServiceImpl basicObjectParamService;
 
 
     @Override
@@ -40,11 +46,26 @@ public class InfopointController extends BaseController<Infopoint> {
     }
 
 
-    @RequestMapping({"/listByProjectAndClassCode"})
-    public JsonResult<Infopoint> importExcel(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
+    /**
+     * 获取慧云显示信息点
+     * @param projectId
+     * @param classCode
+     * @return
+     * @throws Exception
+     */
+    @RequestMapping({"/listByParamHuiyun"})
+    public JsonResult<Infopoint> listByParamHuiyun(@RequestParam String projectId, String classCode) throws Exception {
         List<Infopoint> infopoints = infopointService.listByPrams(projectId, classCode);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(infopoints);
+        return jsonResult;
+    }
+
+    @RequestMapping({"/listByParams"})
+    public JsonResult<Infopoint> listByParams(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
+        Map<String, List<ObjectVo.BasicObjectParamVo>> map = basicObjectParamService.buildParamOrInfoPoint(projectId, null, classCode);
+        JsonResult jsonResult = JsonResult.Success();
+        jsonResult.setData(map);
         return jsonResult;
     }
 

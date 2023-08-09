@@ -6,6 +6,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.Infopoint;
 import com.redxun.constructionJidian.core.mapper.InfopointMapper;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -63,21 +64,19 @@ public class InfopointServiceImpl extends SuperServiceImpl<InfopointMapper, Info
     public List<Infopoint> listByPrams(String projectId, String classCode) {
         //先查询有projectId的，然后优先使用有projectId的点位覆盖projectId为的点位
         List<Infopoint> listProject = list(
-                new LambdaQueryWrapper<Infopoint>().eq(Infopoint::getClassCode, classCode).eq(Infopoint::getHuiyunShow, "1")
-                        .eq(Infopoint::getProjectId, projectId)
+                new LambdaQueryWrapper<Infopoint>().eq(StringUtils.isNoneBlank(classCode), Infopoint::getClassCode, classCode)
+                        .eq(Infopoint::getHuiyunShow, "1").eq(Infopoint::getProjectId, projectId)
         );
         LambdaQueryWrapper<Infopoint> infopointLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        //如果列表为空则查询项目id为0的；如果列表不为空则需要查询项目id为0且code重复的数据
-        if (CollectionUtils.isEmpty(listProject)) {
-            infopointLambdaQueryWrapper.eq(Infopoint::getClassCode, classCode).eq(Infopoint::getHuiyunShow, "1")
-                    .eq(Infopoint::getProjectId, "0");
-        } else {
+        infopointLambdaQueryWrapper.eq(StringUtils.isNoneBlank(classCode), Infopoint::getClassCode, classCode).eq(Infopoint::getHuiyunShow, "1")
+                .eq(Infopoint::getProjectId, "0");
+        //如果有项目id的列表为空则查询项目id为0的；如果有项目id列表不为空则需要查询项目id为0且code不重复的数据
+        if (!CollectionUtils.isEmpty(listProject)) {
             List<String> listCode = new ArrayList<>();
             for (int i = 0; i < listProject.size(); i++) {
                 listCode.add(listProject.get(i).getCode());
             }
-            infopointLambdaQueryWrapper.eq(Infopoint::getClassCode, classCode).eq(Infopoint::getHuiyunShow, "1")
-                    .eq(Infopoint::getProjectId, "0").notIn(Infopoint::getCode, listCode);
+            infopointLambdaQueryWrapper.notIn(Infopoint::getCode, listCode);
         }
         List<Infopoint> listNoProject = list(infopointLambdaQueryWrapper);
         listNoProject.addAll(listProject);

@@ -169,9 +169,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         List<ObjectVo.BasicObjectParamVo> basicObjectParamVoList = new ArrayList<>();
         for (Infopoint infopoint : infopointList) {
             ObjectVo.BasicObjectParamVo basicObjectParamVo = new ObjectVo.BasicObjectParamVo();
-            List<BasicObjectParam> basicObjectParamList = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
-                    .eq(BasicObjectParam::getObjectId, id).eq(BasicObjectParam::getParamName, infopoint.getCode())
-            );
+            List<BasicObjectParam> basicObjectParamList = null;
+            if (StringUtils.isNotBlank(id)) {
+                basicObjectParamList = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
+                        .eq(BasicObjectParam::getObjectId, id).eq(BasicObjectParam::getParamName, infopoint.getCode())
+                );
+            }
             //如果已绑定点位为空则都为待绑定点位，直接使用infopoint对象；
             //如果不为空则为已经绑点点位，需要使用infopoint和basicObjectParamList的第一条
             BeanUtils.copyProperties(infopoint, basicObjectParamVo);

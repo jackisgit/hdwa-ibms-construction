@@ -136,6 +136,7 @@ public class MpObjectServiceImpl {
         objectVo.setLocalName(jsonObject.getString("localName"));
         String classCode = jsonObject.getString("classCode");
         objectVo.setClassCode(classCode);
+        objectVo.setProjectId(projectId);
         if (!StringUtils.isEmpty(classCode)) {
             List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                     new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));

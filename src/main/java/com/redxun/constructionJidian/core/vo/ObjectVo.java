@@ -20,6 +20,11 @@ public class ObjectVo {
     private String id;
 
     /**
+     * 项目id
+     */
+    private String projectId;
+
+    /**
      * 类型名称
      */
     private String className;
