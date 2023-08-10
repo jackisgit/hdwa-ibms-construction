@@ -14,6 +14,7 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.Collector;
+import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.entity.Infopoint;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
@@ -58,6 +59,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
 
     @Autowired
     private SpaceClient spaceClient;
+
+    @Autowired
+    private ConstructionMappingServiceImpl constructionMappingService;
 
 
     @Override
@@ -132,31 +136,34 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return;
         }
         List list = jsonPageResult.getResult().getData();
-        if (CollectionUtils.isEmpty(list)) {
-            return;
-        }
-        for (Object obj : list) {
-            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-            String id = jsonObject.getString("id");
-            String localName = jsonObject.getString("localName");
-            String projectId = jsonObject.getString("jdProjectId");
-            String classCode = jsonObject.getString("classCode");
-            final List<ObjectVo.BasicObjectParamVo> basicObjectParamList = buildBasicObjectParamVo(projectId, id, classCode, null);
-            if (CollectionUtils.isEmpty(basicObjectParamList)) {
-                continue;
+        if (!CollectionUtils.isEmpty(list)) {
+            for (Object obj : list) {
+                JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
+                String id = jsonObject.getString("id");
+                String localName = jsonObject.getString("localName");
+                String projectId = jsonObject.getString("jdProjectId");
+                String classCode = jsonObject.getString("classCode");
+                if (StringUtils.isNotBlank(classCode)) {
+                    List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
+                            new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                    if (!CollectionUtils.isEmpty(constructionMappingList)) {
+                        classCode = constructionMappingList.get(0).getClassCode();
+                    }
+                }
+                final List<ObjectVo.BasicObjectParamVo> basicObjectParamList = buildBasicObjectParamVo(projectId, id, classCode, null);
+                if (CollectionUtils.isEmpty(basicObjectParamList)) {
+                    continue;
+                }
+                for (BasicObjectParam basicObjectParam : basicObjectParamList) {
+                    BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
+                    BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
+                    basicObjectParamVo.setObjectName(localName);
+                    data.add(basicObjectParamVo);
+                }
             }
-            for (BasicObjectParam basicObjectParam : basicObjectParamList) {
-                BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
-                BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
-                basicObjectParamVo.setObjectName(localName);
-                data.add(basicObjectParamVo);
-            }
-        }
-        if (CollectionUtils.isEmpty(data)) {
-            return;
         }
         //导出的excel的名称
-        String fileName = "设备点位";
+        String fileName = "对象点位";
         FileUtil.exportExcel(data, fileName, fileName, BasicObjectParamVo.class, fileName + System.currentTimeMillis() + ".xlsx", res);
     }
 

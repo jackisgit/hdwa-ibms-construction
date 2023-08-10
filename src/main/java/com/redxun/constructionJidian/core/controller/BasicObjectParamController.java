@@ -1,12 +1,13 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
+import com.redxun.constructionJidian.core.util.FileUtil;
+import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
-import java.util.List;
+import java.util.ArrayList;
 
 @Slf4j
 @RestController
@@ -28,6 +29,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     @Autowired
     BasicObjectParamServiceImpl basicObjectParamService;
 
+    public static void main(String[] args) {
+    }
 
     @Override
     public BaseService getBaseService() {
@@ -51,6 +54,12 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
             return JsonResult.Fail("文件不能为空！");
         }
         return basicObjectParamService.importExcel(file);
+    }
+
+    @RequestMapping({"/exportModel"})
+    public void exportModel(HttpServletResponse res) {
+        String fileName = "对象点位模板";
+        FileUtil.exportExcel(new ArrayList<>(), fileName, fileName, BasicObjectParamVo.class, fileName + ".xlsx", res);
     }
 
 }
