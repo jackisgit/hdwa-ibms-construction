@@ -1,11 +1,9 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.redxun.common.annotation.ClassDefine;
-import com.redxun.common.base.entity.IUser;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.utils.ContextUtil;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
@@ -13,7 +11,6 @@ import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectVo;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -39,6 +36,10 @@ public class MpObjectController {
     @Autowired
     InfopointServiceImpl infopointService;
 
+    public static void main(String[] args) {
+        System.out.println(11111);
+    }
+
     /**
      * 查询列表
      *
@@ -54,18 +55,7 @@ public class MpObjectController {
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            Map<String, String> params = queryData.getParams();
-            //参数转换
-            QueryData mdQueryData = new QueryData();
-            BeanUtils.copyProperties(queryData, mdQueryData);
-            Map<String, String> mdParams = mdQueryData.getParams();
-            mdParams.put("jdProjectId", params.get("projectId"));
-            mdParams.put("buildingId", params.get("buildingId"));
-            mdParams.put("floorId", params.get("floorId"));
-            IUser currentUser = ContextUtil.getCurrentUser();
-            mdParams.put("tenantId", currentUser.getTenantId());
-            mdParams.put("objType", "snap,guard");
-            jsonResult = basicObjectService.listSpaceByParam(mdQueryData);
+            jsonResult = basicObjectService.listSpaceByParam(queryData);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
@@ -101,10 +91,6 @@ public class MpObjectController {
             jsonResult.setMessage("查询失败");
         }
         return jsonResult;
-    }
-
-    public static void main(String[] args) {
-        System.out.println(11111);
     }
 
 }

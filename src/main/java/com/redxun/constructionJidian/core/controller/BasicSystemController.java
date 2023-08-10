@@ -151,7 +151,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @Override
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
-        return basicSystemService.listSpaceByParam(queryData);
+        return basicSystemService.list(queryData);
     }
 
     /**

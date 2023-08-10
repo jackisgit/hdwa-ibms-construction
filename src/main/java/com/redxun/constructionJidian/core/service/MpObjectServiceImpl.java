@@ -19,7 +19,6 @@ import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * [中台对象实例表]业务服务类
@@ -47,18 +46,8 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonPageResult listSpaceByParam(QueryData queryData) {
-        Map<String, String> params = queryData.getParams();
-        String classCode = params.get("classCode");
-        if (!StringUtils.isEmpty(classCode)) {
-            List<ConstructionMapping> spaceList = constructionMappingService.list(
-                    new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getClassCode, classCode));
-            if (!CollectionUtils.isEmpty(spaceList)) {
-                params.put("classCode", spaceList.get(0).getConstructionCode());
-            }
-            queryData.setParams(params);
-        }
         JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
-        log.info(JSONObject.toJSONString(jsonPageResult));
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用接口失败");
             return jsonPageResult;
@@ -86,16 +75,9 @@ public class MpObjectServiceImpl {
      * @return
      */
     public List<ObjectVo> getByIds(String id) {
-        String idToUpperCase = id.toUpperCase();
-        JsonResult jsonResult = null;
-        //系统取自项目构建-机电，其他曲子项目构建
-        if (idToUpperCase.contains("SP")) {
-            jsonResult = spaceClient.getByIds(id);
-        } else if (idToUpperCase.contains("EQ")) {
-            //todo 调用中台设备接口
-//            jsonResult = eqClient.getByIds(id);
-        }
-        log.info(JSONObject.toJSONString(jsonResult));
+        JsonResult jsonResult = spaceClient.getByIds(id);
+
+        log.info("调用中台详情接口返回：{}", JSONObject.toJSONString(jsonResult));
         if (ObjectUtils.isNotEmpty(jsonResult) && !jsonResult.getSuccess()) {
             log.error("调用接口失败");
             return null;

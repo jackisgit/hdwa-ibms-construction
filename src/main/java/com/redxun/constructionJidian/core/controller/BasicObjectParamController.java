@@ -1,8 +1,10 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
@@ -10,13 +12,11 @@ import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -40,8 +40,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/exportExcelByParam"})
-    public void exportExcelByParam(HttpServletResponse res) {
-        basicObjectParamService.exportExcelByParam(res);
+    public void exportExcelByParam(@RequestBody QueryData queryData, HttpServletResponse res) {
+        basicObjectParamService.exportExcelByParam(queryData, res);
     }
 
     @RequestMapping({"/importExcel"})

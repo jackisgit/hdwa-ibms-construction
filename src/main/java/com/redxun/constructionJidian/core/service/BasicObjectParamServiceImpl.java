@@ -2,11 +2,15 @@ package com.redxun.constructionJidian.core.service;
 
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.Collector;
@@ -39,6 +43,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
 
     @Resource
     private BasicObjectParamMapper basicObjectParamMapper;
+
     @Autowired
     private InfopointServiceImpl infopointService;
 
@@ -47,6 +52,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
 
     @Autowired
     private CollectorServiceImpl collectorService;
+
+    @Autowired
+    private BasicSystemServiceImpl basicSystemService;
+
+    @Autowired
+    private SpaceClient spaceClient;
 
 
     @Override
@@ -107,23 +118,37 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      *
      * @param res
      */
-    public void exportExcelByParam(HttpServletResponse res) {
+    public void exportExcelByParam(QueryData queryData, HttpServletResponse res) {
         List<BasicObjectParamVo> data = new ArrayList<>();
-        // todo 根据传入条件获取中台列表
-        List<Map<String, Object>> objectList = mockMd();
-        if (CollectionUtils.isEmpty(objectList)) {
+        final String objType = queryData.getParams().get("objType");
+        final JsonPageResult jsonPageResult;
+        if ("system".equals(objType)) {
+            jsonPageResult = basicSystemService.list(queryData);
+        } else {
+            jsonPageResult = spaceClient.getSpacePage(queryData);
+            log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        }
+        if (!jsonPageResult.getSuccess()) {
             return;
         }
-        for (Map<String, Object> object : objectList) {
-            List<BasicObjectParam> basicObjectParamList = list(
-                    new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, object.get("jidianId")));
+        List list = jsonPageResult.getResult().getData();
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+        for (Object obj : list) {
+            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
+            String id = jsonObject.getString("id");
+            String localName = jsonObject.getString("localName");
+            String projectId = jsonObject.getString("jdProjectId");
+            String classCode = jsonObject.getString("classCode");
+            final List<ObjectVo.BasicObjectParamVo> basicObjectParamList = buildBasicObjectParamVo(projectId, id, classCode, null);
             if (CollectionUtils.isEmpty(basicObjectParamList)) {
                 continue;
             }
             for (BasicObjectParam basicObjectParam : basicObjectParamList) {
                 BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
                 BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
-                basicObjectParamVo.setObjectName(object.get("name").toString());
+                basicObjectParamVo.setObjectName(localName);
                 data.add(basicObjectParamVo);
             }
         }
@@ -164,8 +189,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param type      1静态，2动态
      * @return
      */
-    private List<ObjectVo.BasicObjectParamVo> buildBasicObjectParamVo(String projectId, String id, String classCode, int type) {
-        List<Infopoint> infopointList = infopointService.listByPrams(projectId, classCode, type);
+    private List<ObjectVo.BasicObjectParamVo> buildBasicObjectParamVo(String projectId, String id, String classCode, Integer type) {
+        Infopoint infopointEntity = new Infopoint();
+        infopointEntity.setClassCode(classCode);
+        infopointEntity.setProjectId(projectId);
+        infopointEntity.setType(type);
+        infopointEntity.setContructionShow(1);
+        List<Infopoint> infopointList = infopointService.listByEntity(infopointEntity);
         List<ObjectVo.BasicObjectParamVo> basicObjectParamVoList = new ArrayList<>();
         for (Infopoint infopoint : infopointList) {
             ObjectVo.BasicObjectParamVo basicObjectParamVo = new ObjectVo.BasicObjectParamVo();
@@ -195,26 +225,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             basicObjectParamVoList.add(basicObjectParamVo);
         }
         return basicObjectParamVoList;
-    }
-
-    /**
-     * mock中台数据
-     * // todo替换为中台接口
-     *
-     * @return
-     */
-    private List<Map<String, Object>> mockMd() {
-        List<Map<String, Object>> objectList = new ArrayList<>();
-        //模拟中台数据
-        Map<String, Object> map = new HashMap<>();
-        map.put("jidianId", "123");
-        map.put("name", "测试1");
-        objectList.add(map);
-        Map<String, Object> map2 = new HashMap<>();
-        map2.put("jidianId", "234");
-        map2.put("name", "测试2");
-        objectList.add(map2);
-        return objectList;
     }
 
 }

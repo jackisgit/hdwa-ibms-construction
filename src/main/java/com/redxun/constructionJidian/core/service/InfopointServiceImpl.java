@@ -32,53 +32,30 @@ public class InfopointServiceImpl extends SuperServiceImpl<InfopointMapper, Info
     /**
      * 根据参数获取信息点（筛选项目id）
      *
-     * @param projectId
-     * @param classCode
-     * @param type      1静态，2动态
      * @return
      */
-    public List<Infopoint> listByPrams(String projectId, String classCode, int type) {
+    public List<Infopoint> listByEntity(Infopoint infopoint) {
+        String classCode = infopoint.getClassCode();
+        final Integer contructionShow = infopoint.getContructionShow();
+        Integer huiyunShow = infopoint.getHuiyunShow();
+        Integer type = infopoint.getType();
         //先查询有projectId的，然后优先使用有projectId的点位覆盖projectId为的点位
-        List<Infopoint> listProject = list(
-                new LambdaQueryWrapper<Infopoint>().eq(Infopoint::getClassCode, classCode).eq(Infopoint::getContructionShow, "1")
-                        .eq(Infopoint::getProjectId, projectId).eq(Infopoint::getType, type)
-        );
-        LambdaQueryWrapper<Infopoint> infopointLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        //如果列表为空则查询项目id为0的；如果列表不为空则需要查询项目id为0且code重复的数据
-        if (CollectionUtils.isEmpty(listProject)) {
-            infopointLambdaQueryWrapper.eq(Infopoint::getClassCode, classCode).eq(Infopoint::getContructionShow, "1")
-                    .eq(Infopoint::getProjectId, "0").eq(Infopoint::getType, type);
-        } else {
-            List<String> listCode = new ArrayList<>();
-            for (int i = 0; i < listProject.size(); i++) {
-                listCode.add(listProject.get(i).getCode());
-            }
-            infopointLambdaQueryWrapper.eq(Infopoint::getClassCode, classCode).eq(Infopoint::getContructionShow, "1")
-                    .eq(Infopoint::getProjectId, "0").eq(Infopoint::getType, type).notIn(Infopoint::getCode, listCode);
-        }
-        List<Infopoint> listNoProject = list(infopointLambdaQueryWrapper);
-        listNoProject.addAll(listProject);
-        return listNoProject;
-    }
-
-    public List<Infopoint> listByPrams(String projectId, String classCode) {
-        //先查询有projectId的，然后优先使用有projectId的点位覆盖projectId为的点位
-        List<Infopoint> listProject = list(
-                new LambdaQueryWrapper<Infopoint>().eq(StringUtils.isNoneBlank(classCode), Infopoint::getClassCode, classCode)
-                        .eq(Infopoint::getHuiyunShow, "1").eq(Infopoint::getProjectId, projectId)
-        );
-        LambdaQueryWrapper<Infopoint> infopointLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        infopointLambdaQueryWrapper.eq(StringUtils.isNoneBlank(classCode), Infopoint::getClassCode, classCode).eq(Infopoint::getHuiyunShow, "1")
+        List<Infopoint> listProject = list(new LambdaQueryWrapper<Infopoint>().setEntity(infopoint));
+        final LambdaQueryWrapper<Infopoint> lambdaQueryWrapper = new LambdaQueryWrapper<Infopoint>()
+                .eq(StringUtils.isNotEmpty(classCode), Infopoint::getClassCode, classCode)
+                .eq(contructionShow != null, Infopoint::getContructionShow, contructionShow)
+                .eq(huiyunShow != null, Infopoint::getHuiyunShow, huiyunShow)
+                .eq(type != null, Infopoint::getType, type)
                 .eq(Infopoint::getProjectId, "0");
-        //如果有项目id的列表为空则查询项目id为0的；如果有项目id列表不为空则需要查询项目id为0且code不重复的数据
+        //如果列表为空则查询项目id为0的；如果列表不为空则需要查询项目id为0且code重复的数据
         if (!CollectionUtils.isEmpty(listProject)) {
             List<String> listCode = new ArrayList<>();
             for (int i = 0; i < listProject.size(); i++) {
                 listCode.add(listProject.get(i).getCode());
             }
-            infopointLambdaQueryWrapper.notIn(Infopoint::getCode, listCode);
+            lambdaQueryWrapper.notIn(Infopoint::getCode, listCode);
         }
-        List<Infopoint> listNoProject = list(infopointLambdaQueryWrapper);
+        List<Infopoint> listNoProject = list(lambdaQueryWrapper);
         listNoProject.addAll(listProject);
         return listNoProject;
     }

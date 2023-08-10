@@ -53,7 +53,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      *
      * @return
      */
-    public JsonPageResult listSpaceByParam(QueryData queryData) {
+    public JsonPageResult list(QueryData queryData) {
         JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -67,7 +67,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             String localId = params.get("localId");
             String localName = params.get("localName");
             Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());
-            page = this.page(page, new LambdaQueryWrapper<BasicSystem>()
+            page = this.page(page, new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getStatus, 0)
                     .eq(StringUtils.isNotEmpty(projectId), BasicSystem::getProjectId, projectId)
                     .eq(StringUtils.isNotEmpty(classCode), BasicSystem::getClassCode, classCode)
                     .like(StringUtils.isNotEmpty(localId), BasicSystem::getLocalId, localId)
@@ -86,6 +86,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             jsonResult.setPageData(pageObjectVo);
             int allCount = this.count(new LambdaQueryWrapper<BasicSystem>()
                     .eq(StringUtils.isNotEmpty(projectId), BasicSystem::getProjectId, projectId)
+                    .eq(BasicSystem::getStatus, 0)
             );
             Map<String, Object> map = new HashMap<>();
             map.put("allCount", allCount);

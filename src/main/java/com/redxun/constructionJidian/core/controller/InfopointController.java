@@ -55,7 +55,11 @@ public class InfopointController extends BaseController<Infopoint> {
      */
     @RequestMapping({"/listByParamHuiyun"})
     public JsonResult<Infopoint> listByParamHuiyun(@RequestParam String projectId, String classCode) throws Exception {
-        List<Infopoint> infopoints = infopointService.listByPrams(projectId, classCode);
+        Infopoint infopointEntity = new Infopoint();
+        infopointEntity.setClassCode(classCode);
+        infopointEntity.setProjectId(projectId);
+        infopointEntity.setHuiyunShow(1);
+        List<Infopoint> infopoints = infopointService.listByEntity(infopointEntity);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(infopoints);
         return jsonResult;
