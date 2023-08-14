@@ -1,5 +1,7 @@
 package com.redxun.constructionJidian.core.controller;
 
+import cn.hutool.core.lang.Snowflake;
+import cn.hutool.core.util.IdUtil;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -70,6 +72,9 @@ public class BasicSystemController extends BaseController<BasicSystem> {
         try {
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                final Snowflake snowflake = IdUtil.getSnowflake(1, 1);
+                final String idStr = snowflake.nextIdStr();
+                entity.setId(entity.getProjectId().replace("PJ", "SY") + idStr);
                 entity.setStatus(0);
                 this.getBaseService().insert(entity);
                 LogContext.put("PK", entity.getPkId());
@@ -151,7 +156,12 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @Override
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
-        return basicSystemService.list(queryData);
+        return basicSystemService.list(queryData, true);
+    }
+
+    @PostMapping({"/querySwitchViews"})
+    public JsonPageResult querySwitchViews(@RequestBody QueryData queryData) throws Exception {
+        return basicSystemService.listSwitchViews(queryData);
     }
 
     /**

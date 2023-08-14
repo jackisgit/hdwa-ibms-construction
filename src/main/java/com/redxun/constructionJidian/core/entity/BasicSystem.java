@@ -59,6 +59,11 @@ public class BasicSystem extends BaseExtEntity<java.lang.String> {
     @TableField(value = "CLASS_CODE_")
     private String classCode;
     /**
+     * 对象类型编码
+     */
+    @TableField(value = "OVERALL_OPERATING_PARAMETERS_")
+    private String overallOperatingParameters;
+    /**
      * 外键
      */
     @TableField(value = "REF_ID_")

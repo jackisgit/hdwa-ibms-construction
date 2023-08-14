@@ -8,7 +8,7 @@ import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
-import com.redxun.constructionJidian.core.vo.ObjectVo;
+import com.redxun.constructionJidian.core.vo.ObjectInfopointListVo;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @RestController
@@ -36,8 +35,29 @@ public class MpObjectController {
     @Autowired
     InfopointServiceImpl infopointService;
 
-    public static void main(String[] args) {
-        System.out.println(11111);
+    /**
+     * 查询列表
+     *
+     * @param queryData
+     * @return
+     * @throws Exception
+     */
+    @PostMapping({"/query"})
+    public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
+        JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
+        try {
+            ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            HttpServletRequest request = servletRequestAttributes.getRequest();
+            String url = request.getRequestURI();
+            long start = System.currentTimeMillis();
+            jsonResult = basicObjectService.list(queryData);
+            log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
+        } catch (Exception e) {
+            jsonResult.setSuccess(Boolean.FALSE);
+            log.error(ExceptionUtil.getExceptionMessage(e));
+            jsonResult.setMessage("查询失败");
+        }
+        return jsonResult;
     }
 
     /**
@@ -47,15 +67,15 @@ public class MpObjectController {
      * @return
      * @throws Exception
      */
-    @PostMapping({"/query"})
-    public JsonPageResult queryWithSpace(@RequestBody QueryData queryData) throws Exception {
+    @PostMapping({"/querySwitchViews"})
+    public JsonPageResult querySwitchViews(@RequestBody QueryData queryData) throws Exception {
         JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            jsonResult = basicObjectService.listSpaceByParam(queryData);
+            jsonResult = basicObjectService.listSwitchViews(queryData);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
@@ -80,7 +100,7 @@ public class MpObjectController {
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            List<ObjectVo> list = basicObjectService.getByIds(ids);
+            List<ObjectInfopointListVo> list = basicObjectService.getByIds(ids);
             jsonResult.setData(list);
             jsonResult.setMessage("查询成功");
             jsonResult.setShow(false);

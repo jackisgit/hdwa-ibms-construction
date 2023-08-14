@@ -8,7 +8,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.Infopoint;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
-import com.redxun.constructionJidian.core.vo.ObjectVo;
+import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
@@ -67,7 +67,7 @@ public class InfopointController extends BaseController<Infopoint> {
 
     @RequestMapping({"/listByParams"})
     public JsonResult<Infopoint> listByParams(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
-        Map<String, List<ObjectVo.BasicObjectParamVo>> map = basicObjectParamService.buildParamOrInfoPoint(projectId, null, classCode);
+        Map<String, List<BasicObjectParamVo>> map = basicObjectParamService.buildParamOrInfoPoint(projectId, null, classCode);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(map);
         return jsonResult;
