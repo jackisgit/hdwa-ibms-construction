@@ -29,9 +29,6 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     @Autowired
     BasicObjectParamServiceImpl basicObjectParamService;
 
-    public static void main(String[] args) {
-    }
-
     @Override
     public BaseService getBaseService() {
         return basicObjectParamService;

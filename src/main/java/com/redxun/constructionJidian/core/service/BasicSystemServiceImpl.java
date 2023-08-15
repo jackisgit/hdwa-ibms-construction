@@ -16,7 +16,6 @@ import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfopointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfopointVo;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,7 +107,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
     }
 
     /**
-     * 分页获取数据
+     * 分页获取数据（切换视图）
      *
      * @return
      */
@@ -121,31 +120,22 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             long start = System.currentTimeMillis();
             //参数转换
             Map<String, String> params = queryData.getParams();
+            final Long pageNo = Long.valueOf(queryData.getPageNo());
+            final Long pageSize = Long.valueOf(queryData.getPageSize());
             String classCode = params.get("classCode");
             String projectId = params.get("projectId");
             String localId = params.get("localId");
             String localName = params.get("localName");
-            Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());
-            page = this.page(page, new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getStatus, 0)
+            Map<String, Object> mapParam = new HashMap<>();
+            mapParam.put("classCode", classCode);
+            mapParam.put("projectId", projectId);
+            mapParam.put("localId", localId);
+            mapParam.put("localName", localName);
+            Page iPage = new Page<>(pageNo, pageSize);
+            iPage = basicSystemMapper.queryBasicSysObjParams(iPage, mapParam);
+            jsonResult.setPageData(iPage);
+            int allCount = this.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getStatus, 0)
                     .eq(StringUtils.isNotEmpty(projectId), BasicSystem::getProjectId, projectId)
-                    .eq(StringUtils.isNotEmpty(classCode), BasicSystem::getClassCode, classCode)
-                    .like(StringUtils.isNotEmpty(localId), BasicSystem::getLocalId, localId)
-                    .like(StringUtils.isNotEmpty(localName), BasicSystem::getLocalName, localName)
-            );
-            List<ObjectInfopointVo> list = new ArrayList<>();
-            for (BasicSystem basicSystem : page.getRecords()) {
-                List<ObjectInfopointVo> objectInfopointVos = buildObjectVo(basicSystem);
-                if (!ObjectUtils.isEmpty(objectInfopointVos)) {
-                    list.addAll(objectInfopointVos);
-                }
-            }
-            Page<ObjectInfopointVo> objectInfopointVoPage = new Page();
-            BeanUtils.copyProperties(page, objectInfopointVoPage);
-            objectInfopointVoPage.setRecords(list);
-            jsonResult.setPageData(objectInfopointVoPage);
-            int allCount = this.count(new LambdaQueryWrapper<BasicSystem>()
-                    .eq(StringUtils.isNotEmpty(projectId), BasicSystem::getProjectId, projectId)
-                    .eq(BasicSystem::getStatus, 0)
             );
             Map<String, Object> map = new HashMap<>();
             map.put("allCount", allCount);

@@ -54,6 +54,11 @@ public class ObjectInfopointListVo {
     private String buildingName;
 
     /**
+     * 所在建筑
+     */
+    private String overallOperatingParameters;
+
+    /**
      * 信息点
      */
     private Map<String, List<BasicObjectParamVo>> infopoint;

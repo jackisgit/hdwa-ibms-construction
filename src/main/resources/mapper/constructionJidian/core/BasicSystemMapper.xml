@@ -43,6 +43,42 @@
         </if>
     </select>
 
+    <select id="queryBasicSysObjParams" resultType="com.redxun.constructionJidian.core.vo.ObjectInfopointVo">
+        SELECT
+        wbs.ID_ AS id,
+        wbs.PROJECT_ID_ AS projectId,
+        wbs.CLASS_CODE_ AS classCode,
+        wbs.LOCAL_ID_ AS localId,
+        wbs.LOCAL_NAME_ AS localName,
+        wbop.PARAM_ID_ AS paramId,
+        wbop.PARAM_NAME_ AS paramName,
+        wbop.COLLECT_CODE_ AS colletCode,
+        wbop.IF_CALC_ AS ifCalc,
+        wbop.OPERATOR_ AS operator,
+        wbop.OPERATOR_PARAM_ AS operatorParam,
+        wbop.OPERATOR_CONTROL_ AS operatorControl,
+        wbop.OPERATOR_STATUS_ AS operatorStatus,
+        wbop.OUT_PARAM_ID_ AS outParamId,
+        wbop.READING_ AS reading
+        FROM
+        w_basic_system wbs
+        LEFT JOIN w_basic_object_param wbop ON wbs.ID_ = wbop.OBJECT_ID_
+        <where>
+            <if test="map.classCode!=null and map.classCode!=''">
+                and wbs.CLASS_CODE_ = #{map.classCode}
+            </if>
+            <if test="map.projectId!=null and map.classCode!=''">
+                and wbs.PROJECT_ID_ = #{map.projectId}
+            </if>
+            <if test="map.localId!=null and map.classCode!=''">
+                and wbs.LOCAL_ID_ like "%"#{map.localId,jdbcType=VARCHAR}"%"
+            </if>
+            <if test="map.localName!=null and map.classCode!=''">
+                and wbs.LOCAL_NAME_ like "%"#{map.localName,jdbcType=VARCHAR}"%"
+            </if>
+        </where>
+    </select>
+
 </mapper>
 
 
