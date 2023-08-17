@@ -52,9 +52,9 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     /**
      * 采集器编号，如果为空则向上查找。点位→(设备→)系统
      */
-    @TableField(value = "COLLECT_CODE_")
+    @TableField(value = "COLLECTOR_CODE_")
     @Excel(name = "采集器类型", orderNum = "7", width = 25)
-    private String collectCode;
+    private String collectorCode;
     /**
      * 创建人名称
      */

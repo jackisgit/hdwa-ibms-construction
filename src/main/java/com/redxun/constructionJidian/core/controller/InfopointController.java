@@ -6,8 +6,10 @@ import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.Infopoint;
+import com.redxun.constructionJidian.core.entity.Photo;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
+import com.redxun.constructionJidian.core.service.PhotoServiceImpl;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
@@ -33,7 +35,8 @@ public class InfopointController extends BaseController<Infopoint> {
 
     @Autowired
     private BasicObjectParamServiceImpl basicObjectParamService;
-
+    @Autowired
+    private PhotoServiceImpl photoService;
 
     @Override
     public BaseService getBaseService() {
@@ -45,9 +48,9 @@ public class InfopointController extends BaseController<Infopoint> {
         return "信息点定义表";
     }
 
-
     /**
      * 获取慧云显示信息点
+     *
      * @param projectId
      * @param classCode
      * @return
@@ -65,6 +68,14 @@ public class InfopointController extends BaseController<Infopoint> {
         return jsonResult;
     }
 
+    /**
+     * 根据项目id和类型编码获取已绑定和待绑定点位
+     *
+     * @param projectId
+     * @param classCode
+     * @return
+     * @throws Exception
+     */
     @RequestMapping({"/listByParams"})
     public JsonResult<Infopoint> listByParams(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
         Map<String, List<BasicObjectParamVo>> map = basicObjectParamService.buildParamOrInfoPoint(projectId, null, classCode);
@@ -111,6 +122,30 @@ public class InfopointController extends BaseController<Infopoint> {
         System.out.println("数据长度为" + list.size());
         System.out.println(JSONObject.toJSONString(list));
     }
+
+    @RequestMapping({"/test2"})
+    public void test2() throws Exception {
+        Infopoint infopoint = new Infopoint();
+        infopoint.setClassCode("AHU");
+        infopoint.setProjectId("AHU");
+        infopoint.setProjectId(null);
+        List<Infopoint> list = infopointService.list(new LambdaQueryWrapper<Infopoint>().setEntity(infopoint).eq(Infopoint::getProjectId, "123"));
+        log.info(String.valueOf(list.size()));
+    }
+
+    @RequestMapping({"/test3"})
+    public void test3() throws Exception {
+//        List<Photo> list = new ArrayList<>();
+//        for (int i = 0; i < 10; i++) {
+//            Photo photo = new Photo();
+//            photo.setId(IdGenerator.getIdStr());
+//            list.add(photo);
+//        }
+        final List<Photo> list1 = photoService.list(new LambdaQueryWrapper<Photo>().select(Photo::getProjectId));
+        log.info(String.valueOf(list1.size()));
+//        photoService.saveBatch(list, 3);
+    }
+
 
 }
 

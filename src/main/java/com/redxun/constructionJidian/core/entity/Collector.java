@@ -36,7 +36,7 @@ public class Collector extends BaseExtEntity<java.lang.String> {
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
 
-    //采集器编号​
+    //采集器编号
     @TableField(value = "CODE_")
     private String code;
 

@@ -40,8 +40,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/exportExcelByParam"})
-    public void exportExcelByParam(@RequestBody QueryData queryData, HttpServletResponse res) {
-        basicObjectParamService.exportExcelByParam(queryData, res);
+    public void exportExcelByParam(@RequestBody QueryData queryData, String collectorCode, String paramName, HttpServletResponse res) {
+        basicObjectParamService.exportExcelByParam(queryData, collectorCode, paramName, res);
     }
 
     @RequestMapping({"/importExcel"})

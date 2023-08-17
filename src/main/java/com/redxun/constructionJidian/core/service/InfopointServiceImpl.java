@@ -6,7 +6,6 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.Infopoint;
 import com.redxun.constructionJidian.core.mapper.InfopointMapper;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -31,22 +30,17 @@ public class InfopointServiceImpl extends SuperServiceImpl<InfopointMapper, Info
 
     /**
      * 根据参数获取信息点（筛选项目id）
+     * 线搜索
      *
      * @return
      */
     public List<Infopoint> listByEntity(Infopoint infopoint) {
-        String classCode = infopoint.getClassCode();
-        final Integer contructionShow = infopoint.getContructionShow();
-        Integer huiyunShow = infopoint.getHuiyunShow();
-        Integer type = infopoint.getType();
-        //先查询有projectId的，然后优先使用有projectId的点位覆盖projectId为的点位
+        //先查询有projectId的
         List<Infopoint> listProject = list(new LambdaQueryWrapper<Infopoint>().setEntity(infopoint));
-        final LambdaQueryWrapper<Infopoint> lambdaQueryWrapper = new LambdaQueryWrapper<Infopoint>()
-                .eq(StringUtils.isNotEmpty(classCode), Infopoint::getClassCode, classCode)
-                .eq(contructionShow != null, Infopoint::getContructionShow, contructionShow)
-                .eq(huiyunShow != null, Infopoint::getHuiyunShow, huiyunShow)
-                .eq(type != null, Infopoint::getType, type)
-                .eq(Infopoint::getProjectId, "0");
+        //然后优先使用有projectId的点位覆盖projectId为0的点位
+        infopoint.setProjectId("0");
+        final LambdaQueryWrapper<Infopoint> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.setEntity(infopoint);
         //如果列表为空则查询项目id为0的；如果列表不为空则需要查询项目id为0且code重复的数据
         if (!CollectionUtils.isEmpty(listProject)) {
             List<String> listCode = new ArrayList<>();

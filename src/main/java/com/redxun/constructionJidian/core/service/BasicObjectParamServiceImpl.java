@@ -1,7 +1,5 @@
 package com.redxun.constructionJidian.core.service;
 
-import cn.hutool.core.lang.Snowflake;
-import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -12,6 +10,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.common.tool.IdGenerator;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.Collector;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
@@ -93,8 +92,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         for (BasicObjectParamExcelVo basicObjectParamExcelVo : list) {
             BeanUtils.copyProperties(basicObjectParamExcelVo, basicObjectParam);
             if (StringUtils.isEmpty(basicObjectParam.getId())) {
-                Snowflake snowflake = IdUtil.getSnowflake(1, 1);
-                basicObjectParam.setId(snowflake.nextIdStr());
+                basicObjectParam.setId(IdGenerator.getIdStr());
             }
             try {
                 saveOrUpdate(basicObjectParam);
@@ -122,7 +120,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      *
      * @param res
      */
-    public void exportExcelByParam(QueryData queryData, HttpServletResponse res) {
+    public void exportExcelByParam(QueryData queryData, String collectorCode, String paramName, HttpServletResponse res) {
         List<BasicObjectParamExcelVo> data = new ArrayList<>();
         final String objType = queryData.getParams().get("objType");
         final JsonPageResult jsonPageResult;
@@ -150,7 +148,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                         classCode = constructionMappingList.get(0).getClassCode();
                     }
                 }
-                final List<BasicObjectParamVo> basicObjectParamList = buildBasicObjectParamVo(projectId, id, classCode, null);
+                Infopoint infopointEntity = new Infopoint();
+                infopointEntity.setClassCode(classCode);
+                infopointEntity.setProjectId(projectId);
+                infopointEntity.setContructionShow(1);
+                infopointEntity.setCode(paramName);
+                final List<BasicObjectParamVo> basicObjectParamList = buildBasicObjectParamVo(infopointEntity, id, collectorCode);
                 if (CollectionUtils.isEmpty(basicObjectParamList)) {
                     continue;
                 }
@@ -178,59 +181,77 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      */
     public Map<String, List<BasicObjectParamVo>> buildParamOrInfoPoint(String projectId, String id, String classCode) {
         Map<String, List<BasicObjectParamVo>> objectVoInfopointVo = new HashMap<>();
+        Infopoint infopointEntity = new Infopoint();
+        infopointEntity.setClassCode(classCode);
+        infopointEntity.setProjectId(projectId);
+        infopointEntity.setContructionShow(1);
         //对象静态信息开始
         //查询infopoint中的信息点
-        objectVoInfopointVo.put("static", buildBasicObjectParamVo(projectId, id, classCode, 1));
+        infopointEntity.setType(1);
+        objectVoInfopointVo.put("static", buildBasicObjectParamVo(infopointEntity, id, null));
         //对象静态信息结束
 
         //对象动态态信息开始
-        objectVoInfopointVo.put("dynamic", buildBasicObjectParamVo(projectId, id, classCode, 2));
+        infopointEntity.setType(2);
+        objectVoInfopointVo.put("dynamic", buildBasicObjectParamVo(infopointEntity, id, null));
+        //对象动态信息结束
         return objectVoInfopointVo;
     }
 
     /**
      * 构建参数和信息点
      *
-     * @param projectId
-     * @param id
-     * @param classCode
-     * @param type      1静态，2动态
+     * @param infopointParam 信息点对象
+     * @param objectId       对象id
+     * @param collectorCode  采集器编号
      * @return
      */
-    public List<BasicObjectParamVo> buildBasicObjectParamVo(String projectId, String id, String classCode, Integer type) {
-        Infopoint infopointEntity = new Infopoint();
-        infopointEntity.setClassCode(classCode);
-        infopointEntity.setProjectId(projectId);
-        infopointEntity.setType(type);
-        infopointEntity.setContructionShow(1);
-        List<Infopoint> infopointList = infopointService.listByEntity(infopointEntity);
+    public List<BasicObjectParamVo> buildBasicObjectParamVo(Infopoint infopointParam, String objectId, String collectorCode) {
         List<BasicObjectParamVo> basicObjectParamVoList = new ArrayList<>();
-        for (Infopoint infopoint : infopointList) {
-            BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
-            List<BasicObjectParam> basicObjectParamList = null;
-            if (StringUtils.isNotBlank(id)) {
-                basicObjectParamList = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
-                        .eq(BasicObjectParam::getObjectId, id).eq(BasicObjectParam::getParamName, infopoint.getCode())
-                );
+        if (StringUtils.isNotBlank(objectId) && StringUtils.isNotBlank(collectorCode)) {
+            BasicObjectParam basicObjectParamParam = new BasicObjectParam();
+            basicObjectParamParam.setObjectId(objectId);
+            basicObjectParamParam.setCollectorCode(collectorCode);
+            basicObjectParamParam.setParamName(infopointParam.getCode());
+            List<BasicObjectParam> basicObjectParamList = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>().setEntity(basicObjectParamParam));
+            if (CollectionUtils.isEmpty(basicObjectParamList)) {
+                return null;
             }
-            //如果已绑定点位为空则都为待绑定点位，直接使用infopoint对象；
-            //如果不为空则为已经绑点点位，需要使用infopoint和basicObjectParamList的第一条
-            BeanUtils.copyProperties(infopoint, basicObjectParamVo);
-            basicObjectParamVo.setParamId(infopoint.getGnh());
-            basicObjectParamVo.setParamName(infopoint.getCode());
-            if (!CollectionUtils.isEmpty(basicObjectParamList)) {
-                BeanUtils.copyProperties(basicObjectParamList.get(0), basicObjectParamVo);
-            } else {
-                //清空infopoint复制过来的id
-                basicObjectParamVo.setId(null);
+            for (BasicObjectParam basicObjectParam : basicObjectParamList) {
+                BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
+                BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
+                basicObjectParamVoList.add(basicObjectParamVo);
             }
-            //如果点位的编码为采集器（collectorCode），则查询数据库获取下拉列表
-            if ("collectorCode".equals(basicObjectParamVo.getParamName())) {
-                List<Collector> collectorList = collectorService.list(
-                        new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, projectId));
-                basicObjectParamVo.setDataSource(JSONObject.toJSONString(collectorList));
+        } else {
+            List<Infopoint> infopointList = infopointService.listByEntity(infopointParam);
+            for (Infopoint infopoint : infopointList) {
+                BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
+                //如果已绑定点位为空则都为待绑定点位，直接使用infopoint对象；
+                //如果不为空则为已经绑点点位，需要使用infopoint和basicObjectParamList的第一条
+                BeanUtils.copyProperties(infopoint, basicObjectParamVo);
+                basicObjectParamVo.setParamId(infopoint.getGnh());
+                basicObjectParamVo.setParamName(infopoint.getCode());
+                List<BasicObjectParam> basicObjectParamList = null;
+                if (StringUtils.isNotBlank(objectId)) {
+                    BasicObjectParam basicObjectParam = new BasicObjectParam();
+                    basicObjectParam.setObjectId(objectId);
+                    basicObjectParam.setParamName(infopoint.getCode());
+                    basicObjectParamList = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>().setEntity(basicObjectParam));
+                }
+                if (!CollectionUtils.isEmpty(basicObjectParamList)) {
+                    BeanUtils.copyProperties(basicObjectParamList.get(0), basicObjectParamVo);
+                } else {
+                    //清空infopoint复制过来的id
+                    basicObjectParamVo.setId(null);
+                }
+                //如果点位的编码为采集器（collectorCode），则查询数据库获取下拉列表
+                if ("collectorCode".equals(basicObjectParamVo.getParamName())) {
+                    List<Collector> collectorList = collectorService.list(
+                            new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, infopointParam.getProjectId()));
+                    basicObjectParamVo.setDataSource(JSONObject.toJSONString(collectorList));
+                }
+                basicObjectParamVoList.add(basicObjectParamVo);
             }
-            basicObjectParamVoList.add(basicObjectParamVo);
         }
         return basicObjectParamVoList;
     }
