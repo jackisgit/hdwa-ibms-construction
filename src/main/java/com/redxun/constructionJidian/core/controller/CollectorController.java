@@ -50,6 +50,7 @@ public class CollectorController extends BaseController<Collector> {
         JsonResult jsonResult = JsonPageResult.Success("查询成功");
         final List<Collector> list = collectorService.list(new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, projectId));
         jsonResult.setData(list);
+        jsonResult.setShow(false);
         return jsonResult;
     }
 
