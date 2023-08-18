@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 空间
+ * 对象、信息点（已绑定点位）动静态对象数组
  *
  * @author 孙率众
  */

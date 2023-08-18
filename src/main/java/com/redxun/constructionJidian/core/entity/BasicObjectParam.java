@@ -28,27 +28,20 @@ import javax.validation.constraints.NotBlank;
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_basic_object_param")
+@TableName(value = "w_basic_object_param_copy1")
 public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
 
     /**
      * 主键
      */
-    @Excel(name = "主键id", orderNum = "1", width = 25)
+    @Excel(name = "主键id", orderNum = "6", width = 25)
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
     /**
-     * 点位id
+     * 信息点id
      */
-    @Excel(name = "点位编号", orderNum = "5", width = 25)
-    @TableField(value = "PARAM_ID_")
-    private Integer paramId;
-    /**
-     * 点位名称
-     */
-    @Excel(name = "点位名称", orderNum = "4", width = 25)
-    @TableField(value = "PARAM_NAME_")
-    private String paramName;
+    @TableField(value = "INFOPOINT_ID")
+    private String infopointId;
     /**
      * 采集器编号，如果为空则向上查找。点位→(设备→)系统
      */

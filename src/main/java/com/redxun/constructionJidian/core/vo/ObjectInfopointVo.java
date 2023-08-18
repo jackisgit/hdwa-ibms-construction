@@ -1,9 +1,11 @@
 package com.redxun.constructionJidian.core.vo;
 
+import com.redxun.constructionJidian.core.entity.BasicSystem;
 import lombok.Data;
+import org.springframework.beans.BeanUtils;
 
 /**
- * 空间
+ * 对象、信息
  *
  * @author 孙率众
  */
@@ -46,4 +48,15 @@ public class ObjectInfopointVo {
      * 所在建筑
      */
     private String buildingName;
+
+    /**
+     * basicSystem转ObjectInfopointVo
+     * @param basicSystem
+     * @return
+     */
+    public static ObjectInfopointVo basicSystem2ObjectInfopointVo(BasicSystem basicSystem) {
+        ObjectInfopointVo objectInfopointVo = new ObjectInfopointVo();
+        BeanUtils.copyProperties(basicSystem, objectInfopointVo);
+        return objectInfopointVo;
+    }
 }

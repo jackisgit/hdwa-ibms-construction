@@ -78,7 +78,7 @@ public class InfopointController extends BaseController<Infopoint> {
      */
     @RequestMapping({"/listByParams"})
     public JsonResult<Infopoint> listByParams(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
-        Map<String, List<BasicObjectParamVo>> map = basicObjectParamService.buildParamOrInfoPoint(projectId, null, classCode);
+        Map<String, List<BasicObjectParamVo>> map = basicObjectParamService.buildParamOrInfoPoint(projectId, null, null, classCode);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(map);
         return jsonResult;

@@ -67,17 +67,14 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             long start = System.currentTimeMillis();
             //参数转换
             Map<String, String> params = queryData.getParams();
-            String classCode = params.get("classCode");
-            String projectId = params.get("projectId");
-            String localId = params.get("localId");
-            String localName = params.get("localName");
             Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());
-            page = this.page(page, new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getStatus, 0)
-                    .eq(StringUtils.isNotEmpty(projectId), BasicSystem::getProjectId, projectId)
-                    .eq(StringUtils.isNotEmpty(classCode), BasicSystem::getClassCode, classCode)
-                    .like(StringUtils.isNotEmpty(localId), BasicSystem::getLocalId, localId)
-                    .like(StringUtils.isNotEmpty(localName), BasicSystem::getLocalName, localName)
-            );
+            BasicSystem BasicSystemParams = new BasicSystem();
+            BasicSystemParams.setProjectId(params.get("projectId"));
+            BasicSystemParams.setClassCode(params.get("classCode"));
+            BasicSystemParams.setLocalId(params.get("localId"));
+            BasicSystemParams.setLocalName(params.get("localName"));
+            BasicSystemParams.setStatus(0);
+            page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams));
             List<ObjectInfopointListVo> list = new ArrayList<>();
             for (BasicSystem basicSystem : page.getRecords()) {
                 ObjectInfopointListVo objectInfopointListVo = new ObjectInfopointListVo();
@@ -92,10 +89,10 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             BeanUtils.copyProperties(page, objectInfopointListVoPage);
             objectInfopointListVoPage.setRecords(list);
             jsonResult.setPageData(objectInfopointListVoPage);
-            int allCount = this.count(new LambdaQueryWrapper<BasicSystem>()
-                    .eq(StringUtils.isNotEmpty(projectId), BasicSystem::getProjectId, projectId)
-                    .eq(BasicSystem::getStatus, 0)
-            );
+            BasicSystem BasicSystemCountParams = new BasicSystem();
+            BasicSystemCountParams.setStatus(0);
+            BasicSystemCountParams.setProjectId(BasicSystemParams.getProjectId());
+            int allCount = this.count(new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemCountParams));
             Map<String, Object> map = new HashMap<>();
             map.put("allCount", allCount);
             jsonResult.getResult().setSummaryMap(map);
@@ -113,7 +110,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      *
      * @return
      */
-    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String paramName) {
+    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String code, String name) {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -122,44 +119,38 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             long start = System.currentTimeMillis();
             //参数转换
             Map<String, String> params = queryData.getParams();
-            String projectId = params.get("projectId");
-            String classCode = params.get("classCode");
-            String localId = params.get("localId");
-            String localName = params.get("localName");
-            final List<BasicSystem> data = this.list(new LambdaQueryWrapper<BasicSystem>()
-                    .eq(StringUtils.isNotBlank(projectId), BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0)
-                    .eq(StringUtils.isNotBlank(classCode), BasicSystem::getClassCode, classCode)
-                    .like(StringUtils.isNotBlank(localId), BasicSystem::getLocalId, localId)
-                    .like(StringUtils.isNotBlank(localName), BasicSystem::getLocalName, localName)
-            );
-
+            BasicSystem BasicSystemParams = new BasicSystem();
+            BasicSystemParams.setProjectId(params.get("projectId"));
+            BasicSystemParams.setClassCode(params.get("classCode"));
+            BasicSystemParams.setLocalId(params.get("localId"));
+            BasicSystemParams.setLocalName(params.get("localName"));
+            BasicSystemParams.setStatus(0);
+            final List<BasicSystem> data = this.list(new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams));
+            if (CollectionUtils.isEmpty(data)) {
+                log.error("接口返回列表为空");
+                return JsonPageResult.getFail("查询接口为空");
+            }
             List<ObjectInfopointVo> list = new ArrayList<>();
             for (BasicSystem basicSystem : data) {
-                String objectId = basicSystem.getId();
-                String basicSystemClassCode = basicSystem.getClassCode();
                 String className = null;
                 List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(
-                        new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getClassCode, basicSystemClassCode));
+                        new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getClassCode, basicSystem.getClassCode()));
                 if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
                     className = systemEquipmentTypes.get(0).getName();
                 }
                 Infopoint infopointEntity = new Infopoint();
-                infopointEntity.setClassCode(basicSystemClassCode);
-                infopointEntity.setProjectId(projectId);
-                infopointEntity.setCode(paramName);
+                infopointEntity.setClassCode(basicSystem.getClassCode());
+                infopointEntity.setProjectId(basicSystem.getProjectId());
+                infopointEntity.setCode(code);
+                infopointEntity.setName(name);
                 infopointEntity.setContructionShow(1);
-                final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(infopointEntity, objectId, collectorCode);
+                final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
+                        infopointEntity, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);
                 if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
                     continue;
                 }
                 for (BasicObjectParamVo infopoint : basicObjectParamVoList) {
-                    ObjectInfopointVo objectInfopointVo = new ObjectInfopointVo();
-                    objectInfopointVo.setId(objectId);
-                    objectInfopointVo.setLocalId(basicSystem.getLocalId());
-                    objectInfopointVo.setLocalName(basicSystem.getLocalName());
-                    objectInfopointVo.setClassCode(basicSystem.getClassCode());
-                    objectInfopointVo.setProjectId(projectId);
-                    objectInfopointVo.setClassCode(classCode);
+                    ObjectInfopointVo objectInfopointVo = ObjectInfopointVo.basicSystem2ObjectInfopointVo(basicSystem);
                     objectInfopointVo.setClassName(className);
                     objectInfopointVo.setInfopoint(infopoint);
                     list.add(objectInfopointVo);
@@ -198,7 +189,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             jsonPage.setData(pageList);
 
             int allCount = this.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getStatus, 0)
-                    .eq(StringUtils.isNotEmpty(projectId), BasicSystem::getProjectId, projectId)
+                    .eq(StringUtils.isNotEmpty(BasicSystemParams.getProjectId()), BasicSystem::getProjectId, BasicSystemParams.getProjectId())
             );
             Map<String, Object> map = new HashMap<>();
             map.put("allCount", allCount);
@@ -264,7 +255,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
         }
         //对象动态态信息结束
         objectInfopointListVo.setInfopoint(basicObjectParamService.buildParamOrInfoPoint(
-                basicSystem.getProjectId(), objectInfopointListVo.getId(), objectInfopointListVo.getClassCode()));
+                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfopointListVo.getClassCode()));
         return objectInfopointListVo;
     }
 

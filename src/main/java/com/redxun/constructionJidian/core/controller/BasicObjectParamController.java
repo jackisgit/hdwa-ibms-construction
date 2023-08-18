@@ -7,7 +7,7 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
-import com.redxun.constructionJidian.core.vo.BasicObjectParamExcelVo;
+import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
@@ -40,8 +40,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/exportExcelByParam"})
-    public void exportExcelByParam(@RequestBody QueryData queryData, String collectorCode, String paramName, HttpServletResponse res) {
-        basicObjectParamService.exportExcelByParam(queryData, collectorCode, paramName, res);
+    public void exportExcelByParam(@RequestBody QueryData queryData, String collectorCode, String code, String name, HttpServletResponse res) {
+        basicObjectParamService.exportExcelByParam(queryData, collectorCode, code, name, res);
     }
 
     @RequestMapping({"/importExcel"})
@@ -56,7 +56,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     @RequestMapping({"/exportModel"})
     public void exportModel(HttpServletResponse res) {
         String fileName = "对象点位模板";
-        FileUtil.exportExcel(new ArrayList<>(), fileName, fileName, BasicObjectParamExcelVo.class, fileName + ".xlsx", res);
+        FileUtil.exportExcel(new ArrayList<>(), fileName, fileName, BasicObjectParamVo.class, fileName + ".xlsx", res);
     }
 
 }

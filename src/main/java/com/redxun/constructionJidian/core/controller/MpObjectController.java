@@ -69,14 +69,14 @@ public class MpObjectController {
      */
     @PostMapping({"/querySwitchViews"})
     public JsonPageResult querySwitchViews(
-            @RequestBody QueryData queryData, String collectorCode, String paramName) throws Exception {
+            @RequestBody QueryData queryData, String collectorCode, String code, String name) throws Exception {
         JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            jsonResult = basicObjectService.listSwitchViews(queryData, collectorCode, paramName);
+            jsonResult = basicObjectService.listSwitchViews(queryData, collectorCode, code, name);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);

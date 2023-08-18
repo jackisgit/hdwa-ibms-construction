@@ -56,7 +56,7 @@ public class MpObjectServiceImpl {
             return jsonPageResult;
         }
         List data = jsonPageResult.getResult().getData();
-        if (data.size() == 0) {
+        if (CollectionUtils.isEmpty(data)) {
             log.error("接口返回列表为空");
             return jsonPageResult;
         }
@@ -76,7 +76,7 @@ public class MpObjectServiceImpl {
      *
      * @return
      */
-    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String paramName) {
+    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String code, String name) {
         final Integer pageNo = queryData.getPageNo();
         final Integer pageSize = queryData.getPageSize();
         queryData.setPageNo(1);
@@ -89,7 +89,7 @@ public class MpObjectServiceImpl {
             return jsonPageResult;
         }
         List data = jsonPageResult.getResult().getData();
-        if (data.size() == 0) {
+        if (CollectionUtils.isEmpty(data)) {
             log.error("接口返回列表为空");
             return jsonPageResult;
         }
@@ -110,7 +110,8 @@ public class MpObjectServiceImpl {
                     new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
             String className = null;
             if (CollectionUtils.isEmpty(constructionMappingList)) {
-                List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getClassCode, classCode));
+                List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
+                        .eq(SystemEquipmentType::getClassCode, classCode));
                 if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
                     className = systemEquipmentTypes.get(0).getName();
                 }
@@ -121,9 +122,11 @@ public class MpObjectServiceImpl {
             Infopoint infopointEntity = new Infopoint();
             infopointEntity.setClassCode(classCode);
             infopointEntity.setProjectId(projectId);
-            infopointEntity.setCode(paramName);
+            infopointEntity.setCode(code);
+            infopointEntity.setName(name);
             infopointEntity.setContructionShow(1);
-            final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(infopointEntity, objectId, collectorCode);
+            final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
+                    infopointEntity, objectId, localName, collectorCode);
             if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
                 continue;
             }
@@ -187,7 +190,7 @@ public class MpObjectServiceImpl {
             return null;
         }
         List data = (List) jsonResult.getData();
-        if (data.size() == 0) {
+        if (CollectionUtils.isEmpty(data)) {
             log.error("接口返回列表为空");
             return null;
         }
@@ -237,7 +240,7 @@ public class MpObjectServiceImpl {
             }
         }
         //对象动态态信息结束
-        objectInfopointListVo.setInfopoint(basicObjectParamService.buildParamOrInfoPoint(projectId, objectInfopointListVo.getId(), objectInfopointListVo.getClassCode()));
+        objectInfopointListVo.setInfopoint(basicObjectParamService.buildParamOrInfoPoint(projectId, objectInfopointListVo.getId(), objectInfopointListVo.getLocalName(), objectInfopointListVo.getClassCode()));
         return objectInfopointListVo;
     }
 
