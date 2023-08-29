@@ -1,0 +1,55 @@
+package com.redxun.constructionJidian.core.controller;
+
+import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.constructionJidian.core.entity.SubsystemOverview;
+import com.redxun.constructionJidian.core.service.SubsystemOverviewServiceImpl;
+import com.redxun.web.controller.BaseController;
+import io.swagger.annotations.Api;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author 孙率众
+ */
+@Slf4j
+@RestController
+@RequestMapping("/constructionJidian/core/subsystemOverview")
+@Api(tags = "子系统概览")
+@ClassDefine(title = "子系统概览", alias = "SubsystemOverviewController", path = "/constructionJidian/core/subsystemOverview", packages = "core", packageName = "子系统名称")
+public class SubsystemOverviewController extends BaseController<SubsystemOverview> {
+
+    @Autowired
+    SubsystemOverviewServiceImpl subsystemOverviewService;
+
+
+    @Override
+    public BaseService getBaseService() {
+        return subsystemOverviewService;
+    }
+
+    @Override
+    public String getComment() {
+        return "子系统概览";
+    }
+
+    /**
+     * 初始化
+     *
+     * @param projectId
+     * @return
+     * @throws Exception
+     * @desctiption 根据数据库中projectId为0的数据列表初始化含有真正projectId的数据
+     */
+    @GetMapping({"/init"})
+    public JsonResult init(@RequestParam String projectId) {
+        return subsystemOverviewService.init(projectId);
+    }
+
+}
+

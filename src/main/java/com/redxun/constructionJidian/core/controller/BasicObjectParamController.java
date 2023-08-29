@@ -19,6 +19,9 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 
+/**
+ * @author 孙率众
+ */
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/basicObjectParam")
