@@ -27,6 +27,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
 
     /**
      * 根据classCode查询
+     *
      * @param classCode 类型编码
      * @return
      */

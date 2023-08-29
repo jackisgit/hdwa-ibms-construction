@@ -1,13 +1,10 @@
 package com.redxun.constructionJidian.core.vo;
 
 import com.redxun.constructionJidian.core.entity.Photo;
-import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.service.SystemEquipmentTypeServiceImpl;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import java.util.List;
 
 /**
  * 图片管理Vo
@@ -28,7 +25,7 @@ public class PhotoVo extends Photo {
     /**
      * @param photo
      */
-    public static PhotoVo photoToPhotoVo(Photo photo,String className) {
+    public static PhotoVo photoToPhotoVo(Photo photo, String className) {
         PhotoVo photoVo = new PhotoVo();
         BeanUtils.copyProperties(photo, photoVo);
         photoVo.setClassName(className);

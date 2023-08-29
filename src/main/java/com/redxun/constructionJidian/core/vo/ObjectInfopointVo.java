@@ -51,6 +51,7 @@ public class ObjectInfopointVo {
 
     /**
      * basicSystem转ObjectInfopointVo
+     *
      * @param basicSystem
      * @return
      */

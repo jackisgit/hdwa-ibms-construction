@@ -58,14 +58,14 @@ public class PhotoServiceImpl extends SuperServiceImpl<PhotoMapper, Photo> imple
             Photo photoParam = new Photo();
             photoParam.setProjectId(params.get("projectId"));
             final String className = params.get("className");
-            String classCode = null;
+            final LambdaQueryWrapper<Photo> lambdaQueryWrapper = new LambdaQueryWrapper<Photo>().setEntity(photoParam);
             if (!StringUtils.isEmpty(className)) {
                 final List<SystemEquipmentType> list = systemEquipmentTypeService.list(
                         new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getName, className));
-                classCode = CollectionUtils.isEmpty(list) ? null : list.get(0).getClassCode();
+                String classCode = CollectionUtils.isEmpty(list) ? null : list.get(0).getClassCode();
+                lambdaQueryWrapper.like(Photo::getClassCode, classCode);
             }
-            page = this.page(page, new LambdaQueryWrapper<Photo>()
-                    .setEntity(photoParam).like(Photo::getClassCode, classCode));
+            page = this.page(page, lambdaQueryWrapper);
             final List<Photo> listPhoto = page.getRecords();
             List<Photo> listPhotoVo = new ArrayList<>();
             for (Photo photo : listPhoto) {

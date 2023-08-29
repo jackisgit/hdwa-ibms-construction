@@ -40,6 +40,7 @@ public class BasicObjectParamVo extends BasicObjectParam {
 
     /**
      * 通过infopoint组装BasicObjectParamVo
+     *
      * @param infopoint
      * @return
      */
