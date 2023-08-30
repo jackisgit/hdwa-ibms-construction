@@ -25,10 +25,13 @@ import lombok.experimental.Accessors;
 import javax.validation.constraints.NotBlank;
 
 
+/**
+ * @author 孙率众
+ */
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_basic_object_param_copy1")
+@TableName(value = "w_basic_object_param")
 public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
 
     /**

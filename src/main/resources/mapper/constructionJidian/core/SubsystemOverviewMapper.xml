@@ -3,35 +3,38 @@
 <mapper namespace="com.redxun.constructionJidian.core.mapper.SubsystemOverviewMapper">
 
     <resultMap id="SubsystemOverview" type="com.redxun.constructionJidian.core.entity.SubsystemOverview">
-                <id property="id" column="ID_" jdbcType="VARCHAR"/>
-                <result property="className" column="CLASS_NAME_" jdbcType="VARCHAR"/>
-                <result property="color" column="COLOR_" jdbcType="VARCHAR"/>
-                <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
-                <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
-                <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
-                <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
-                <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="dataSource" column="DATA_SOURCE_" jdbcType="VARCHAR"/>
-                <result property="display" column="DISPLAY_" jdbcType="VARCHAR"/>
-                <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
-                <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
-                <result property="name" column="NAME_" jdbcType="VARCHAR"/>
-                <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
-                <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
-                <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
-                <result property="show" column="SHOW_" jdbcType="NUMERIC"/>
-                <result property="sort" column="SORT_" jdbcType="NUMERIC"/>
-                <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
-                <result property="type" column="TYPE_" jdbcType="VARCHAR"/>
-                <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
-                <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
-                <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
+        <id property="id" column="ID_" jdbcType="VARCHAR"/>
+        <result property="className" column="CLASS_NAME_" jdbcType="VARCHAR"/>
+        <result property="color" column="COLOR_" jdbcType="VARCHAR"/>
+        <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
+        <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
+        <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
+        <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
+        <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="dataSource" column="DATA_SOURCE_" jdbcType="VARCHAR"/>
+        <result property="display" column="DISPLAY_" jdbcType="VARCHAR"/>
+        <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
+        <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
+        <result property="name" column="NAME_" jdbcType="VARCHAR"/>
+        <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
+        <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
+        <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
+        <result property="show" column="SHOW_" jdbcType="NUMERIC"/>
+        <result property="sort" column="SORT_" jdbcType="NUMERIC"/>
+        <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
+        <result property="type" column="TYPE_" jdbcType="VARCHAR"/>
+        <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
+        <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
     </resultMap>
 
 
-    <select id="query" resultType="com.redxun.constructionJidian.core.entity.SubsystemOverview" parameterType="java.util.Map">
-        select CLASS_NAME_,COLOR_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DISPLAY_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SHOW_,SORT_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_ from w_subsystem_overview
+    <select id="query" resultType="com.redxun.constructionJidian.core.entity.SubsystemOverview"
+            parameterType="java.util.Map">
+        select
+        CLASS_NAME_,COLOR_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DISPLAY_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SHOW_,SORT_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        from w_subsystem_overview
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
                 ${w.whereSql}
@@ -41,7 +44,7 @@
             ORDER BY ${w.orderBySql}
         </if>
         <if test="@rx.Ognl@isEmpty(w.orderBySql)">
-            ORDER BY  ID_ DESC
+            ORDER BY ID_ DESC
         </if>
     </select>
 

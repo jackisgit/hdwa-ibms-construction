@@ -45,6 +45,7 @@ import java.util.List;
 
 /**
  * 关系维护
+ *
  * @author 孙率众
  */
 @Valid
@@ -277,6 +278,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             return JsonResult.Fail("文件不能为空！");
         }
         return basicRelationService.importExcel(file, projectId);
+    }
+
+    @RequestMapping({"/listRelationByProjectId"})
+    public JsonResult<BasicRelation> listRelationByProjectId(@RequestParam String projectId) throws Exception {
+        final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId));
+        return JsonResult.Success().setData(list);
     }
 
 }

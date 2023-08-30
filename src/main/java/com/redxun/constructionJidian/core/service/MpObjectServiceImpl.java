@@ -7,9 +7,8 @@ import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.constructionJidian.core.entity.ConstructionMapping;
-import com.redxun.constructionJidian.core.entity.Infopoint;
-import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
+import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfopointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfopointVo;
@@ -19,9 +18,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * [中台对象实例表]业务服务类
@@ -30,18 +34,210 @@ import java.util.List;
 @Service
 public class MpObjectServiceImpl {
 
+    /**
+     * 项目
+     */
+    private final String PROJECT = "project";
+    /**
+     * 建筑
+     */
+    private final String BUILDING = "building";
+    /**
+     * 楼层
+     */
+    private final String FLOOR = "floor";
+    /**
+     * 楼层
+     */
+    private final String EQUIPMENT = "equipment";
+    /**
+     * 楼层
+     */
+    private final String SPACE = "snap,guard";
     @Autowired
     private ConstructionMappingServiceImpl constructionMappingService;
-
     @Autowired
     private SpaceClient spaceClient;
-
     @Autowired
     private SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
-
     @Autowired
     private BasicObjectParamServiceImpl basicObjectParamService;
+    @Autowired
+    private BasicSystemServiceImpl basicSystemService;
+    @Autowired
+    private InfopointServiceImpl infopointService;
 
+    /**
+     * 根据项目id获取对象数组
+     *
+     * @param projectId 项目id
+     * @return
+     */
+    public JsonResult listObjectByProjectId(String projectId) {
+        JsonResult jsonResult = JsonResult.Success("返回数据成功!");
+        try {
+            ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            HttpServletRequest request = servletRequestAttributes.getRequest();
+            String url = request.getRequestURI();
+            long start = System.currentTimeMillis();
+            List<Map<String, Object>> list = new ArrayList<>();
+            //查询项目
+            getSpaceList(list, projectId, PROJECT);
+            //查询楼座（建筑）
+            getSpaceList(list, projectId, BUILDING);
+            //查询楼层
+            getSpaceList(list, projectId, FLOOR);
+            //查询设备
+            getSpaceList(list, projectId, EQUIPMENT);
+            //查询空间
+            getSpaceList(list, projectId, SPACE);
+            //查询系统
+            buildSystem(list, projectId);
+            jsonResult.setData(list);
+            log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
+        } catch (Exception e) {
+            jsonResult.setSuccess(Boolean.FALSE);
+            log.error(ExceptionUtil.getExceptionMessage(e));
+            jsonResult.setMessage("查询失败");
+        }
+        return jsonResult;
+    }
+
+    /**
+     * 查询中台数据
+     *
+     * @param list
+     * @param projectId
+     * @param objType
+     */
+    public void getSpaceList(List<Map<String, Object>> list, String projectId, String objType) {
+        Map<String, String> params = new HashMap<>();
+        params.put("jdProjectId", projectId);
+        params.put("tenantId", "1");
+        params.put("objType", objType);
+        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        if (!jsonPageResult.getSuccess()) {
+            log.error("调用接口失败");
+            return;
+        }
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+        if (CollectionUtils.isEmpty(dataList)) {
+            log.error("接口返回列表为空");
+            return;
+        }
+        buildInfos(dataList, list);
+        return;
+    }
+
+    /**
+     * 解析中台infos
+     *
+     * @param dataList
+     * @param list
+     */
+    private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, Object>> list) {
+        for (Map<String, Object> data : dataList) {
+            final Map<String, Object> infos = (Map<String, Object>) data.get("infos");
+            final Object objType = data.get("objType");
+            String objectType = null;
+            if (ObjectUtils.isNotEmpty(objType)) {
+                objectType = SPACE.contains(objType.toString()) ? "space" : objType.toString();
+            }
+            if (CollectionUtils.isEmpty(infos)) {
+                final Map<String, Object> map = buildBasicObject(
+                        data.get("id"), data.get("jdProjectId"), data.get("classCode"),
+                        objectType, 0, data.get("localId"), data.get("localName"));
+                list.add(map);
+                continue;
+            }
+            for (Map.Entry<String, Object> entry : infos.entrySet()) {
+                final Map<String, Object> map = buildBasicObject(
+                        data.get("id"), data.get("jdProjectId"), data.get("classCode"),
+                        objectType, 0, data.get("localId"), data.get("localName"));
+                map.put(entry.getKey(), entry.getValue());
+                list.add(map);
+            }
+
+            final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
+                    new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, data.get("id")));
+            if (CollectionUtils.isEmpty(basicObjectParams)) {
+                continue;
+            }
+            for (BasicObjectParam basicObjectParam : basicObjectParams) {
+                final Infopoint infopoint = infopointService.getById(basicObjectParam.getInfopointId());
+                final Map<String, Object> map = buildBasicObject(
+                        data.get("id"), data.get("jdProjectId"), data.get("classCode"),
+                        objectType, 0, data.get("localId"), data.get("localName"));
+                if (infopoint.getType() == 1) {
+                    map.put(infopoint.getCode(), basicObjectParam.getOutParamId());
+                } else {
+                    map.put(infopoint.getCode(), data.get("id") + "-" + infopoint.getGnh());
+                }
+                list.add(map);
+            }
+        }
+    }
+
+    /**
+     * 构建系统对象
+     *
+     * @param list
+     * @param projectId
+     */
+    private void buildSystem(List<Map<String, Object>> list, String projectId) {
+        final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
+                .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0)
+        );
+        for (BasicSystem basicSystem : basicSystems) {
+            final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
+                    new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicSystem.getId()));
+            if (CollectionUtils.isEmpty(basicObjectParams)) {
+                final Map<String, Object> map = buildBasicObject(
+                        basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(), "system", basicSystem.getStatus(),
+                        basicSystem.getLocalId(), basicSystem.getLocalName());
+                list.add(map);
+                continue;
+            }
+            for (BasicObjectParam basicObjectParam : basicObjectParams) {
+                final Infopoint infopoint = infopointService.getById(basicObjectParam.getInfopointId());
+                final Map<String, Object> map = buildBasicObject(
+                        basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(), "system", basicSystem.getStatus(),
+                        basicSystem.getLocalId(), basicSystem.getLocalName());
+                if (infopoint.getType() == 1) {
+                    map.put(infopoint.getCode(), basicObjectParam.getOutParamId());
+                } else {
+                    map.put(infopoint.getCode(), basicSystem.getId() + "-" + infopoint.getGnh());
+                }
+                list.add(map);
+            }
+        }
+    }
+
+    /**
+     * 构建对象基础信息
+     *
+     * @param id         主键id
+     * @param projectId  项目id
+     * @param classCode  类型编码
+     * @param objectType 属性类型
+     * @param valid      是否删除 0正常1删除
+     * @param localId    对象编码
+     * @param localName  对象名称
+     * @return
+     */
+    private Map<String, Object> buildBasicObject(
+            Object id, Object projectId, Object classCode, Object objectType, Object valid, Object localId, Object localName) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", id);
+        map.put("projectId", projectId);
+        map.put("classCode", classCode);
+        map.put("objType", objectType);
+        map.put("valid", valid);
+        map.put("localId", localId);
+        map.put("localName", localName);
+        return map;
+    }
 
     /**
      * 分页获取数据

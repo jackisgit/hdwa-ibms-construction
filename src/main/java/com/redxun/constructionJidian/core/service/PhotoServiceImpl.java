@@ -61,9 +61,9 @@ public class PhotoServiceImpl extends SuperServiceImpl<PhotoMapper, Photo> imple
             final LambdaQueryWrapper<Photo> lambdaQueryWrapper = new LambdaQueryWrapper<Photo>().setEntity(photoParam);
             if (!StringUtils.isEmpty(className)) {
                 final List<SystemEquipmentType> list = systemEquipmentTypeService.list(
-                        new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getName, className));
+                        new LambdaQueryWrapper<SystemEquipmentType>().like(SystemEquipmentType::getName, className));
                 String classCode = CollectionUtils.isEmpty(list) ? null : list.get(0).getClassCode();
-                lambdaQueryWrapper.like(Photo::getClassCode, classCode);
+                lambdaQueryWrapper.eq(Photo::getClassCode, classCode);
             }
             page = this.page(page, lambdaQueryWrapper);
             final List<Photo> listPhoto = page.getRecords();

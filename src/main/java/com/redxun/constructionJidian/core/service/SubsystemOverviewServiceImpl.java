@@ -39,7 +39,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
         return subsystemOverviewMapper;
     }
 
-    @Transactional(rollbackFor=Exception.class)
+    @Transactional(rollbackFor = Exception.class)
     public JsonResult init(String projectId) {
         //删除此项目id的记录
         delSoAndSoc(projectId);
@@ -51,7 +51,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
     /**
      * 删除系统概览和系统概览组件
      */
-    @Transactional(rollbackFor=Exception.class)
+    @Transactional(rollbackFor = Exception.class)
     void delSoAndSoc(String projectId) {
         final List<SubsystemOverview> list = this.list(
                 new LambdaQueryWrapper<SubsystemOverview>().eq(SubsystemOverview::getProjectId, projectId).select(SubsystemOverview::getId)
@@ -71,7 +71,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
      *
      * @param projectId
      */
-    @Transactional(rollbackFor=Exception.class)
+    @Transactional(rollbackFor = Exception.class)
     void saveSoAndSoc(String projectId) {
         final List<SubsystemOverview> list = this.list(
                 new LambdaQueryWrapper<SubsystemOverview>().eq(SubsystemOverview::getProjectId, "0")

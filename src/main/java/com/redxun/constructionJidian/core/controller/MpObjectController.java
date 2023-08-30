@@ -117,5 +117,18 @@ public class MpObjectController {
         return jsonResult;
     }
 
+    /**
+     * 查询列表
+     *
+     * @param projectId
+     * @return
+     * @throws Exception
+     */
+    @RequestMapping({"/listObjectByProjectId"})
+    public JsonResult listObjectByProjectId(@RequestParam String projectId) throws Exception {
+        return basicObjectService.listObjectByProjectId(projectId);
+    }
+
+
 }
 
