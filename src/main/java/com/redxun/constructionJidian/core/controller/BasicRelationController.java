@@ -1,8 +1,10 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -39,9 +41,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 /**
  * 关系维护
@@ -77,6 +77,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     @Autowired
     BasicRelationServiceImpl basicRelationService;
+    @Autowired
+    SpaceClient spaceClient;
 
     @Override
     public BaseService getBaseService() {
@@ -86,6 +88,15 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @Override
     public String getComment() {
         return "对象关系";
+    }
+
+    @RequestMapping({"/test"})
+    public void test() throws Exception {
+        Map<String, String> mapFrom = new HashMap<>();
+        mapFrom.put("objType", "jdProjectId");
+        mapFrom.put("jdId", "PJ2023002445");
+        final JsonPageResult jsonPageResultFrom= spaceClient.getSpaceByJdId(mapFrom);
+        log.info(JSONObject.toJSONString(jsonPageResultFrom));
     }
 
     /**
@@ -159,13 +170,13 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             if (BeanUtil.isEmpty(pkId)) {
                 if (listObject.contains(entity.getRelCode())) {
                     int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjectFrom, entity.getObjectFrom()));
+                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()));
                     if (count > 0) {
                         return JsonResult.Fail("主对象重复");
                     }
                 } else if (listTo.contains(entity.getRelCode())) {
                     int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjectFrom, entity.getObjectFrom()));
+                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()));
                     if (count > 0) {
                         return JsonResult.Fail("从对象重复");
                     }
@@ -261,8 +272,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @RequestMapping({"/exportExcelByProjectIdAndRelCode"})
     public void exportExcelByProjectIdAndRelCode(
             @RequestParam @NotBlank(message = "请选择项目") String projectId, @RequestParam String relCode,
-            String objectFrom, String objectTo, HttpServletResponse res) {
-        List<RelationDetailVo> data = basicRelationService.listByProjectIdAndRelCode(projectId, relCode, objectFrom, objectTo);
+            String objFrom, String objTo, HttpServletResponse res) {
+        List<RelationDetailVo> data = basicRelationService.listByProjectIdAndRelCode(projectId, relCode, objFrom, objTo);
         if (CollectionUtils.isEmpty(data)) {
             return;
         }
@@ -283,6 +294,19 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @RequestMapping({"/listRelationByProjectId"})
     public JsonResult<BasicRelation> listRelationByProjectId(@RequestParam String projectId) throws Exception {
         final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId));
+        Map<String, String> map = new HashMap<>();
+        map.put("jdProjectId", projectId);
+        final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+//        if (!jsonPageResult.getSuccess()) {
+//            log.error("调用接口失败");
+//            return;
+//        }
+//        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+//        if (CollectionUtils.isEmpty(dataList)) {
+//            log.error("接口返回列表为空");
+//            return;
+//        }
         return JsonResult.Success().setData(list);
     }
 

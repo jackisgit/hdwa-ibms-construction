@@ -4,8 +4,10 @@ import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
@@ -16,13 +18,16 @@ import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * [w_basic_relation]业务服务类
@@ -33,6 +38,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
     @Resource
     private BasicRelationMapper basicRelationMapper;
+
+    @Autowired
+    private SpaceClient spaceClient;
 
     @Override
     public BaseDao<BasicRelation> getRepository() {
@@ -58,16 +66,14 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @param relCode   关系类型
      * @return
      */
-    public List<RelationDetailVo> listByProjectIdAndRelCode(String projectId, String relCode, String objectFrom, String objectTo) {
+    public List<RelationDetailVo> listByProjectIdAndRelCode(String projectId, String relCode, String objFrom, String objTo) {
         //查询项目构建-机电（本项目）的对象数据
         List<BasicRelation> list = list(new LambdaQueryWrapper<BasicRelation>()
                 .eq(StringUtils.isNotBlank(projectId), BasicRelation::getProjectId, projectId)
                 .eq(StringUtils.isNotBlank(relCode), BasicRelation::getRelCode, relCode)
-                .eq(StringUtils.isNotBlank(objectFrom), BasicRelation::getObjectFrom, objectFrom)
-                .eq(StringUtils.isNotBlank(objectTo), BasicRelation::getObjectTo, objectTo)
+                .eq(StringUtils.isNotBlank(objFrom), BasicRelation::getObjFrom, objFrom)
+                .eq(StringUtils.isNotBlank(objTo), BasicRelation::getObjTo, objTo)
                 .eq(BasicRelation::getStatus, 0));
-        // todo 查询中台项目构建的对象数据
-
         // todo 本项目和中台项目构建数据集取合集
 
         if (CollectionUtils.isEmpty(list)) {
@@ -75,6 +81,15 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         }
         List<RelationDetailVo> data = new ArrayList<>();
         for (BasicRelation basicRelation : list) {
+            // todo 查询中台项目构建的对象数据
+            Map<String, String> mapFrom = new HashMap<>();
+            mapFrom.put("jdId", basicRelation.getObjFrom());
+            final JsonPageResult jsonPageResultFrom= spaceClient.getSpaceByJdId(mapFrom);
+
+            Map<String, String> mapTo = new HashMap<>();
+            mapTo.put("jdId", basicRelation.getObjTo());
+            final JsonPageResult jsonPageResultTo= spaceClient.getSpaceByJdId(mapTo);
+
             // todo 根据类型查询项目、建筑、空间、楼层、系统、设备等显示名称、类型等显示数据。
             RelationDetailVo relationDetailVo = RelationDetailVo.basicRelation2RelationDetail(basicRelation);
             data.add(relationDetailVo);

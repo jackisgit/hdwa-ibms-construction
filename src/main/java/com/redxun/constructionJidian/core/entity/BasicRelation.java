@@ -40,15 +40,15 @@ public class BasicRelation extends BaseExtEntity<java.lang.String> {
     @Excel(name = "主键id", orderNum = "1", width = 25)
     private String id;
     //主对象
-    @TableField(value = "OBJECT_FROM_")
+    @TableField(value = "OBJ_FROM_")
     @Excel(name = "主对象id", orderNum = "1", width = 25)
     @NotBlank
-    private String objectFrom;
+    private String objFrom;
     //从对象
-    @TableField(value = "OBJECT_TO_")
+    @TableField(value = "OBJ_TO_")
     @Excel(name = "从对象id", orderNum = "1", width = 25)
     @NotBlank
-    private String objectTo;
+    private String objTo;
     //项目id
     @TableField(value = "PROJECT_ID_")
     @NotBlank

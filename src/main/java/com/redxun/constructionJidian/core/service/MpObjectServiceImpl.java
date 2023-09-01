@@ -246,7 +246,7 @@ public class MpObjectServiceImpl {
      */
     public JsonPageResult list(QueryData queryData) {
         JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        log.info("调用中台列表接口参数：{}，返回：{}", JSONObject.toJSONString(queryData), JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用接口失败");
             return jsonPageResult;

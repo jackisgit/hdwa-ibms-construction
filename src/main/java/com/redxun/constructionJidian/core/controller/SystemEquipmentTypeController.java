@@ -2,6 +2,7 @@ package com.redxun.constructionJidian.core.controller;
 
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.service.SystemEquipmentTypeServiceImpl;
 import com.redxun.web.controller.BaseController;
@@ -33,6 +34,12 @@ public class SystemEquipmentTypeController extends BaseController<SystemEquipmen
     @Override
     public String getComment() {
         return "系统与设备类型";
+    }
+
+
+    @RequestMapping({"/getOverview"})
+    public JsonResult getOverview(String projectId) throws Exception {
+        return systemEquipmentTypeService.getOverview(projectId);
     }
 
 }

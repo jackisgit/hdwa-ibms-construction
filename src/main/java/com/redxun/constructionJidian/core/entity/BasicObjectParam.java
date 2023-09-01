@@ -43,8 +43,13 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     /**
      * 信息点id
      */
-    @TableField(value = "INFOPOINT_ID")
+    @TableField(value = "INFOPOINT_ID_")
     private String infopointId;
+    /**
+     * 信息点id
+     */
+    @TableField(value = "PROJECT_ID_")
+    private String projectId;
     /**
      * 采集器编号，如果为空则向上查找。点位→(设备→)系统
      */
