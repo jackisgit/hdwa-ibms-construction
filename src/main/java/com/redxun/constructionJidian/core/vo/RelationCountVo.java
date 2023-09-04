@@ -1,4 +1,4 @@
-package com.redxun.constructionJidian.core.po;
+package com.redxun.constructionJidian.core.vo;
 
 import lombok.Data;
 
@@ -8,9 +8,9 @@ import lombok.Data;
  * @author 孙率众
  */
 @Data
-public class RelationCount {
+public class RelationCountVo {
 
     private String relCode;
 
-    private int count;
+    private Integer count;
 }

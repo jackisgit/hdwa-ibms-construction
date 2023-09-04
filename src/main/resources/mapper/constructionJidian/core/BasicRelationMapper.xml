@@ -43,7 +43,7 @@
         </if>
     </select>
 
-    <select id="groupByRelCode" resultType="com.redxun.constructionJidian.core.po.RelationCount"
+    <select id="groupByRelCode" resultType="com.redxun.constructionJidian.core.vo.RelationCountVo"
             parameterType="java.lang.String">
         select REL_CODE_ as relCode,count(*) as count
         from w_basic_relation

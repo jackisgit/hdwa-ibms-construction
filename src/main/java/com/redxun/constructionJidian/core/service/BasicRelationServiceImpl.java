@@ -12,7 +12,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
-import com.redxun.constructionJidian.core.po.RelationCount;
+import com.redxun.constructionJidian.core.vo.RelationCountVo;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import lombok.extern.slf4j.Slf4j;
@@ -54,8 +54,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @param projectId
      * @return
      */
-    public List<RelationCount> groupByRelCode(String projectId) {
-        List<RelationCount> list = basicRelationMapper.groupByRelCode(projectId);
+    public List<RelationCountVo> groupByRelCode(String projectId) {
+        List<RelationCountVo> list = basicRelationMapper.groupByRelCode(projectId);
         return list;
     }
 

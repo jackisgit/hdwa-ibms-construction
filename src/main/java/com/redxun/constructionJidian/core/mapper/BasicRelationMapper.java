@@ -2,7 +2,7 @@ package com.redxun.constructionJidian.core.mapper;
 
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
-import com.redxun.constructionJidian.core.po.RelationCount;
+import com.redxun.constructionJidian.core.vo.RelationCountVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -22,5 +22,5 @@ public interface BasicRelationMapper extends BaseDao<BasicRelation> {
      * @param projectId
      * @return
      */
-    List<RelationCount> groupByRelCode(@Param("projectId") String projectId);
+    List<RelationCountVo> groupByRelCode(@Param("projectId") String projectId);
 }

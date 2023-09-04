@@ -110,7 +110,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      *
      * @return
      */
-    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String code, String name) {
+    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infopointCode, String infopointName) {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -141,8 +141,8 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 Infopoint infopointEntity = new Infopoint();
                 infopointEntity.setClassCode(basicSystem.getClassCode());
                 infopointEntity.setProjectId(basicSystem.getProjectId());
-                infopointEntity.setCode(code);
-                infopointEntity.setName(name);
+                infopointEntity.setCode(infopointCode);
+                infopointEntity.setName(infopointName);
                 infopointEntity.setContructionShow(1);
                 final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
                         infopointEntity, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);

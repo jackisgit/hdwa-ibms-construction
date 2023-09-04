@@ -272,7 +272,7 @@ public class MpObjectServiceImpl {
      *
      * @return
      */
-    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String code, String name) {
+    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infopointCode, String infopointName) {
         final Integer pageNo = queryData.getPageNo();
         final Integer pageSize = queryData.getPageSize();
         queryData.setPageNo(1);
@@ -318,8 +318,8 @@ public class MpObjectServiceImpl {
             Infopoint infopointEntity = new Infopoint();
             infopointEntity.setClassCode(classCode);
             infopointEntity.setProjectId(projectId);
-            infopointEntity.setCode(code);
-            infopointEntity.setName(name);
+            infopointEntity.setCode(infopointCode);
+            infopointEntity.setName(infopointName);
             infopointEntity.setContructionShow(1);
             final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
                     infopointEntity, objectId, localName, collectorCode);
