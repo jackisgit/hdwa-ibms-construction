@@ -5,7 +5,7 @@
  * 表:w_infopoint
  * 作者：孙率众
  * 邮箱:
- * 日期:2023-07-31 19:04:50
+ * 日期:2023-09-04 16:11:36
  * 版权：万达
  * </pre>
  */
@@ -28,82 +28,129 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_infopoint")
 public class Infopoint extends BaseExtEntity<java.lang.String> {
 
+    /**
+     * 主键
+     */
+    @TableId(value = "ID_", type = IdType.INPUT)
+    private String id;
+    /**
+     * 信息点编码,同类型下唯一,标准驼峰格式
+     */
+    @TableField(value = "CODE_")
+    private String code;
+    /**
+     * 信息点名称
+     */
+    @TableField(value = "NAME_")
+    private String name;
+    /**
+     * 类型编码
+     */
+    @TableField(value = "CLASS_CODE_")
+    private String classCode;
+    /**
+     * 项目id
+     */
+    @TableField(value = "PROJECT_ID_")
+    private String projectId;
+    /**
+     * 单位
+     */
+    @TableField(value = "UNIT_")
+    private String unit;
+    /**
+     * 数据类型
+     */
+    @TableField(value = "DATA_TYPE_")
+    private String dataType;
+    /**
+     * 数据源取值范围/枚举值清单等,根据dataType有不同的内容
+     */
+    @TableField(value = "DATA_SOURCE_")
+    private String dataSource;
+    /**
+     * 信息点类型，1静态参数（基础参数）、2动态参数（设定参数、运行参数、事件记录）
+     */
+    @TableField(value = "TYPE_")
+    private Integer type;
+    /**
+     * 信息点类型名称
+     */
+    @TableField(value = "TYPE_NAME_")
+    private String typeName;
+    /**
+     * 外键
+     */
+    @TableField(value = "REF_ID_")
+    private String refId;
+    /**
+     * 父ID
+     */
+    @TableField(value = "PARENT_ID_")
+    private String parentId;
+    /**
+     * 版本号
+     */
+    @TableField(value = "UPDATE_VERSION_")
+    private Long updateVersion;
+    /**
+     * 流程实例ID
+     */
+    @TableField(value = "INST_ID_")
+    private String instId;
+    /**
+     * 状态
+     */
+    @TableField(value = "INST_STATUS_")
+    private String instStatus;
+    /**
+     * 创建人名称
+     */
+    @TableField(value = "CREATE_BY_NAME")
+    private String createByName;
+    /**
+     * 更新人名称
+     */
+    @TableField(value = "UPDATE_BY_NAME")
+    private String updateByName;
+    /**
+     * 排序
+     */
+    @TableField(value = "SORT_")
+    private Integer sort;
+    /**
+     * 功能号
+     */
+    @TableField(value = "GNH_")
+    private Integer gnh;
+    /**
+     * 项目构建是否显示
+     */
+    @TableField(value = "CONTRUCTION_SHOW_")
+    private Integer contructionShow;
+    /**
+     * 是否DMP
+     */
+    @TableField(value = "DMP_")
+    private Integer dmp;
+    /**
+     * 慧云是否显示
+     */
+    @TableField(value = "HUIYUN_SHOW_")
+    private Integer huiyunShow;
+    /**
+     * 慧云批量控制是否显示
+     */
+    @TableField(value = "HUIYUN_BATCH_CONTROL_SHOW_")
+    private Integer huiyunBatchControlShow;
+    /**
+     * 系统，多个用，隔开,边端使用
+     */
+    @TableField(value = "SYSTEM_")
+    private String system;
     @JsonCreator
     public Infopoint() {
     }
-
-    //主键
-    @TableId(value = "ID_", type = IdType.INPUT)
-    private String id;
-
-    //类型编码
-    @TableField(value = "CLASS_CODE_")
-    private String classCode;
-    //信息点编码,同类型下唯一,标准驼峰格式
-    @TableField(value = "CODE_")
-    private String code;
-
-    //项目构建是否显示
-    @TableField(value = "CONTRUCTION_SHOW_")
-    private Integer contructionShow;
-    //创建人名称
-    @TableField(value = "CREATE_BY_NAME")
-    private String createByName;
-    //数据源取值范围/枚举值清单等,根据dataType有不同的内容
-    @TableField(value = "DATA_SOURCE_")
-    private String dataSource;
-    //数据类型
-    @TableField(value = "DATA_TYPE_")
-    private String dataType;
-    //是否DMP
-    @TableField(value = "DMP_")
-    private Integer dmp;
-    //功能号
-    @TableField(value = "GNH_")
-    private Integer gnh;
-    //慧云批量控制是否显示
-    @TableField(value = "HUIYUN_BATCH_CONTROL_SHOW_")
-    private Integer huiyunBatchControlShow;
-    //慧云是否显示
-    @TableField(value = "HUIYUN_SHOW_")
-    private Integer huiyunShow;
-    //流程实例ID
-    @TableField(value = "INST_ID_")
-    private String instId;
-    //状态
-    @TableField(value = "INST_STATUS_")
-    private String instStatus;
-    //信息点名称
-    @TableField(value = "NAME_")
-    private String name;
-    //父ID
-    @TableField(value = "PARENT_ID_")
-    private String parentId;
-    //项目id
-    @TableField(value = "PROJECT_ID_")
-    private String projectId;
-    //外键
-    @TableField(value = "REF_ID_")
-    private String refId;
-    //排序
-    @TableField(value = "SORT_")
-    private Integer sort;
-    //系统，多个用，隔开,边端使用
-    @TableField(value = "SYSTEM_")
-    private String system;
-    //信息点类型1基础参数；2（设定）.3（运行）动态参数
-    @TableField(value = "TYPE_")
-    private Integer type;
-    //单位
-    @TableField(value = "UNIT_")
-    private String unit;
-    //更新人名称
-    @TableField(value = "UPDATE_BY_NAME")
-    private String updateByName;
-    //版本号
-    @TableField(value = "UPDATE_VERSION_")
-    private Long updateVersion;
-
 
     @Override
     public String getPkId() {
