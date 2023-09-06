@@ -53,6 +53,93 @@
         </if>
     </select>
 
+    <select id="queryAllPoint" resultType="com.redxun.constructionJidian.core.vo.BasicObjectParamVo"
+            parameterType="com.redxun.constructionJidian.core.dto.AllInfopointDto">
+        SELECT t.CLASS_CODE_ AS classCode,
+        t4.NAME_ AS className,
+        t.CODE_ AS infoPointCode,
+        t.NAME_ AS infoPointName,
+        t.GNH_ AS infopointGnh,
+        t3.*
+        FROM w_infopoint t
+        LEFT JOIN (SELECT CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        FROM w_infopoint where 1=1
+        <if test="classCode !=null and classCode  !=''">
+            AND CLASS_CODE_ = #{classCode}
+        </if>
+        <if test="projectId !=null and projectId !=''">
+            AND PROJECT_ID_ IN ('0', #{projectId})
+        </if>
+        GROUP BY CODE_) t2 ON t.CODE_ = t2.CODE_
+        LEFT JOIN (SELECT * FROM w_basic_object_param
+        <if test="idList !=null and idList.size >0">
+            WHERE OBJECT_ID_ IN
+            <foreach collection="idList" index="index" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        )
+        t3 ON t.ID_ = t3.INFOPOINT_ID_
+        LEFT JOIN w_system_equipment_type t4 ON t.CLASS_CODE_ = t4.CLASS_CODE_
+        WHERE t.PROJECT_ID_ = t2.PROJECT_ID_
+        <if test="projectId !=null and projectId !=''">
+            AND t.PROJECT_ID_ IN ('0', #{projectId})
+        </if>
+        <if test="classCode !=null and classCode  !=''">
+            AND t.CLASS_CODE_ = #{classCode}
+        </if>
+        <if test="collectorCode !=null and collectorCode !=''">
+            AND t3.COLLECTOR_CODE_ = #{collectorCode}
+        </if>
+        <if test="infopointCode !=null and infopointCode !=''">
+            AND t.CODE_ = #{infopointCode}
+        </if>
+        <if test="infopointName !=null and infopointName !=''">
+            AND t.NAME_ = #{infopointName}
+        </if>
+        limit #{pageNo} , #{pageSize}
+    </select>
+
+    <select id="countAllPoint" resultType="java.lang.Integer"
+            parameterType="com.redxun.constructionJidian.core.dto.AllInfopointDto">
+        SELECT count(*)
+        FROM w_infopoint t
+        LEFT JOIN (SELECT CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        FROM w_infopoint WHERE 1=1
+        <if test="classCode !=null and classCode !=''">
+            AND CLASS_CODE_ = #{classCode}
+        </if>
+        <if test="projectId !=null and projectId !=''">
+            AND PROJECT_ID_ IN ('0', #{projectId})
+        </if>
+        GROUP BY CODE_) t2 ON t.CODE_ = t2.CODE_
+        LEFT JOIN (SELECT * FROM w_basic_object_param
+        <if test="idList !=null and idList.size >0">
+            WHERE OBJECT_ID_ IN
+            <foreach collection="idList" index="index" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        )
+        t3 ON t.ID_ = t3.INFOPOINT_ID_
+        LEFT JOIN w_system_equipment_type t4 ON t.CLASS_CODE_ = t4.CLASS_CODE_
+        WHERE t.PROJECT_ID_ = t2.PROJECT_ID_
+        <if test="projectId !=null and projectId !=''">
+            AND t.PROJECT_ID_ IN ('0', #{projectId})
+        </if>
+        <if test="classCode !=null and classCode  !=''">
+            AND t.CLASS_CODE_ = #{classCode}
+        </if>
+        <if test="collectorCode !=null and collectorCode !=''">
+            AND t3.COLLECTOR_CODE_ = #{collectorCode}
+        </if>
+        <if test="infopointCode !=null and infopointCode !=''">
+            AND t.CODE_ = #{infopointCode}
+        </if>
+        <if test="infopointName !=null and infopointName !=''">
+            AND t.NAME_ = #{infopointName}
+        </if>
+    </select>
 </mapper>
 
 

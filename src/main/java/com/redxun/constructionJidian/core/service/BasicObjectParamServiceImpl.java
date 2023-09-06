@@ -35,6 +35,7 @@ import java.util.Map;
 
 /**
  * [对象点位（系统、空间、设备）]业务服务类
+ *
  * @author 孙率众
  */
 @Slf4j
@@ -218,18 +219,18 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             if (StringUtils.isNotBlank(collectorCode) && CollectionUtils.isEmpty(basicObjectParamList)) {
                 continue;
             }
+            //如果点位的编码为采集器（collectorCode），则查询数据库获取下拉列表
+            if ("collectorCode".equals(infopoint.getCode()) && StringUtils.isNotBlank(infopointParam.getProjectId())) {
+                List<Collector> collectorList = collectorService.list(
+                        new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, infopointParam.getProjectId()));
+                infopoint.setDataSource(JSONObject.toJSONString(collectorList));
+            }
             BasicObjectParamVo basicObjectParamVo = BasicObjectParamVo.infopoint2BasicObjectParamVo(infopoint);
             basicObjectParamVo.setLocalName(localName);
             if (!CollectionUtils.isEmpty(basicObjectParamList)) {
                 BeanUtils.copyProperties(basicObjectParamList.get(0), basicObjectParamVo);
-                //如果点位的编码为采集器（collectorCode），则查询数据库获取下拉列表
-                if ("collectorCode".equals(infopoint.getCode()) && StringUtils.isNotBlank(infopointParam.getProjectId())) {
-                    List<Collector> collectorList = collectorService.list(
-                            new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, infopointParam.getProjectId()));
-                    basicObjectParamVo.setDataSource(JSONObject.toJSONString(collectorList));
-                }
-            }
 
+            }
             basicObjectParamVoList.add(basicObjectParamVo);
         }
         return basicObjectParamVoList;

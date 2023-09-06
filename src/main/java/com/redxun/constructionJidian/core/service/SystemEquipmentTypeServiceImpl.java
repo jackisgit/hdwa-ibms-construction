@@ -5,7 +5,6 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.Infopoint;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.mapper.SystemEquipmentTypeMapper;

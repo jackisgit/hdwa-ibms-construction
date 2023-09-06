@@ -158,35 +158,26 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             }
             final Integer pageNo = queryData.getPageNo();
             final Integer pageSize = queryData.getPageSize();
-            // 记录总数
-            Integer count = list.size();
-            // 页数
-            Integer pageCount;
-            if (count % pageSize == 0) {
-                pageCount = count / pageSize;
+            // 一共多少条记录
+            int totalRecord = list.size();
+            // 一共多少页
+            int totalPage = totalRecord % pageSize;
+            if (totalPage > 0) {
+                totalPage = totalRecord / pageSize + 1;
             } else {
-                pageCount = count / pageSize + 1;
+                totalPage = totalRecord / pageSize;
             }
-            int fromIndex; // 开始索引
-            int toIndex; // 结束索引
-            if (!pageCount.equals(pageNo + 1)) {
-                fromIndex = pageNo * pageSize;
-                toIndex = fromIndex + pageSize;
-                if (toIndex > count) {
-                    fromIndex = (pageNo - 1) * pageSize;
-                    toIndex = count;
-                }
-            } else {
-                fromIndex = pageNo * pageSize;
-                toIndex = count;
-            }
+            // 当前第几页数据
+            int currentPage = totalPage < pageNo ? totalPage : pageNo;
+            // 起始索引
+            int fromIndex = pageSize * (currentPage - 1);
+            // 结束索引
+            int toIndex = pageSize * currentPage > totalRecord ? totalRecord : pageSize * currentPage;
             List<ObjectInfopointVo> pageList = list.subList(fromIndex, toIndex);
-            final JsonPage jsonPage = new JsonPage(new Page());
-            jsonPage.setPageNo(Long.valueOf(pageNo));
-            jsonPage.setPageSize(Long.valueOf(pageSize));
-            jsonPage.setTotalPage(Long.valueOf(pageCount));
-            jsonPage.setTotalCount(Long.valueOf(count));
-            jsonPage.setData(pageList);
+            JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
+            JsonPage jsonPage = new JsonPage(
+                    Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
+            jsonPageResultReturn.setData(jsonPage);
 
             int allCount = this.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getStatus, 0)
                     .eq(StringUtils.isNotEmpty(BasicSystemParams.getProjectId()), BasicSystem::getProjectId, BasicSystemParams.getProjectId())

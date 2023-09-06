@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.core.dto.AllInfopointDto;
 import com.redxun.constructionJidian.core.entity.Infopoint;
 import com.redxun.constructionJidian.core.mapper.InfopointMapper;
+import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -28,6 +30,13 @@ public class InfopointServiceImpl extends SuperServiceImpl<InfopointMapper, Info
         return infopointMapper;
     }
 
+    public List<BasicObjectParamVo> queryAllPoint(AllInfopointDto allInfopointDto) {
+        return infopointMapper.queryAllPoint(allInfopointDto);
+    }
+
+    public Integer countAllPoint(AllInfopointDto allInfopointDto) {
+        return infopointMapper.countAllPoint(allInfopointDto);
+    }
 
     /**
      * 根据参数获取信息点（筛选项目id）

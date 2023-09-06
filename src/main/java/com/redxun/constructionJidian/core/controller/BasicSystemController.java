@@ -77,7 +77,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
                 final Snowflake snowflake = IdUtil.getSnowflake(1, 1);
                 final String idStr = snowflake.nextIdStr();
-                entity.setId(entity.getProjectId().replace("PJ", "SY") + idStr);
+                entity.setId(entity.getProjectId().toLowerCase().replace("Pj", "Sy") + idStr);
                 entity.setStatus(0);
                 this.getBaseService().insert(entity);
                 LogContext.put("PK", entity.getPkId());

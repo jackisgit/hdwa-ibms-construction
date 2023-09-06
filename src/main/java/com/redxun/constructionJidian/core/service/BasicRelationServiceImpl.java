@@ -12,8 +12,8 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
-import com.redxun.constructionJidian.core.vo.RelationCountVo;
 import com.redxun.constructionJidian.core.util.FileUtil;
+import com.redxun.constructionJidian.core.vo.RelationCountVo;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -84,11 +84,11 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             // todo 查询中台项目构建的对象数据
             Map<String, String> mapFrom = new HashMap<>();
             mapFrom.put("jdId", basicRelation.getObjFrom());
-            final JsonPageResult jsonPageResultFrom= spaceClient.getSpaceByJdId(mapFrom);
+            final JsonPageResult jsonPageResultFrom = spaceClient.getSpaceByJdId(mapFrom);
 
             Map<String, String> mapTo = new HashMap<>();
             mapTo.put("jdId", basicRelation.getObjTo());
-            final JsonPageResult jsonPageResultTo= spaceClient.getSpaceByJdId(mapTo);
+            final JsonPageResult jsonPageResultTo = spaceClient.getSpaceByJdId(mapTo);
 
             // todo 根据类型查询项目、建筑、空间、楼层、系统、设备等显示名称、类型等显示数据。
             RelationDetailVo relationDetailVo = RelationDetailVo.basicRelation2RelationDetail(basicRelation);

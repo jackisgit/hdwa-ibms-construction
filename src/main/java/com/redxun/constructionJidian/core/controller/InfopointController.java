@@ -5,11 +5,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.constructionJidian.core.dto.AllInfopointDto;
 import com.redxun.constructionJidian.core.entity.Infopoint;
-import com.redxun.constructionJidian.core.entity.Photo;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
-import com.redxun.constructionJidian.core.service.PhotoServiceImpl;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +35,6 @@ public class InfopointController extends BaseController<Infopoint> {
 
     @Autowired
     private BasicObjectParamServiceImpl basicObjectParamService;
-    @Autowired
-    private PhotoServiceImpl photoService;
 
     @Override
     public BaseService getBaseService() {
@@ -134,15 +132,21 @@ public class InfopointController extends BaseController<Infopoint> {
     }
 
     @RequestMapping({"/test3"})
-    public void test3() throws Exception {
-//        List<Photo> list = new ArrayList<>();
-//        for (int i = 0; i < 10; i++) {
-//            Photo photo = new Photo();
-//            photo.setId(IdGenerator.getIdStr());
-//            list.add(photo);
-//        }
-        final List<Photo> list1 = photoService.list(new LambdaQueryWrapper<Photo>().select(Photo::getProjectId));
-        log.info(String.valueOf(list1.size()));
+    public void test3(String projectId, String collectorCode, String classCode) throws Exception {
+        List<String> idList = new ArrayList<>();
+        idList.add("Eq20230024450c377a888e7f423180ba97e2fc0563a9");
+        idList.add("1689569275370573825");
+        AllInfopointDto allInfopointDto = new AllInfopointDto();
+        allInfopointDto.setPageNo(1);
+        allInfopointDto.setPageSize(1000);
+        allInfopointDto.setProjectId(projectId);
+        allInfopointDto.setCollectorCode(collectorCode);
+        allInfopointDto.setClassCode(classCode);
+        allInfopointDto.setIdList(idList);
+        final List<BasicObjectParamVo> queryAllPoints = infopointService.queryAllPoint(allInfopointDto);
+        final Integer integer = infopointService.countAllPoint(allInfopointDto);
+        log.info("列表为" + JSONObject.toJSONString(queryAllPoints));
+        log.info("数量为：" + integer);
 //        photoService.saveBatch(list, 3);
     }
 

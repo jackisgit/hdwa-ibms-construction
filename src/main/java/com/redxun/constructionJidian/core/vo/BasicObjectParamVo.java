@@ -49,6 +49,7 @@ public class BasicObjectParamVo extends BasicObjectParam {
         basicObjectParamVo.setInfoPointCode(infopoint.getCode());
         basicObjectParamVo.setInfoPointName(infopoint.getName());
         basicObjectParamVo.setInfopointGnh(infopoint.getGnh());
+        basicObjectParamVo.setDataSource(infopoint.getDataSource());
         return basicObjectParamVo;
     }
 

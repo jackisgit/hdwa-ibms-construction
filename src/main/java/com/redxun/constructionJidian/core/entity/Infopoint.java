@@ -148,6 +148,7 @@ public class Infopoint extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "SYSTEM_")
     private String system;
+
     @JsonCreator
     public Infopoint() {
     }
