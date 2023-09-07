@@ -5,6 +5,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
+import com.redxun.constructionJidian.core.entity.Season;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author 孙率众
@@ -62,5 +64,22 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         FileUtil.exportExcel(new ArrayList<>(), fileName, fileName, BasicObjectParamVo.class, fileName + ".xlsx", res);
     }
 
+    @RequestMapping({"/syncMultiple"})
+    public JsonResult syncMultiple(String projectId, String objectIds) throws Exception {
+        basicObjectParamService.syncMultiple(projectId, objectIds);
+        return JsonResult.Success("成功");
+    }
+
+    @RequestMapping({"/syncAll"})
+    public JsonResult syncMultiple(String projectId) throws Exception {
+        basicObjectParamService.syncAll(projectId);
+        return JsonResult.Success("成功");
+    }
+
+    @RequestMapping({"/getClimate"})
+    public JsonResult getClimate(String projectId) throws Exception {
+        final List<Season> seasons = basicObjectParamService.getClimate(projectId);
+        return JsonResult.Success("成功").setData(seasons);
+    }
 }
 

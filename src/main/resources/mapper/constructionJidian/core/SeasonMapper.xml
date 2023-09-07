@@ -11,7 +11,7 @@
         <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
         <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
         <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
-        <result property="name" column="NAME_" jdbcType="VARCHAR"/>
+        <result property="value" column="VALUE_" jdbcType="VARCHAR"/>
         <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
         <result property="season" column="SEASON_" jdbcType="VARCHAR"/>
@@ -25,7 +25,7 @@
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.Season" parameterType="java.util.Map">
         select
-        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,REF_ID_,SEASON_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,VALUE_,PARENT_ID_,REF_ID_,SEASON_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_season
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

@@ -11,17 +11,17 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
-import com.redxun.constructionJidian.core.entity.BasicObjectParam;
-import com.redxun.constructionJidian.core.entity.Collector;
-import com.redxun.constructionJidian.core.entity.ConstructionMapping;
-import com.redxun.constructionJidian.core.entity.Infopoint;
+import com.redxun.constructionJidian.core.dto.DeviceSyncDto;
+import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -63,6 +63,10 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Autowired
     private ConstructionMappingServiceImpl constructionMappingService;
 
+    @Autowired
+    private KafkaTemplate<String, String> kafkaTemplate;
+    @Autowired
+    private SeasonServiceImpl seasonService;
 
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
@@ -234,6 +238,93 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             basicObjectParamVoList.add(basicObjectParamVo);
         }
         return basicObjectParamVoList;
+    }
+
+    /**
+     * 同步项目下所有点位
+     *
+     * @param projectId
+     */
+    public void syncAll(String projectId) {
+        final List<BasicObjectParam> basicObjectParams = this.list(new LambdaQueryWrapper<BasicObjectParam>()
+                .eq(StringUtils.isNotBlank(projectId), BasicObjectParam::getProjectId, projectId)
+                .groupBy(BasicObjectParam::getObjectId)
+                .select(BasicObjectParam::getObjectId, BasicObjectParam::getProjectId));
+        if (CollectionUtils.isEmpty(basicObjectParams)) {
+            return;
+        }
+        for (BasicObjectParam basicObjectParam : basicObjectParams) {
+            syncSingle(basicObjectParam.getProjectId(), basicObjectParam.getObjectId());
+        }
+    }
+
+    /**
+     * 同步项目下多个设备
+     *
+     * @param projectId
+     */
+    public void syncMultiple(String projectId, String objectIds) {
+        final String[] strings = objectIds.split(",");
+        for (String str : strings) {
+            syncSingle(projectId, str);
+        }
+    }
+
+    /**
+     * 同步单个设备点位
+     */
+    public void syncSingle(String projectId, String objectId) {
+        final List<BasicObjectParam> basicObjectParams = this.list(
+                new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, objectId));
+        if (CollectionUtils.isEmpty(basicObjectParams)) {
+            return;
+        }
+        DeviceSyncDto deviceSyncDto = new DeviceSyncDto();
+        deviceSyncDto.setEqId(objectId);
+        deviceSyncDto.setProjectId(projectId);
+        List<DeviceSyncDto.Param> params = new ArrayList<>();
+        for (BasicObjectParam basicObjectParam : basicObjectParams) {
+            DeviceSyncDto.Param param = new DeviceSyncDto.Param();
+            BeanUtils.copyProperties(basicObjectParam, param);
+            param.setCollectCode(basicObjectParam.getCollectorCode());
+            param.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
+            param.setOpratorControlString(basicObjectParam.getOperatorControl());
+            param.setOpratorStatusString(basicObjectParam.getOperatorStatus());
+            final Infopoint infopoint = infopointService.getById(basicObjectParam.getInfopointId());
+            param.setParamId(infopoint.getGnh());
+            params.add(param);
+        }
+        deviceSyncDto.setParams(params);
+        final String jsonString = JSONObject.toJSONString(deviceSyncDto);
+        log.info("同步数据：{}", jsonString);
+        String topic = projectId + "_iepc_sync";
+        kafkaTemplate.send(topic, jsonString);
+    }
+
+    /**
+     * 获取气候带
+     * @param projectId
+     * @return
+     */
+    public List<Season> getClimate(String projectId) {
+        Map<String, String> mapFrom = new HashMap<>();
+        mapFrom.put("jdProjectId", projectId);
+        final JsonPageResult jsonPageResult = spaceClient.getSpaceByJdId(mapFrom);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        if (!jsonPageResult.getSuccess()) {
+            return null;
+        }
+        JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonPageResult.getData()));
+        if (ObjectUtils.isEmpty(jsonObject)) {
+            return null;
+        }
+        final JSONObject info = jsonObject.getJSONObject("infos");
+        if (!info.isEmpty()) {
+            String climateZone = info.getString("climateZone");
+            final List<Season> list = seasonService.list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
+            return list;
+        }
+        return null;
     }
 
 }

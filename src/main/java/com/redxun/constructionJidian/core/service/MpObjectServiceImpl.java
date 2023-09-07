@@ -119,12 +119,10 @@ public class MpObjectServiceImpl {
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用接口失败");
             return;
         }
         List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
         if (CollectionUtils.isEmpty(dataList)) {
-            log.error("接口返回列表为空");
             return;
         }
         buildInfos(dataList, list);
@@ -247,12 +245,10 @@ public class MpObjectServiceImpl {
         JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
         log.info("调用中台列表接口参数：{}，返回：{}", JSONObject.toJSONString(queryData), JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用接口失败");
             return jsonPageResult;
         }
         List data = jsonPageResult.getResult().getData();
         if (CollectionUtils.isEmpty(data)) {
-            log.error("接口返回列表为空");
             return jsonPageResult;
         }
         List<ObjectInfopointListVo> list = new ArrayList<>();
@@ -446,12 +442,10 @@ public class MpObjectServiceImpl {
         JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用接口失败");
             return jsonPageResult;
         }
         List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
         if (CollectionUtils.isEmpty(dataList)) {
-            log.error("接口返回列表为空");
             return jsonPageResult;
         }
         List<ObjectInfopointVo> list = new ArrayList<>();
@@ -559,10 +553,8 @@ public class MpObjectServiceImpl {
      */
     public List<ObjectInfopointListVo> getByIds(String id) {
         JsonResult jsonResult = spaceClient.getByIds(id);
-
         log.info("调用中台详情接口返回：{}", JSONObject.toJSONString(jsonResult));
-        if (ObjectUtils.isNotEmpty(jsonResult) && !jsonResult.getSuccess()) {
-            log.error("调用接口失败");
+        if (ObjectUtils.isNotEmpty(jsonResult) || !jsonResult.getSuccess()) {
             return null;
         }
         List data = (List) jsonResult.getData();

@@ -1,17 +1,14 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.base.search.QueryFilter;
-import com.redxun.common.base.search.QueryFilterBuilder;
 import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
@@ -31,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -59,11 +57,11 @@ import java.util.*;
 public class BasicRelationController extends BaseController<BasicRelation> {
 
     /**
-     * 主对象
+     * 主对象需要判断是否重复
      */
     static List<String> listObject = new ArrayList<>();
     /**
-     * 从对象
+     * 从对象需要判断是否重复
      */
     static List<String> listTo = new ArrayList<>();
 
@@ -93,12 +91,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     }
 
     @RequestMapping({"/test"})
-    public void test() throws Exception {
-        Map<String, String> mapFrom = new HashMap<>();
-        mapFrom.put("objType", "jdProjectId");
-        mapFrom.put("jdId", "PJ2023002445");
-        final JsonPageResult jsonPageResultFrom = spaceClient.getSpaceByJdId(mapFrom);
-        log.info(JSONObject.toJSONString(jsonPageResultFrom));
+    public void test(String ids) throws Exception {
+        final JsonResult jsonResult = spaceClient.getByIds(ids);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonResult));
     }
 
     /**
@@ -111,41 +106,52 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @Override
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
-        JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
-        try {
-            ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest request = servletRequestAttributes.getRequest();
-            String url = request.getRequestURI();
-            long start = System.currentTimeMillis();
-            queryData.getParams().put("Q_STATUS__S_EQ", "0");
-            QueryFilter filter = QueryFilterBuilder.createQueryFilter(queryData);
-            this.handleFilter(filter);
-            IPage page = this.getBaseService().query(filter);
-            // todo 查询中台项目构建的对象数据
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("返回数据成功!");
+        ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = servletRequestAttributes.getRequest();
+        String url = request.getRequestURI();
 
-            // todo 本项目和中台项目构建数据集取合集
-            if (page == null) {
-                return null;
-            }
-            List<RelationDetailVo> data = new ArrayList<>();
-            for (Object obj : page.getRecords()) {
-                BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(obj), BasicRelation.class);
-                // todo 根据类型查询项目、建筑、空间、楼层、系统、设备等显示名称、类型等显示数据。
-                RelationDetailVo relationDetailVo = RelationDetailVo.basicRelation2RelationDetail(basicRelation);
-                data.add(relationDetailVo);
-            }
-            page.setRecords(data);
-            this.handlePage(page);
-            jsonResult.setPageData(page);
-            jsonResult.setShow(false);
-            this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
-        } catch (Exception e) {
-            jsonResult.setSuccess(Boolean.FALSE);
-            this.logger.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(e));
+        long start = System.currentTimeMillis();
+        final Map<String, String> params = queryData.getParams();
+        final String projectId = params.get("projectId");
+        final String relCode = params.get("relCode");
+
+        //根据relCode判断查询中台还是机电
+        final RelationModel relation = RelationModel.getRelation(relCode);
+        if (ObjectUtils.isEmpty(relation)) {
+            return JsonPageResult.getFail("关系类型有误");
         }
-
-        return jsonResult;
+        final List<RelationDetailVo> relationDetailVos;
+        if (relation.getStatus() == 1) {
+            BasicRelation basicRelationParam = new BasicRelation();
+            basicRelationParam.setStatus(0);
+            basicRelationParam.setProjectId(projectId);
+            basicRelationParam.setRelCode(relCode);
+            Page<BasicRelation> page = new Page(queryData.getPageNo(), queryData.getPageSize());
+            page = basicRelationService.page(page, new LambdaQueryWrapper<BasicRelation>().setEntity(basicRelationParam));
+            relationDetailVos = basicRelationService.basicRelation2RelationDetailVo(page.getRecords());
+        } else {
+            final Map<String, String> spaceParams = queryData.getParams();
+            spaceParams.put("jdProjectId", projectId);
+            spaceParams.put("relCode", relCode);
+            final JsonPageResult spacerRelationList = spaceClient.getSpacerRelationListByJdId(spaceParams);
+            log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(spacerRelationList));
+            if (!spacerRelationList.getSuccess()) {
+                return JsonPageResult.getFail("调用中台接口失败");
+            }
+            List<Map<String, Object>> list = (List<Map<String, Object>>) spacerRelationList.getData();
+            if (ObjectUtils.isEmpty(list)) {
+                return JsonPageResult.getSuccess("成功");
+            }
+            relationDetailVos = basicRelationService.object2RelationDetailVo(list);
+        }
+        Page<RelationDetailVo> page1 = new Page<>(queryData.getPageNo(), queryData.getPageSize());
+        page1.setRecords(relationDetailVos);
+        this.handlePage(page1);
+        jsonPageResult.setPageData(page1);
+        jsonPageResult.setShow(false);
+        this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
+        return jsonPageResult;
     }
 
     /**
@@ -265,14 +271,13 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     public JsonPageResult groupByRelCode(@RequestParam String projectId) {
         List<RelationCountVo> data = basicRelationService.groupByRelCode(projectId);
         JsonResult jsonResult = spaceClient.getRelationNum(projectId);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
-            log.error("调用接口失败");
-            return null;
+            return JsonPageResult.getFail("调用中台失败");
         }
         List<Map<String, String>> list = (List<Map<String, String>>) jsonResult.getData();
         if (CollectionUtils.isEmpty(list)) {
-            log.error("接口返回列表为空");
-            return null;
+            return JsonPageResult.getSuccess("成功");
         }
         for (Map<String, String> map : list) {
             RelationCountVo relationCountVo = new RelationCountVo();
@@ -321,13 +326,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
         log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用接口失败");
-            return null;
+            return JsonResult.Fail("调用中台失败");
         }
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         if (CollectionUtils.isEmpty(dataList)) {
-            log.error("接口返回列表为空");
-            return null;
+            return JsonResult.Success("成功");
         }
         for (Map<String, String> realtion : dataList) {
             RelationDto relationDto = new RelationDto();

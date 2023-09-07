@@ -2,6 +2,7 @@ package com.redxun.constructionJidian.core.service;
 
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.SpaceClient;
@@ -16,6 +17,7 @@ import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationCountVo;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +69,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @return
      */
     public List<RelationDetailVo> listByProjectIdAndRelCode(String projectId, String relCode, String objFrom, String objTo) {
+        List<RelationDetailVo> data = new ArrayList<>();
         //查询项目构建-机电（本项目）的对象数据
         List<BasicRelation> list = list(new LambdaQueryWrapper<BasicRelation>()
                 .eq(StringUtils.isNotBlank(projectId), BasicRelation::getProjectId, projectId)
@@ -74,25 +77,16 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 .eq(StringUtils.isNotBlank(objFrom), BasicRelation::getObjFrom, objFrom)
                 .eq(StringUtils.isNotBlank(objTo), BasicRelation::getObjTo, objTo)
                 .eq(BasicRelation::getStatus, 0));
-        // todo 本项目和中台项目构建数据集取合集
-
-        if (CollectionUtils.isEmpty(list)) {
-            return null;
+        if (!CollectionUtils.isEmpty(list)) {
+            data.addAll(basicRelation2RelationDetailVo(list));
         }
-        List<RelationDetailVo> data = new ArrayList<>();
-        for (BasicRelation basicRelation : list) {
-            // todo 查询中台项目构建的对象数据
-            Map<String, String> mapFrom = new HashMap<>();
-            mapFrom.put("jdId", basicRelation.getObjFrom());
-            final JsonPageResult jsonPageResultFrom = spaceClient.getSpaceByJdId(mapFrom);
-
-            Map<String, String> mapTo = new HashMap<>();
-            mapTo.put("jdId", basicRelation.getObjTo());
-            final JsonPageResult jsonPageResultTo = spaceClient.getSpaceByJdId(mapTo);
-
-            // todo 根据类型查询项目、建筑、空间、楼层、系统、设备等显示名称、类型等显示数据。
-            RelationDetailVo relationDetailVo = RelationDetailVo.basicRelation2RelationDetail(basicRelation);
-            data.add(relationDetailVo);
+        Map<String, String> map = new HashMap<>();
+        map.put("jdProjectId", projectId);
+        final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        if (jsonPageResult.getSuccess() && ObjectUtils.isNotEmpty(jsonPageResult.getData())) {
+            List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+            data.addAll(object2RelationDetailVo(dataList));
         }
         return data;
     }
@@ -148,4 +142,53 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         return JsonResult.Success(lastMsg.toString());
     }
 
+    /**
+     * 关系转RelationDetailVo数组
+     * @param list
+     * @return
+     */
+    public List<RelationDetailVo> basicRelation2RelationDetailVo(List<BasicRelation> list) {
+        List<RelationDetailVo> data = new ArrayList<>();
+        for (BasicRelation basicRelation : list) {
+            data.add(getRelationDetailVo(basicRelation));
+        }
+        return data;
+    }
+
+    /**
+     * 中台对象转RelationDetailVo数组
+     * @param list
+     * @return
+     */
+    public List<RelationDetailVo> object2RelationDetailVo(List<Map<String, Object>> list) {
+        List<RelationDetailVo> data = new ArrayList<>();
+        for (Map<String, Object> map : list) {
+            BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
+            data.add(getRelationDetailVo(basicRelation));
+        }
+        return data;
+    }
+
+    /**
+     * 构建getRelationDetailVo
+     * @param basicRelation
+     * @return
+     */
+    private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation) {
+        final JsonResult jsonResult = spaceClient.getByIds(basicRelation.getObjFrom() + "," + basicRelation.getObjTo());
+        String objetName = null;
+        String objectType = null;
+        String toName = null;
+        String toType = null;
+        if (jsonResult.getSuccess() && ObjectUtils.isNotEmpty(jsonResult.getData())) {
+            List<JSONObject> mapList = (List<JSONObject>) jsonResult.getData();
+            objetName = mapList.get(0).getString("localName");
+            objectType = mapList.get(0).getString("objType");
+            toName = mapList.get(0).getString("toName");
+            toType = mapList.get(0).getString("toType");
+        }
+        RelationDetailVo relationDetailVo = RelationDetailVo
+                .basicRelation2RelationDetail(basicRelation, objetName, objectType, toName, toType);
+        return relationDetailVo;
+    }
 }

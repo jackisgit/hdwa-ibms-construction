@@ -8,6 +8,7 @@ import com.redxun.constructionJidian.core.dto.AllInfopointDto;
 import com.redxun.constructionJidian.core.entity.Infopoint;
 import com.redxun.constructionJidian.core.mapper.InfopointMapper;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -20,6 +21,7 @@ import java.util.List;
  * [信息点定义表]业务服务类
  */
 @Service
+@Slf4j
 public class InfopointServiceImpl extends SuperServiceImpl<InfopointMapper, Infopoint> implements BaseService<Infopoint> {
 
     @Resource
@@ -66,4 +68,5 @@ public class InfopointServiceImpl extends SuperServiceImpl<InfopointMapper, Info
         listNoProject.addAll(listProject);
         return listNoProject;
     }
+
 }

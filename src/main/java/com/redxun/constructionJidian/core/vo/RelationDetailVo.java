@@ -39,14 +39,14 @@ public class RelationDetailVo extends BasicRelation {
     @Excel(name = "从对象名称", orderNum = "1", width = 25)
     private String objToName;
 
-    public static RelationDetailVo basicRelation2RelationDetail(BasicRelation basicRelation) {
+    public static RelationDetailVo basicRelation2RelationDetail(
+            BasicRelation basicRelation,String objFromName,String ObjFromType,String objToName,String objToType) {
         RelationDetailVo relationDetailVo = new RelationDetailVo();
         BeanUtils.copyProperties(basicRelation, relationDetailVo);
-        // todo 根据类型查询项目、建筑、空间、楼层、系统、设备等显示名称、类型等显示数据。
-        relationDetailVo.setObjFromName("主对象名称");
-        relationDetailVo.setObjFromType("主对象类型");
-        relationDetailVo.setObjToName("从对象名称");
-        relationDetailVo.setObjToType("从对象类型");
+        relationDetailVo.setObjFromName(objFromName);
+        relationDetailVo.setObjFromType(ObjFromType);
+        relationDetailVo.setObjToName(objToName);
+        relationDetailVo.setObjToType(objToType);
         return relationDetailVo;
     }
 }

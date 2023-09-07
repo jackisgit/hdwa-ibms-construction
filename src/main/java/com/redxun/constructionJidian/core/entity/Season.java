@@ -56,8 +56,8 @@ public class Season extends BaseExtEntity<java.lang.String> {
     /**
      * 气候带
      */
-    @TableField(value = "NAME_")
-    private String name;
+    @TableField(value = "VALUE_")
+    private String value;
     /**
      * 父ID
      */

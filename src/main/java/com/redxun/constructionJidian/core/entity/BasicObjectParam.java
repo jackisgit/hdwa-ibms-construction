@@ -66,7 +66,7 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
      */
     @Excel(name = "是否计算", orderNum = "8", width = 25)
     @TableField(value = "IF_CALC_")
-    private String ifCalc;
+    private Integer ifCalc;
     /**
      * 流程实例ID
      */

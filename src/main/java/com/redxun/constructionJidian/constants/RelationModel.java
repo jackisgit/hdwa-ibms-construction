@@ -9,12 +9,12 @@ import org.apache.commons.lang.StringUtils;
 
 public enum RelationModel {
 
-    BD2FL("Bd2Fl", "建筑下的楼层", "ArchSubset", 0), BD2SP("Bd2Sp", "建筑下的空间", "ArchSubset", 0),
-    FL2SP("Fl2Sp", "楼层下的空间", "ArchSubset", 0), EQCTRL("EqCtrl", "设备控制设备", "MechCtrl", 1),
-    EQ2SP("Eq2Sp", "设备服务空间", "MechInArch", 1), EQ2BD("Eq2Bd", "设备所在建筑", "MechInArch", 0),
-    EQ2FL("Eq2Fl", "设备所在楼层", "MechInArch", 0), SY2BD("Sy2Bd", "系统所在建筑", "MechInArch", 1),
-    SP2SY("Sp2Sy", "空间所属系统", "MechInArch", 1), EQNORMAL("EqNormal", "照明配电箱供电照明控制模块", "MechPower", 1),
-    SY2EQ("Sy2Eq", "系统下的设备", "MechSubset", 1);
+    BD2FL("Bd2Fl", "建筑下的楼层", 0), BD2SP("Bd2Sp", "建筑下的空间", 0),
+    FL2SP("Fl2Sp", "楼层下的空间", 0), EQCTRL("EqCtrl", "设备控制设备", 1),
+    EQ2SP("Eq2Sp", "设备所在空间", 0), EQ2BD("Eq2Bd", "设备所在建筑", 0),
+    EQ2FL("Eq2Fl", "设备所在楼层", 0), SY2BD("Sy2Bd", "系统所在建筑", 1),
+    SP2SY("Sp2Sy", "空间所属系统", 1), EQNORMAL("EqNormal", "照明配电箱供电照明控制模块", 1),
+    SY2EQ("Sy2Eq", "系统下的设备", 1);
 
     /**
      * 关系编码
@@ -25,18 +25,13 @@ public enum RelationModel {
      */
     private String relName;
     /**
-     * 图类型
-     */
-    private String graphCode;
-    /**
      * 是否可编辑，1是，0否
      */
     private int status;
 
-    RelationModel(String relCode, String relName, String graphCode, int status) {
+    RelationModel(String relCode, String relName, int status) {
         this.relCode = relCode;
         this.relName = relName;
-        this.graphCode = graphCode;
         this.status = status;
     }
 
@@ -73,12 +68,11 @@ public enum RelationModel {
         this.relName = relName;
     }
 
-    public String getGraphCode() {
-        return graphCode;
+    public int getStatus() {
+        return status;
     }
 
-    public void setGraphCode(String graphCode) {
-        this.graphCode = graphCode;
+    public void setStatus(int status) {
+        this.status = status;
     }
-
 }

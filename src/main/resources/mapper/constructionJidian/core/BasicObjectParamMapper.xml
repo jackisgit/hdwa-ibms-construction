@@ -10,7 +10,7 @@
         <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
         <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
         <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
-        <result property="ifCalc" column="IF_CALC_" jdbcType="VARCHAR"/>
+        <result property="ifCalc" column="IF_CALC_" jdbcType="INTEGER"/>
         <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
         <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
         <result property="objectId" column="OBJECT_ID_" jdbcType="VARCHAR"/>
