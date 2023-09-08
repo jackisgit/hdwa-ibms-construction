@@ -144,6 +144,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
     /**
      * 关系转RelationDetailVo数组
+     *
      * @param list
      * @return
      */
@@ -157,6 +158,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
     /**
      * 中台对象转RelationDetailVo数组
+     *
      * @param list
      * @return
      */
@@ -171,6 +173,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
     /**
      * 构建getRelationDetailVo
+     *
      * @param basicRelation
      * @return
      */
@@ -182,10 +185,14 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         String toType = null;
         if (jsonResult.getSuccess() && ObjectUtils.isNotEmpty(jsonResult.getData())) {
             List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
-            objetName = mapList.get(0).get("localName").toString();
-            objectType = mapList.get(0).get("objType").toString();
-            toName = mapList.get(0).get("toName").toString();
-            toType = mapList.get(0).get("toType").toString();
+            if (mapList.size() > 0) {
+                objetName = mapList.get(0).get("localName").toString();
+                objectType = mapList.get(0).get("objType").toString();
+            }
+            if (mapList.size() > 1) {
+                toName = mapList.get(1).get("localName").toString();
+                toType = mapList.get(1).get("objType").toString();
+            }
         }
         RelationDetailVo relationDetailVo = RelationDetailVo
                 .basicRelation2RelationDetail(basicRelation, objetName, objectType, toName, toType);

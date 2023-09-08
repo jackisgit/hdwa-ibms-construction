@@ -134,6 +134,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             final Map<String, String> spaceParams = queryData.getParams();
             spaceParams.put("jdProjectId", projectId);
             spaceParams.put("relCode", relCode);
+            // todo调用分页接口
             final JsonPageResult spacerRelationList = spaceClient.getSpacerRelationListByJdId(spaceParams);
             log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(spacerRelationList));
             if (!spacerRelationList.getSuccess()) {
