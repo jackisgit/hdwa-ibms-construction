@@ -365,7 +365,7 @@ public class MpObjectServiceImpl {
 //            infoPointEntity.setProjectId(projectId);
 //            infoPointEntity.setCode(infoPointCode);
 //            infoPointEntity.setName(infoPointName);
-//            infoPointEntity.setContructionShow(1);
+//            infoPointEntity.setConstructionShow(1);
 //            final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
 //                    infoPointEntity, objectId, localName, collectorCode);
 //            if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
@@ -479,7 +479,7 @@ public class MpObjectServiceImpl {
             infoPointEntity.setProjectId(projectId);
             infoPointEntity.setCode(infoPointCode);
             infoPointEntity.setName(infoPointName);
-            infoPointEntity.setContructionShow(1);
+            infoPointEntity.setConstructionShow(1);
             final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
                     infoPointEntity, objectId, localName, collectorCode);
             if (CollectionUtils.isEmpty(basicObjectParamVoList)) {

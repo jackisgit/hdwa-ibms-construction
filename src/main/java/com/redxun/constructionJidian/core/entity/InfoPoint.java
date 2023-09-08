@@ -129,8 +129,8 @@ public class InfoPoint extends BaseExtEntity<java.lang.String> {
     /**
      * 项目构建是否显示
      */
-    @TableField(value = "CONTRUCTION_SHOW_")
-    private Integer contructionShow;
+    @TableField(value = "CONSTRUCTION_SHOW_")
+    private Integer constructionShow;
     /**
      * 是否DMP
      */

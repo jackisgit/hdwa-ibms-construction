@@ -92,7 +92,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
             InfoPoint infoPoint1 = new InfoPoint();
             infoPoint1.setClassCode(infoPoint.getClassCode());
             infoPoint1.setCode(code);
-            infoPoint1.setContructionShow(1);
+            infoPoint1.setConstructionShow(1);
             infoPoint1.setDataSource(dataSource);
             infoPoint1.setDataType(dataType);
             infoPoint1.setDmp(0);

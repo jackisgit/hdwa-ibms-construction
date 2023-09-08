@@ -156,7 +156,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 InfoPoint infoPointEntity = new InfoPoint();
                 infoPointEntity.setClassCode(classCode);
                 infoPointEntity.setProjectId(projectId);
-                infoPointEntity.setContructionShow(1);
+                infoPointEntity.setConstructionShow(1);
                 infoPointEntity.setCode(code);
                 infoPointEntity.setName(name);
                 final List<BasicObjectParamVo> basicObjectParamVoList = buildBasicObjectParamVo(infoPointEntity, id, localName, collectorCode);
@@ -181,7 +181,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         InfoPoint infoPointEntity = new InfoPoint();
         infoPointEntity.setClassCode(classCode);
         infoPointEntity.setProjectId(projectId);
-        infoPointEntity.setContructionShow(1);
+        infoPointEntity.setConstructionShow(1);
         //对象静态信息开始
         //查询infoPoint中的信息点
         infoPointEntity.setType(1);

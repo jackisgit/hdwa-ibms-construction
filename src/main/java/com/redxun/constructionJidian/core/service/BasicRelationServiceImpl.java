@@ -181,11 +181,11 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         String toName = null;
         String toType = null;
         if (jsonResult.getSuccess() && ObjectUtils.isNotEmpty(jsonResult.getData())) {
-            List<JSONObject> mapList = (List<JSONObject>) jsonResult.getData();
-            objetName = mapList.get(0).getString("localName");
-            objectType = mapList.get(0).getString("objType");
-            toName = mapList.get(0).getString("toName");
-            toType = mapList.get(0).getString("toType");
+            List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
+            objetName = mapList.get(0).get("localName").toString();
+            objectType = mapList.get(0).get("objType").toString();
+            toName = mapList.get(0).get("toName").toString();
+            toType = mapList.get(0).get("toType").toString();
         }
         RelationDetailVo relationDetailVo = RelationDetailVo
                 .basicRelation2RelationDetail(basicRelation, objetName, objectType, toName, toType);

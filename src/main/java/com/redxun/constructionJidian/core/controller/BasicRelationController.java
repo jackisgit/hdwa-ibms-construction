@@ -272,17 +272,15 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         List<RelationCountVo> data = basicRelationService.groupByRelCode(projectId);
         JsonResult jsonResult = spaceClient.getRelationNum(projectId);
         log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            return JsonPageResult.getFail("调用中台失败");
-        }
-        List<Map<String, String>> list = (List<Map<String, String>>) jsonResult.getData();
-        if (CollectionUtils.isEmpty(list)) {
-            return JsonPageResult.getSuccess("成功");
-        }
-        for (Map<String, String> map : list) {
-            RelationCountVo relationCountVo = new RelationCountVo();
-            relationCountVo.setCount(StringUtils.isEmpty(map.get("number")) ? null : Integer.valueOf(map.get("number")));
-            relationCountVo.setRelCode(map.get("relCode"));
+        if (jsonResult.getSuccess() && !ObjectUtils.isEmpty(jsonResult.getData())) {
+            List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
+            for (Map<String, Object> map : list) {
+                RelationCountVo relationCountVo = new RelationCountVo();
+                relationCountVo.setRelCode(map.get("relCode").toString());
+                Integer number = Integer.valueOf(map.get("number").toString());
+                relationCountVo.setCount(number);
+                data.add(relationCountVo);
+            }
         }
         JsonPageResult result = new JsonPageResult();
         result.setData(data);
@@ -325,21 +323,17 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         map.put("jdProjectId", projectId);
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
         log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            return JsonResult.Fail("调用中台失败");
-        }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
-        if (CollectionUtils.isEmpty(dataList)) {
-            return JsonResult.Success("成功");
-        }
-        for (Map<String, String> realtion : dataList) {
-            RelationDto relationDto = new RelationDto();
-            relationDto.setId(realtion.get("id"));
-            relationDto.setProjectId(realtion.get("projectId"));
-            relationDto.setRelCode(realtion.get("type"));
-            relationDto.setObjFrom(realtion.get("objFrom"));
-            relationDto.setObjTo(realtion.get("objTo"));
-            data.add(relationDto);
+        if (jsonPageResult.getSuccess() && !ObjectUtils.isEmpty(jsonPageResult.getData())) {
+            List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
+            for (Map<String, String> realtion : dataList) {
+                RelationDto relationDto = new RelationDto();
+                relationDto.setId(realtion.get("id"));
+                relationDto.setProjectId(realtion.get("projectId"));
+                relationDto.setRelCode(realtion.get("type"));
+                relationDto.setObjFrom(realtion.get("objFrom"));
+                relationDto.setObjTo(realtion.get("objTo"));
+                data.add(relationDto);
+            }
         }
         return JsonResult.Success().setData(data);
     }
