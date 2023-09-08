@@ -6,7 +6,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
-import com.redxun.constructionJidian.core.entity.Infopoint;
+import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.entity.SubsystemOverview;
 import com.redxun.constructionJidian.core.entity.SubsystemOverviewComponent;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
@@ -32,7 +32,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
     @Resource
     private SubsystemOverviewMapper subsystemOverviewMapper;
     @Resource
-    private InfopointServiceImpl infopointService;
+    private InfoPointServiceImpl infoPointService;
 
     @Override
     public BaseDao<SubsystemOverview> getRepository() {
@@ -99,20 +99,20 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
                     subsystemOverviewComponents.add(subsystemOverviewComponent);
                 }
             } else {
-                Infopoint infopointParam = new Infopoint();
-                infopointParam.setProjectId(projectId);
-                infopointParam.setHuiyunShow(1);
-                infopointParam.setClassCode(subsystemOverview.getClassCode());
-                final List<Infopoint> infopoints = infopointService.listByEntity(infopointParam);
-                if (CollectionUtils.isEmpty(infopoints)) {
+                InfoPoint infoPointParam = new InfoPoint();
+                infoPointParam.setProjectId(projectId);
+                infoPointParam.setHuiyunShow(1);
+                infoPointParam.setClassCode(subsystemOverview.getClassCode());
+                final List<InfoPoint> infoPoints = infoPointService.listByEntity(infoPointParam);
+                if (CollectionUtils.isEmpty(infoPoints)) {
                     continue;
                 }
-                for (Infopoint infopoint : infopoints) {
+                for (InfoPoint infoPoint : infoPoints) {
                     SubsystemOverviewComponent subsystemOverviewComponent = new SubsystemOverviewComponent();
                     subsystemOverviewComponent.setId(IdGenerator.getIdStr());
                     subsystemOverviewComponent.setSubsystemOverviewId(subsystemOverview.getId());
-                    subsystemOverviewComponent.setClassCode(infopoint.getClassCode());
-                    subsystemOverviewComponent.setClassName(infopoint.getName());
+                    subsystemOverviewComponent.setClassCode(infoPoint.getClassCode());
+                    subsystemOverviewComponent.setClassName(infoPoint.getName());
                     subsystemOverviewComponents.add(subsystemOverviewComponent);
                 }
             }

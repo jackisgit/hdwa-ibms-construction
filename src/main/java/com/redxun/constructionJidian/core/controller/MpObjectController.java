@@ -6,9 +6,9 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
-import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
+import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
-import com.redxun.constructionJidian.core.vo.ObjectInfopointListVo;
+import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +36,7 @@ public class MpObjectController {
     BasicObjectParamServiceImpl basicObjectParamService;
 
     @Autowired
-    InfopointServiceImpl infopointService;
+    InfoPointServiceImpl infoPointService;
 
     /**
      * 查询列表
@@ -72,14 +72,14 @@ public class MpObjectController {
      */
     @PostMapping({"/querySwitchViews"})
     public JsonPageResult querySwitchViews(
-            @RequestBody QueryData queryData, String collectorCode, String infopointCode, String infopointName) throws Exception {
+            @RequestBody QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) throws Exception {
         JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            jsonResult = basicObjectService.listSwitchViews(queryData, collectorCode, infopointCode, infopointName);
+            jsonResult = basicObjectService.listSwitchViews(queryData, collectorCode, infoPointCode, infoPointName);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
@@ -104,7 +104,7 @@ public class MpObjectController {
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            List<ObjectInfopointListVo> list = basicObjectService.getByIds(ids);
+            List<ObjectInfoPointListVo> list = basicObjectService.getByIds(ids);
             jsonResult.setData(list);
             jsonResult.setMessage("查询成功");
             jsonResult.setShow(false);

@@ -5,7 +5,7 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.constructionJidian.core.entity.Infopoint;
+import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.mapper.SystemEquipmentTypeMapper;
 import com.redxun.constructionJidian.core.vo.OverviewVo;
@@ -25,7 +25,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     @Resource
     private SystemEquipmentTypeMapper systemEquipmentTypeMapper;
     @Resource
-    private InfopointServiceImpl infopointService;
+    private InfoPointServiceImpl infoPointService;
     @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
 
@@ -75,18 +75,18 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                 String[] classCodes = equipmentTypes.stream()
                         .map(SystemEquipmentType::getClassCode)
                         .toArray(String[]::new);
-                //查询是infopoint表dmp是1的量
-                int dmpAll = infopointService.count(new LambdaQueryWrapper<Infopoint>()
-                        .eq(Infopoint::getDmp, 1).in(Infopoint::getClassCode, classCodes));
+                //查询是infoPoint表dmp是1的量
+                int dmpAll = infoPointService.count(new LambdaQueryWrapper<InfoPoint>()
+                        .eq(InfoPoint::getDmp, 1).in(InfoPoint::getClassCode, classCodes));
                 overviewVo.setDmpAll(dmpAll);
-                //todo 查询是infopoint表dmp是1的且已绑点甚至能采集到数据
+                //todo 查询是infoPoint表dmp是1的且已绑点甚至能采集到数据
                 overviewVo.setDmpNotNull(50);
                 //信息点总数
-                int infopointAll = infopointService.count(new LambdaQueryWrapper<Infopoint>().in(Infopoint::getClassCode, classCodes));
-                overviewVo.setInfopointAll(infopointAll);
+                int infoPointAll = infoPointService.count(new LambdaQueryWrapper<InfoPoint>().in(InfoPoint::getClassCode, classCodes));
+                overviewVo.setInfoPointAll(infoPointAll);
                 //todo 已绑点数量
 //                basicObjectParamService.count(new LambdaQueryWrapper<BasicObjectParam>().in(BasicObjectParam::getcla));
-                overviewVo.setInfopointTied(50);
+                overviewVo.setInfoPointTied(50);
             }
 
 

@@ -44,7 +44,7 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
      * 信息点id
      */
     @TableField(value = "INFOPOINT_ID_")
-    private String infopointId;
+    private String infoPointId;
     /**
      * 信息点id
      */

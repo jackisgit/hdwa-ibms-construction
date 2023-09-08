@@ -164,8 +164,8 @@ public class BasicSystemController extends BaseController<BasicSystem> {
 
     @PostMapping({"/querySwitchViews"})
     public JsonPageResult querySwitchViews(
-            @RequestBody QueryData queryData, String collectorCode, String infopointCode, String infopointName) throws Exception {
-        return basicSystemService.listSwitchViews(queryData, collectorCode, infopointCode, infopointName);
+            @RequestBody QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) throws Exception {
+        return basicSystemService.listSwitchViews(queryData, collectorCode, infoPointCode, infoPointName);
     }
 
     /**

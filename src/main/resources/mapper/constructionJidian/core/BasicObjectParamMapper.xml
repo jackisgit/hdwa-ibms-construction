@@ -20,7 +20,7 @@
         <result property="operatorStatus" column="OPERATOR_STATUS_" jdbcType="VARCHAR"/>
         <result property="outParamId" column="OUT_PARAM_ID_" jdbcType="VARCHAR"/>
         <result property="reading" column="READING_" jdbcType="VARCHAR"/>
-        <result property="infopointId" column="INFOPOINT_ID_" jdbcType="VARCHAR"/>
+        <result property="infoPointId" column="INFOPOINT_ID_" jdbcType="VARCHAR"/>
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
         <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>

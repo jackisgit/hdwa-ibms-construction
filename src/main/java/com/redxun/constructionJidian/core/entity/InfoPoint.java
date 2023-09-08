@@ -2,7 +2,7 @@
  * <pre>
  *
  * 描述：信息点定义表实体类定义
- * 表:w_infopoint
+ * 表:w_infoPoint
  * 作者：孙率众
  * 邮箱:
  * 日期:2023-09-04 16:11:36
@@ -22,11 +22,14 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 
+/**
+ * @author 孙率众
+ */
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_infopoint")
-public class Infopoint extends BaseExtEntity<java.lang.String> {
+@TableName(value = "w_info_point")
+public class InfoPoint extends BaseExtEntity<java.lang.String> {
 
     /**
      * 主键
@@ -150,7 +153,7 @@ public class Infopoint extends BaseExtEntity<java.lang.String> {
     private String system;
 
     @JsonCreator
-    public Infopoint() {
+    public InfoPoint() {
     }
 
     @Override

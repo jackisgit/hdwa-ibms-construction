@@ -11,12 +11,12 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
-import com.redxun.constructionJidian.core.entity.Infopoint;
+import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.mapper.BasicSystemMapper;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
-import com.redxun.constructionJidian.core.vo.ObjectInfopointListVo;
-import com.redxun.constructionJidian.core.vo.ObjectInfopointVo;
+import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
+import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -75,20 +75,20 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             BasicSystemParams.setLocalName(params.get("localName"));
             BasicSystemParams.setStatus(0);
             page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams));
-            List<ObjectInfopointListVo> list = new ArrayList<>();
+            List<ObjectInfoPointListVo> list = new ArrayList<>();
             for (BasicSystem basicSystem : page.getRecords()) {
-                ObjectInfopointListVo objectInfopointListVo = new ObjectInfopointListVo();
+                ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
                 if (showInfoPoint) {
-                    objectInfopointListVo = buildObjectListVo(basicSystem);
+                    objectInfoPointListVo = buildObjectListVo(basicSystem);
                 } else {
-                    BeanUtils.copyProperties(basicSystem, objectInfopointListVo);
+                    BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
                 }
-                list.add(objectInfopointListVo);
+                list.add(objectInfoPointListVo);
             }
-            Page<ObjectInfopointListVo> objectInfopointListVoPage = new Page();
-            BeanUtils.copyProperties(page, objectInfopointListVoPage);
-            objectInfopointListVoPage.setRecords(list);
-            jsonResult.setPageData(objectInfopointListVoPage);
+            Page<ObjectInfoPointListVo> objectInfoPointListVoPage = new Page();
+            BeanUtils.copyProperties(page, objectInfoPointListVoPage);
+            objectInfoPointListVoPage.setRecords(list);
+            jsonResult.setPageData(objectInfoPointListVoPage);
             BasicSystem BasicSystemCountParams = new BasicSystem();
             BasicSystemCountParams.setStatus(0);
             BasicSystemCountParams.setProjectId(BasicSystemParams.getProjectId());
@@ -110,7 +110,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      *
      * @return
      */
-    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infopointCode, String infopointName) {
+    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("返回数据成功!");
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -130,7 +130,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 log.error("接口返回列表为空");
                 return JsonPageResult.getFail("查询接口为空");
             }
-            List<ObjectInfopointVo> list = new ArrayList<>();
+            List<ObjectInfoPointVo> list = new ArrayList<>();
             for (BasicSystem basicSystem : data) {
                 String className = null;
                 List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(
@@ -138,22 +138,22 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
                     className = systemEquipmentTypes.get(0).getName();
                 }
-                Infopoint infopointEntity = new Infopoint();
-                infopointEntity.setClassCode(basicSystem.getClassCode());
-                infopointEntity.setProjectId(basicSystem.getProjectId());
-                infopointEntity.setCode(infopointCode);
-                infopointEntity.setName(infopointName);
-                infopointEntity.setContructionShow(1);
+                InfoPoint infoPointEntity = new InfoPoint();
+                infoPointEntity.setClassCode(basicSystem.getClassCode());
+                infoPointEntity.setProjectId(basicSystem.getProjectId());
+                infoPointEntity.setCode(infoPointCode);
+                infoPointEntity.setName(infoPointName);
+                infoPointEntity.setContructionShow(1);
                 final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
-                        infopointEntity, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);
+                        infoPointEntity, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);
                 if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
                     continue;
                 }
-                for (BasicObjectParamVo infopoint : basicObjectParamVoList) {
-                    ObjectInfopointVo objectInfopointVo = ObjectInfopointVo.basicSystem2ObjectInfopointVo(basicSystem);
-                    objectInfopointVo.setClassName(className);
-                    objectInfopointVo.setInfopoint(infopoint);
-                    list.add(objectInfopointVo);
+                for (BasicObjectParamVo infoPoint : basicObjectParamVoList) {
+                    ObjectInfoPointVo objectInfoPointVo = ObjectInfoPointVo.basicSystem2ObjectInfoPointVo(basicSystem);
+                    objectInfoPointVo.setClassName(className);
+                    objectInfoPointVo.setInfoPoint(infoPoint);
+                    list.add(objectInfoPointVo);
                 }
             }
             final Integer pageNo = queryData.getPageNo();
@@ -173,7 +173,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             int fromIndex = pageSize * (currentPage - 1);
             // 结束索引
             int toIndex = pageSize * currentPage > totalRecord ? totalRecord : pageSize * currentPage;
-            List<ObjectInfopointVo> pageList = list.subList(fromIndex, toIndex);
+            List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
             JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
             JsonPage jsonPage = new JsonPage(
                     Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
@@ -210,10 +210,10 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             long start = System.currentTimeMillis();
             List<String> listId = Arrays.asList(ids.split(","));
             List<BasicSystem> basicSystems = listByIds(listId);
-            List<ObjectInfopointListVo> list = new ArrayList<>();
+            List<ObjectInfoPointListVo> list = new ArrayList<>();
             for (BasicSystem basicSystem : basicSystems) {
-                ObjectInfopointListVo objectInfopointListVo = buildObjectListVo(basicSystem);
-                list.add(objectInfopointListVo);
+                ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem);
+                list.add(objectInfoPointListVo);
             }
             jsonResult.setData(list);
             jsonResult.setMessage("查询成功");
@@ -235,19 +235,19 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      * @param basicSystem
      * @return
      */
-    private ObjectInfopointListVo buildObjectListVo(BasicSystem basicSystem) {
+    private ObjectInfoPointListVo buildObjectListVo(BasicSystem basicSystem) {
         //对象基础信息开始
-        ObjectInfopointListVo objectInfopointListVo = new ObjectInfopointListVo();
-        BeanUtils.copyProperties(basicSystem, objectInfopointListVo);
+        ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
+        BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
         List<SystemEquipmentType> list = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
-                .eq(SystemEquipmentType::getClassCode, objectInfopointListVo.getClassCode()));
+                .eq(SystemEquipmentType::getClassCode, objectInfoPointListVo.getClassCode()));
         if (!CollectionUtils.isEmpty(list)) {
-            objectInfopointListVo.setClassName(list.get(0).getName());
+            objectInfoPointListVo.setClassName(list.get(0).getName());
         }
         //对象动态态信息结束
-        objectInfopointListVo.setInfopoint(basicObjectParamService.buildParamOrInfoPoint(
-                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfopointListVo.getClassCode()));
-        return objectInfopointListVo;
+        objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(
+                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfoPointListVo.getClassCode()));
+        return objectInfoPointListVo;
     }
 
 }

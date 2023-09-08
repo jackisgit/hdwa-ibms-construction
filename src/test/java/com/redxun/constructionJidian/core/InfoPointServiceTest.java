@@ -3,8 +3,8 @@ package com.redxun.constructionJidian.core;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.base.search.QueryFilter;
 import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
-import com.redxun.constructionJidian.core.entity.Infopoint;
-import com.redxun.constructionJidian.core.service.InfopointServiceImpl;
+import com.redxun.constructionJidian.core.entity.InfoPoint;
+import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,16 +16,16 @@ import javax.annotation.Resource;
 import java.util.List;
 
 /**
- * Infopoint服务测试用例
+ * InfoPoint服务测试用例
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest
 @EnableFeignInterceptor
 @EnableFeignClients
-public class InfopointServiceTest {
+public class InfoPointServiceTest {
 
     @Resource
-    InfopointServiceImpl infopointService;
+    InfoPointServiceImpl infoPointService;
 
     /**
      * 测试获取记录
@@ -33,8 +33,8 @@ public class InfopointServiceTest {
     @Test
     public void testGet() {
         String id = "1001";
-        Infopoint infopoint = infopointService.get(id);
-        Assert.assertNotNull(infopoint);
+        InfoPoint infoPoint = infoPointService.get(id);
+        Assert.assertNotNull(infoPoint);
     }
 
     /**
@@ -42,7 +42,7 @@ public class InfopointServiceTest {
      */
     @Test
     public void testGetAll() {
-        List<Infopoint> list = infopointService.getAll();
+        List<InfoPoint> list = infoPointService.getAll();
         Assert.assertTrue(list.size() > 0);
     }
 
@@ -53,7 +53,7 @@ public class InfopointServiceTest {
     public void testQueryAll() {
         QueryFilter filter = new QueryFilter();
         filter.addQueryParam("Q_name__S_LK", "表单");
-        IPage<Infopoint> page = infopointService.query(filter);
+        IPage<InfoPoint> page = infoPointService.query(filter);
         Assert.assertTrue(page.getRecords().size() > 0);
     }
 
@@ -70,7 +70,7 @@ public class InfopointServiceTest {
     @Test
     public void testDel() {
         String id = "1200733561548824578";
-        infopointService.delete(id);
+        infoPointService.delete(id);
     }
 
 }

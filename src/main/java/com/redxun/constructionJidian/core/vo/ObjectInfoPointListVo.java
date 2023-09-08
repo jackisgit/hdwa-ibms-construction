@@ -1,63 +1,66 @@
 package com.redxun.constructionJidian.core.vo;
 
-import com.redxun.constructionJidian.core.entity.BasicSystem;
 import lombok.Data;
-import org.springframework.beans.BeanUtils;
+
+import java.util.List;
+import java.util.Map;
 
 /**
- * 对象、信息
+ * 对象、信息点（已绑定点位）动静态对象数组
  *
  * @author 孙率众
  */
 @Data
-public class ObjectInfopointVo {
+public class ObjectInfoPointListVo {
 
-    /**
-     * 信息点
-     */
-    BasicObjectParamVo infopoint;
     /**
      * 机电id
      */
     private String id;
+
     /**
      * 项目id
      */
     private String projectId;
+
     /**
      * 类型名称
      */
     private String className;
+
     /**
      * 类型编码
      */
     private String classCode;
+
     /**
      * 名称
      */
     private String localName;
+
     /**
      * 编码
      */
     private String localId;
+
     /**
      * 所在楼层
      */
     private String floorName;
+
     /**
      * 所在建筑
      */
     private String buildingName;
 
     /**
-     * basicSystem转ObjectInfopointVo
-     *
-     * @param basicSystem
-     * @return
+     * 整体运行参数
      */
-    public static ObjectInfopointVo basicSystem2ObjectInfopointVo(BasicSystem basicSystem) {
-        ObjectInfopointVo objectInfopointVo = new ObjectInfopointVo();
-        BeanUtils.copyProperties(basicSystem, objectInfopointVo);
-        return objectInfopointVo;
-    }
+    private String overallOperatingParameters;
+
+    /**
+     * 信息点
+     */
+    private Map<String, List<BasicObjectParamVo>> infoPoint;
+
 }

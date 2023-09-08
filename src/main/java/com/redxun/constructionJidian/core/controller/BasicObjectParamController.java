@@ -76,10 +76,5 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         return JsonResult.Success("成功");
     }
 
-    @RequestMapping({"/getClimate"})
-    public JsonResult getClimate(String projectId) throws Exception {
-        final List<Season> seasons = basicObjectParamService.getClimate(projectId);
-        return JsonResult.Success("成功").setData(seasons);
-    }
 }
 

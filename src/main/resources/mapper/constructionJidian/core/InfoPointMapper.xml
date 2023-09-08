@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.redxun.constructionJidian.core.mapper.InfopointMapper">
+<mapper namespace="com.redxun.constructionJidian.core.mapper.InfoPointMapper">
 
-    <resultMap id="Infopoint" type="com.redxun.constructionJidian.core.entity.Infopoint">
+    <resultMap id="InfoPoint" type="com.redxun.constructionJidian.core.entity.InfoPoint">
         <id property="id" column="ID_" jdbcType="VARCHAR"/>
         <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
         <result property="code" column="CODE_" jdbcType="VARCHAR"/>
@@ -36,10 +36,10 @@
     </resultMap>
 
 
-    <select id="query" resultType="com.redxun.constructionJidian.core.entity.Infopoint" parameterType="java.util.Map">
+    <select id="query" resultType="com.redxun.constructionJidian.core.entity.InfoPoint" parameterType="java.util.Map">
         select
         CLASS_CODE_,CODE_,COMPANY_ID_,CONTRUCTION_SHOW_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DATA_TYPE_,DMP_,GNH_,HUIYUN_BATCH_CONTROL_SHOW_,HUIYUN_SHOW_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SORT_,SYSTEM_,TENANT_ID_,TYPE_,UNIT_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
-        from w_infopoint
+        from w_infoPoint
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
                 ${w.whereSql}
@@ -54,16 +54,16 @@
     </select>
 
     <select id="queryAllPoint" resultType="com.redxun.constructionJidian.core.vo.BasicObjectParamVo"
-            parameterType="com.redxun.constructionJidian.core.dto.AllInfopointDto">
+            parameterType="com.redxun.constructionJidian.core.dto.AllInfoPointDto">
         SELECT t.CLASS_CODE_ AS classCode,
         t4.NAME_ AS className,
         t.CODE_ AS infoPointCode,
         t.NAME_ AS infoPointName,
-        t.GNH_ AS infopointGnh,
+        t.GNH_ AS infoPointGnh,
         t3.*
-        FROM w_infopoint t
+        FROM w_infoPoint t
         LEFT JOIN (SELECT CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
-        FROM w_infopoint where 1=1
+        FROM w_infoPoint where 1=1
         <if test="classCode !=null and classCode  !=''">
             AND CLASS_CODE_ = #{classCode}
         </if>
@@ -91,21 +91,21 @@
         <if test="collectorCode !=null and collectorCode !=''">
             AND t3.COLLECTOR_CODE_ = #{collectorCode}
         </if>
-        <if test="infopointCode !=null and infopointCode !=''">
-            AND t.CODE_ = #{infopointCode}
+        <if test="infoPointCode !=null and infoPointCode !=''">
+            AND t.CODE_ = #{infoPointCode}
         </if>
-        <if test="infopointName !=null and infopointName !=''">
-            AND t.NAME_ = #{infopointName}
+        <if test="infoPointName !=null and infoPointName !=''">
+            AND t.NAME_ = #{infoPointName}
         </if>
         limit #{pageNo} , #{pageSize}
     </select>
 
     <select id="countAllPoint" resultType="java.lang.Integer"
-            parameterType="com.redxun.constructionJidian.core.dto.AllInfopointDto">
+            parameterType="com.redxun.constructionJidian.core.dto.AllInfoPointDto">
         SELECT count(*)
-        FROM w_infopoint t
+        FROM w_infoPoint t
         LEFT JOIN (SELECT CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
-        FROM w_infopoint WHERE 1=1
+        FROM w_infoPoint WHERE 1=1
         <if test="classCode !=null and classCode !=''">
             AND CLASS_CODE_ = #{classCode}
         </if>
@@ -133,11 +133,11 @@
         <if test="collectorCode !=null and collectorCode !=''">
             AND t3.COLLECTOR_CODE_ = #{collectorCode}
         </if>
-        <if test="infopointCode !=null and infopointCode !=''">
-            AND t.CODE_ = #{infopointCode}
+        <if test="infoPointCode !=null and infoPointCode !=''">
+            AND t.CODE_ = #{infoPointCode}
         </if>
-        <if test="infopointName !=null and infopointName !=''">
-            AND t.NAME_ = #{infopointName}
+        <if test="infoPointName !=null and infoPointName !=''">
+            AND t.NAME_ = #{infoPointName}
         </if>
     </select>
 </mapper>

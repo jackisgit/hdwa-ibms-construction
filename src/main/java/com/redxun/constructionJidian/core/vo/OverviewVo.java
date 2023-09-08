@@ -28,12 +28,12 @@ public class OverviewVo {
     /**
      * 已绑点点位
      */
-    private Integer infopointTied;
+    private Integer infoPointTied;
 
     /**
      * 点位总数
      */
-    private Integer infopointAll;
+    private Integer infoPointAll;
 
     /**
      * 非空值DMP点位

@@ -1,26 +1,70 @@
 package com.redxun.constructionJidian.core.service;
 
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.Season;
 import com.redxun.constructionJidian.core.mapper.SeasonMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * [季节设定]业务服务类
+ *
+ * @author 孙率众
  */
 @Service
+@Slf4j
 public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> implements BaseService<Season> {
 
     @Resource
     private SeasonMapper seasonMapper;
 
+    @Autowired
+    private SpaceClient spaceClient;
+
     @Override
     public BaseDao<Season> getRepository() {
         return seasonMapper;
+    }
+
+
+    /**
+     * 获取气候带
+     *
+     * @param projectId
+     * @return
+     */
+    public List<Season> getByProjectId(String projectId) {
+        Map<String, String> mapFrom = new HashMap<>();
+        mapFrom.put("jdProjectId", projectId);
+        final JsonPageResult jsonPageResult = spaceClient.getSpaceByJdId(mapFrom);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        if (!jsonPageResult.getSuccess()) {
+            return null;
+        }
+        JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonPageResult.getData()));
+        if (ObjectUtils.isEmpty(jsonObject)) {
+            return null;
+        }
+        final JSONObject info = jsonObject.getJSONObject("infos");
+        if (!info.isEmpty()) {
+            String climateZone = info.getString("climateZone");
+            final List<Season> list = list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
+            return list;
+        }
+        return null;
     }
 
 }

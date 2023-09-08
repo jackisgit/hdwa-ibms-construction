@@ -46,7 +46,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     private BasicObjectParamMapper basicObjectParamMapper;
 
     @Autowired
-    private InfopointServiceImpl infopointService;
+    private InfoPointServiceImpl infoPointService;
 
     @Autowired
     private BasicObjectParamServiceImpl basicObjectParamService;
@@ -153,13 +153,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                         classCode = constructionMappingList.get(0).getClassCode();
                     }
                 }
-                Infopoint infopointEntity = new Infopoint();
-                infopointEntity.setClassCode(classCode);
-                infopointEntity.setProjectId(projectId);
-                infopointEntity.setContructionShow(1);
-                infopointEntity.setCode(code);
-                infopointEntity.setName(name);
-                final List<BasicObjectParamVo> basicObjectParamVoList = buildBasicObjectParamVo(infopointEntity, id, localName, collectorCode);
+                InfoPoint infoPointEntity = new InfoPoint();
+                infoPointEntity.setClassCode(classCode);
+                infoPointEntity.setProjectId(projectId);
+                infoPointEntity.setContructionShow(1);
+                infoPointEntity.setCode(code);
+                infoPointEntity.setName(name);
+                final List<BasicObjectParamVo> basicObjectParamVoList = buildBasicObjectParamVo(infoPointEntity, id, localName, collectorCode);
                 data.addAll(basicObjectParamVoList);
             }
         }
@@ -177,59 +177,59 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @return
      */
     public Map<String, List<BasicObjectParamVo>> buildParamOrInfoPoint(String projectId, String objectId, String localName, String classCode) {
-        Map<String, List<BasicObjectParamVo>> objectVoInfopointVo = new HashMap<>();
-        Infopoint infopointEntity = new Infopoint();
-        infopointEntity.setClassCode(classCode);
-        infopointEntity.setProjectId(projectId);
-        infopointEntity.setContructionShow(1);
+        Map<String, List<BasicObjectParamVo>> objectVoInfoPointVo = new HashMap<>();
+        InfoPoint infoPointEntity = new InfoPoint();
+        infoPointEntity.setClassCode(classCode);
+        infoPointEntity.setProjectId(projectId);
+        infoPointEntity.setContructionShow(1);
         //对象静态信息开始
-        //查询infopoint中的信息点
-        infopointEntity.setType(1);
-        objectVoInfopointVo.put("static", buildBasicObjectParamVo(infopointEntity, objectId, localName, null));
+        //查询infoPoint中的信息点
+        infoPointEntity.setType(1);
+        objectVoInfoPointVo.put("static", buildBasicObjectParamVo(infoPointEntity, objectId, localName, null));
         //对象静态信息结束
 
         //对象动态态信息开始
-        infopointEntity.setType(2);
-        objectVoInfopointVo.put("dynamic", buildBasicObjectParamVo(infopointEntity, objectId, localName, null));
+        infoPointEntity.setType(2);
+        objectVoInfoPointVo.put("dynamic", buildBasicObjectParamVo(infoPointEntity, objectId, localName, null));
         //对象动态信息结束
-        return objectVoInfopointVo;
+        return objectVoInfoPointVo;
     }
 
     /**
      * 构建参数和信息点
      *
-     * @param infopointParam 信息点对象
+     * @param infoPointParam 信息点对象
      * @param objectId       对象id
      * @param localName      对象名称
      * @param collectorCode  采集器编号
      * @return
      */
-    public List<BasicObjectParamVo> buildBasicObjectParamVo(Infopoint infopointParam, String objectId, String localName, String collectorCode) {
+    public List<BasicObjectParamVo> buildBasicObjectParamVo(InfoPoint infoPointParam, String objectId, String localName, String collectorCode) {
         List<BasicObjectParamVo> basicObjectParamVoList = new ArrayList<>();
         //信息点数组
-        List<Infopoint> infopointList = infopointService.listByEntity(infopointParam);
-        if (CollectionUtils.isEmpty(infopointList)) {
+        List<InfoPoint> infoPointList = infoPointService.listByEntity(infoPointParam);
+        if (CollectionUtils.isEmpty(infoPointList)) {
             return basicObjectParamVoList;
         }
-        for (Infopoint infopoint : infopointList) {
+        for (InfoPoint infoPoint : infoPointList) {
             BasicObjectParam basicObjectParamParam = new BasicObjectParam();
             basicObjectParamParam.setObjectId(objectId);
             basicObjectParamParam.setCollectorCode(collectorCode);
-            basicObjectParamParam.setInfopointId(infopoint.getId());
+            basicObjectParamParam.setInfoPointId(infoPoint.getId());
             List<BasicObjectParam> basicObjectParamList = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
                     .setEntity(basicObjectParamParam)
             );
-            //如果采集器编号collectorCode不为空,且查询后basicObjectParamList数据为空，则不单独显示infopoint跳过continue
+            //如果采集器编号collectorCode不为空,且查询后basicObjectParamList数据为空，则不单独显示infoPoint跳过continue
             if (StringUtils.isNotBlank(collectorCode) && CollectionUtils.isEmpty(basicObjectParamList)) {
                 continue;
             }
             //如果点位的编码为采集器（collectorCode），则查询数据库获取下拉列表
-            if ("collectorCode".equals(infopoint.getCode()) && StringUtils.isNotBlank(infopointParam.getProjectId())) {
+            if ("collectorCode".equals(infoPoint.getCode()) && StringUtils.isNotBlank(infoPointParam.getProjectId())) {
                 List<Collector> collectorList = collectorService.list(
-                        new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, infopointParam.getProjectId()));
-                infopoint.setDataSource(JSONObject.toJSONString(collectorList));
+                        new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, infoPointParam.getProjectId()));
+                infoPoint.setDataSource(JSONObject.toJSONString(collectorList));
             }
-            BasicObjectParamVo basicObjectParamVo = BasicObjectParamVo.infopoint2BasicObjectParamVo(infopoint);
+            BasicObjectParamVo basicObjectParamVo = BasicObjectParamVo.infoPoint2BasicObjectParamVo(infoPoint);
             basicObjectParamVo.setLocalName(localName);
             if (!CollectionUtils.isEmpty(basicObjectParamList)) {
                 BeanUtils.copyProperties(basicObjectParamList.get(0), basicObjectParamVo);
@@ -290,8 +290,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             param.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
             param.setOpratorControlString(basicObjectParam.getOperatorControl());
             param.setOpratorStatusString(basicObjectParam.getOperatorStatus());
-            final Infopoint infopoint = infopointService.getById(basicObjectParam.getInfopointId());
-            param.setParamId(infopoint.getGnh());
+            final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
+            param.setParamId(infoPoint.getGnh());
             params.add(param);
         }
         deviceSyncDto.setParams(params);
@@ -299,32 +299,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         log.info("同步数据：{}", jsonString);
         String topic = projectId + "_iepc_sync";
         kafkaTemplate.send(topic, jsonString);
-    }
-
-    /**
-     * 获取气候带
-     * @param projectId
-     * @return
-     */
-    public List<Season> getClimate(String projectId) {
-        Map<String, String> mapFrom = new HashMap<>();
-        mapFrom.put("jdProjectId", projectId);
-        final JsonPageResult jsonPageResult = spaceClient.getSpaceByJdId(mapFrom);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            return null;
-        }
-        JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonPageResult.getData()));
-        if (ObjectUtils.isEmpty(jsonObject)) {
-            return null;
-        }
-        final JSONObject info = jsonObject.getJSONObject("infos");
-        if (!info.isEmpty()) {
-            String climateZone = info.getString("climateZone");
-            final List<Season> list = seasonService.list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
-            return list;
-        }
-        return null;
     }
 
 }

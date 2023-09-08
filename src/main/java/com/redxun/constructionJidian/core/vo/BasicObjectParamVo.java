@@ -2,7 +2,7 @@ package com.redxun.constructionJidian.core.vo;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
-import com.redxun.constructionJidian.core.entity.Infopoint;
+import com.redxun.constructionJidian.core.entity.InfoPoint;
 import lombok.Data;
 
 /**
@@ -31,7 +31,7 @@ public class BasicObjectParamVo extends BasicObjectParam {
      * 功能号（信息点表）
      */
     @Excel(name = "功能号", orderNum = "4", width = 25)
-    private Integer infopointGnh;
+    private Integer infoPointGnh;
     /**
      * 下拉框选项（信息点表）
      */
@@ -39,17 +39,18 @@ public class BasicObjectParamVo extends BasicObjectParam {
     private String dataSource;
 
     /**
-     * 通过infopoint组装BasicObjectParamVo
+     * 通过infoPoint组装BasicObjectParamVo
      *
-     * @param infopoint
+     * @param infoPoint
      * @return
      */
-    public static BasicObjectParamVo infopoint2BasicObjectParamVo(Infopoint infopoint) {
+    public static BasicObjectParamVo infoPoint2BasicObjectParamVo(InfoPoint infoPoint) {
         BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
-        basicObjectParamVo.setInfoPointCode(infopoint.getCode());
-        basicObjectParamVo.setInfoPointName(infopoint.getName());
-        basicObjectParamVo.setInfopointGnh(infopoint.getGnh());
-        basicObjectParamVo.setDataSource(infopoint.getDataSource());
+        basicObjectParamVo.setInfoPointId(infoPoint.getId());
+        basicObjectParamVo.setInfoPointCode(infoPoint.getCode());
+        basicObjectParamVo.setInfoPointName(infoPoint.getName());
+        basicObjectParamVo.setInfoPointGnh(infoPoint.getGnh());
+        basicObjectParamVo.setDataSource(infoPoint.getDataSource());
         return basicObjectParamVo;
     }
 
