@@ -247,6 +247,9 @@ public class MpObjectServiceImpl {
         if (!jsonPageResult.getSuccess()) {
             return jsonPageResult;
         }
+        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+            return jsonPageResult;
+        }
         List data = jsonPageResult.getResult().getData();
         if (CollectionUtils.isEmpty(data)) {
             return jsonPageResult;

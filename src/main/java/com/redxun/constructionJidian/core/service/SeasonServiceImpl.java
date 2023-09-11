@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
-import com.redxun.common.base.entity.JsonPageResult;
+import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.entity.Season;
 import com.redxun.constructionJidian.core.mapper.SeasonMapper;
@@ -49,12 +49,12 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
     public List<Season> getByProjectId(String projectId) {
         Map<String, String> mapFrom = new HashMap<>();
         mapFrom.put("jdProjectId", projectId);
-        final JsonPageResult jsonPageResult = spaceClient.getSpaceByJdId(mapFrom);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
+        final JsonResult jsonResult = spaceClient.getSpaceByJdId(mapFrom);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonResult));
+        if (!jsonResult.getSuccess()) {
             return null;
         }
-        JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonPageResult.getData()));
+        JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonResult.getData()));
         if (ObjectUtils.isEmpty(jsonObject)) {
             return null;
         }

@@ -115,7 +115,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         final Map<String, String> params = queryData.getParams();
         final String projectId = params.get("projectId");
         final String relCode = params.get("relCode");
-
+        final String objFrom = params.get("objFrom");
+        final String objTo = params.get("objTo");
         //根据relCode判断查询中台还是机电
         final RelationModel relation = RelationModel.getRelation(relCode);
         if (ObjectUtils.isEmpty(relation)) {
@@ -131,19 +132,25 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             page = basicRelationService.page(page, new LambdaQueryWrapper<BasicRelation>().setEntity(basicRelationParam));
             relationDetailVos = basicRelationService.basicRelation2RelationDetailVo(page.getRecords());
         } else {
+            QueryData queryData1=new QueryData();
+            queryData1.setPageNo(queryData.getPageNo());
+            queryData1.setPageSize(queryData.getPageSize());
             final Map<String, String> spaceParams = queryData.getParams();
-            spaceParams.put("jdProjectId", projectId);
-            spaceParams.put("relCode", relCode);
+            spaceParams.put("type",relCode);
+            spaceParams.put("jdProjectId",projectId);
+            spaceParams.put("objFrom",objFrom);
+            spaceParams.put("objTo",objTo);
+            queryData1.setParams(spaceParams);
             // todo调用分页接口
-            final JsonPageResult spacerRelationList = spaceClient.getSpacerRelationListByJdId(spaceParams);
+            final JsonPageResult spacerRelationList = spaceClient.getSpaceRelationListByJdIdPage(queryData1);
             log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(spacerRelationList));
             if (!spacerRelationList.getSuccess()) {
                 return JsonPageResult.getFail("调用中台接口失败");
             }
-            List<Map<String, Object>> list = (List<Map<String, Object>>) spacerRelationList.getData();
-            if (ObjectUtils.isEmpty(list)) {
-                return JsonPageResult.getSuccess("成功");
+            if (ObjectUtils.isEmpty(spacerRelationList.getResult()) || ObjectUtils.isEmpty(spacerRelationList.getResult().getData())) {
+                return JsonPageResult.getSuccess("调用中台结果为空");
             }
+            List<Map<String, Object>> list = (List<Map<String, Object>>) spacerRelationList.getResult().getData();
             relationDetailVos = basicRelationService.object2RelationDetailVo(list);
         }
         Page<RelationDetailVo> page1 = new Page<>(queryData.getPageNo(), queryData.getPageSize());

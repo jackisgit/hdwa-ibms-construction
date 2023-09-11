@@ -12,18 +12,21 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
 import com.redxun.constructionJidian.core.dto.DeviceSyncDto;
-import com.redxun.constructionJidian.core.entity.*;
+import com.redxun.constructionJidian.core.entity.BasicObjectParam;
+import com.redxun.constructionJidian.core.entity.Collector;
+import com.redxun.constructionJidian.core.entity.ConstructionMapping;
+import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
@@ -136,6 +139,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         }
         if (!jsonPageResult.getSuccess()) {
+            return;
+        }
+        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
             return;
         }
         List list = jsonPageResult.getResult().getData();
