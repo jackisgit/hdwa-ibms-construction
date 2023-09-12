@@ -35,26 +35,6 @@ import java.util.Map;
 @Service
 public class MpObjectServiceImpl {
 
-    /**
-     * 项目
-     */
-    private final String PROJECT = "project";
-    /**
-     * 建筑
-     */
-    private final String BUILDING = "building";
-    /**
-     * 楼层
-     */
-    private final String FLOOR = "floor";
-    /**
-     * 楼层
-     */
-    private final String EQUIPMENT = "equipment";
-    /**
-     * 楼层
-     */
-    private final String SPACE = "snap,guard";
     @Autowired
     private ConstructionMappingServiceImpl constructionMappingService;
     @Autowired
@@ -82,17 +62,9 @@ public class MpObjectServiceImpl {
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
             List<Map<String, Object>> list = new ArrayList<>();
-            //查询项目
-            getSpaceList(list, projectId, PROJECT);
-            //查询楼座（建筑）
-            getSpaceList(list, projectId, BUILDING);
-            //查询楼层
-            getSpaceList(list, projectId, FLOOR);
-            //查询设备
-            getSpaceList(list, projectId, EQUIPMENT);
-            //查询空间
-            getSpaceList(list, projectId, SPACE);
-            //查询系统
+            //从中台查询项目、楼座（建筑）、楼层、空间
+            getSpaceList(list, projectId);
+            //从项目构建-机电查询系统
             buildSystem(list, projectId);
             jsonResult.setData(list);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
@@ -109,13 +81,11 @@ public class MpObjectServiceImpl {
      *
      * @param list
      * @param projectId
-     * @param objType
      */
-    public void getSpaceList(List<Map<String, Object>> list, String projectId, String objType) {
+    public void getSpaceList(List<Map<String, Object>> list, String projectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", "1");
-        params.put("objType", objType);
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
@@ -138,43 +108,32 @@ public class MpObjectServiceImpl {
     private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, Object>> list) {
         for (Map<String, Object> data : dataList) {
             final Map<String, Object> infos = (Map<String, Object>) data.get("infos");
-            final Object objType = data.get("objType");
-            String objectType = null;
-            if (ObjectUtils.isNotEmpty(objType)) {
-                objectType = SPACE.contains(objType.toString()) ? "space" : objType.toString();
+            Object objType = data.get("objType");
+            Object classCode = data.get("classCode");
+            //如果classCode不为空，则根据对应关系表转换classCode
+            if (ObjectUtils.isNotEmpty(classCode)) {
+                List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                if (!CollectionUtils.isEmpty(constructionMappingList)) {
+                    final ConstructionMapping constructionMapping = constructionMappingList.get(0);
+                    objType = "space";
+                    classCode = constructionMapping.getClassCode();
+                }
             }
-            if (CollectionUtils.isEmpty(infos)) {
-                final Map<String, Object> map = buildBasicObject(
-                        data.get("id"), data.get("jdProjectId"), data.get("classCode"),
-                        objectType, data.get("localId"), data.get("localName"));
-                list.add(map);
-                continue;
+            final Map<String, Object> map = buildBasicObject(
+                    data.get("id"), data.get("jdProjectId"), classCode, objType, data.get("localId"), data.get("localName"));
+            if (!CollectionUtils.isEmpty(infos)) {
+                for (Map.Entry<String, Object> entry : infos.entrySet()) {
+                    map.put(entry.getKey(), entry.getValue());
+                }
             }
-            for (Map.Entry<String, Object> entry : infos.entrySet()) {
-                final Map<String, Object> map = buildBasicObject(
-                        data.get("id"), data.get("jdProjectId"), data.get("classCode"),
-                        objectType, data.get("localId"), data.get("localName"));
-                map.put(entry.getKey(), entry.getValue());
-                list.add(map);
-            }
-
             final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
                     new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, data.get("id")));
-            if (CollectionUtils.isEmpty(basicObjectParams)) {
-                continue;
+            if (!CollectionUtils.isEmpty(basicObjectParams)) {
+                buildBasicObjectParam(basicObjectParams, map, String.valueOf(data.get("id")));
             }
-            for (BasicObjectParam basicObjectParam : basicObjectParams) {
-                final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
-                final Map<String, Object> map = buildBasicObject(
-                        data.get("id"), data.get("jdProjectId"), data.get("classCode"),
-                        objectType, data.get("localId"), data.get("localName"));
-                if (infoPoint.getType() == 1) {
-                    map.put(infoPoint.getCode(), basicObjectParam.getOutParamId());
-                } else {
-                    map.put(infoPoint.getCode(), data.get("id") + "-" + infoPoint.getGnh());
-                }
-                list.add(map);
-            }
+            list.add(map);
+
         }
     }
 
@@ -189,26 +148,25 @@ public class MpObjectServiceImpl {
                 .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0)
         );
         for (BasicSystem basicSystem : basicSystems) {
+            final Map<String, Object> map = buildBasicObject(
+                    basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(), "system",
+                    basicSystem.getLocalId(), basicSystem.getLocalName());
             final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
                     new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicSystem.getId()));
-            if (CollectionUtils.isEmpty(basicObjectParams)) {
-                final Map<String, Object> map = buildBasicObject(
-                        basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(), "system",
-                        basicSystem.getLocalId(), basicSystem.getLocalName());
-                list.add(map);
-                continue;
+            if (!CollectionUtils.isEmpty(basicObjectParams)) {
+                buildBasicObjectParam(basicObjectParams, map, basicSystem.getId());
             }
-            for (BasicObjectParam basicObjectParam : basicObjectParams) {
-                final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
-                final Map<String, Object> map = buildBasicObject(
-                        basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(), "system",
-                        basicSystem.getLocalId(), basicSystem.getLocalName());
-                if (infoPoint.getType() == 1) {
-                    map.put(infoPoint.getCode(), basicObjectParam.getOutParamId());
-                } else {
-                    map.put(infoPoint.getCode(), basicSystem.getId() + "-" + infoPoint.getGnh());
-                }
-                list.add(map);
+            list.add(map);
+        }
+    }
+
+    private void buildBasicObjectParam(List<BasicObjectParam> basicObjectParams, Map<String, Object> map, String objectId) {
+        for (BasicObjectParam basicObjectParam : basicObjectParams) {
+            final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
+            if (infoPoint.getType() == 1) {
+                map.put(infoPoint.getCode(), basicObjectParam.getOutParamId());
+            } else {
+                map.put(infoPoint.getCode(), objectId + "-" + infoPoint.getGnh());
             }
         }
     }

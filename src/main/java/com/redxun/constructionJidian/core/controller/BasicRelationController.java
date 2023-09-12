@@ -91,9 +91,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     }
 
     @RequestMapping({"/test"})
-    public void test(String ids) throws Exception {
-        final JsonResult jsonResult = spaceClient.getByIds(ids);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonResult));
+    public void test(String projectId) throws Exception {
+        Map<String, String> params = new HashMap<>();
+        params.put("jdProjectId", projectId);
+        params.put("tenantId", "1");
+        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
     }
 
     /**
@@ -131,6 +134,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             Page<BasicRelation> page = new Page(queryData.getPageNo(), queryData.getPageSize());
             page = basicRelationService.page(page, new LambdaQueryWrapper<BasicRelation>().setEntity(basicRelationParam));
             relationDetailVos = basicRelationService.basicRelation2RelationDetailVo(page.getRecords());
+            jsonPageResult.setPageData(page);
+            jsonPageResult.getResult().setData(relationDetailVos);
         } else {
             QueryData queryData1=new QueryData();
             queryData1.setPageNo(queryData.getPageNo());
@@ -142,21 +147,18 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             spaceParams.put("objTo",objTo);
             queryData1.setParams(spaceParams);
             // todo调用分页接口
-            final JsonPageResult spacerRelationList = spaceClient.getSpaceRelationListByJdIdPage(queryData1);
-            log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(spacerRelationList));
-            if (!spacerRelationList.getSuccess()) {
+            jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryData1);
+            log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+            if (!jsonPageResult.getSuccess()) {
                 return JsonPageResult.getFail("调用中台接口失败");
             }
-            if (ObjectUtils.isEmpty(spacerRelationList.getResult()) || ObjectUtils.isEmpty(spacerRelationList.getResult().getData())) {
+            if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
                 return JsonPageResult.getSuccess("调用中台结果为空");
             }
-            List<Map<String, Object>> list = (List<Map<String, Object>>) spacerRelationList.getResult().getData();
+            List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
             relationDetailVos = basicRelationService.object2RelationDetailVo(list);
         }
-        Page<RelationDetailVo> page1 = new Page<>(queryData.getPageNo(), queryData.getPageSize());
-        page1.setRecords(relationDetailVos);
-        this.handlePage(page1);
-        jsonPageResult.setPageData(page1);
+        jsonPageResult.getResult().setData(relationDetailVos);
         jsonPageResult.setShow(false);
         this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         return jsonPageResult;
