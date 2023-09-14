@@ -1,7 +1,10 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.constructionJidian.core.entity.SysUserRole;
 import com.redxun.constructionJidian.core.service.SysUserRoleServiceImpl;
 import com.redxun.web.controller.BaseController;
@@ -30,6 +33,16 @@ public class SysUserRoleController extends BaseController<SysUserRole> {
     @Override
     public String getComment() {
         return "用户和角色关系表";
+    }
+
+    @RequestMapping({"/query"})
+    public JsonPageResult query(String projectId, Integer pageNo, Integer pageSize) throws Exception {
+        Page<SysUserRole> page = new Page(pageNo, pageSize);
+        final JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
+        jsonPageResult.setPageData(sysUserRoleService.getAllIbmsUser(page, projectId));
+        Page<SysUserRole> page1 = new Page(pageNo, pageSize);
+        page1 = sysUserRoleService.page(page, new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getProjectId, projectId));
+        return jsonPageResult;
     }
 
 }

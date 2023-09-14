@@ -6,6 +6,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
+import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.entity.SubsystemOverview;
 import com.redxun.constructionJidian.core.entity.SubsystemOverviewComponent;
@@ -99,11 +100,11 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
                     subsystemOverviewComponents.add(subsystemOverviewComponent);
                 }
             } else {
-                InfoPoint infoPointParam = new InfoPoint();
-                infoPointParam.setProjectId(projectId);
-                infoPointParam.setHuiyunShow(1);
-                infoPointParam.setClassCode(subsystemOverview.getClassCode());
-                final List<InfoPoint> infoPoints = infoPointService.listByEntity(infoPointParam);
+                InfoPointDto infoPointDto = new InfoPointDto();
+                infoPointDto.setProjectId(projectId);
+                infoPointDto.setHuiyunShow(1);
+                infoPointDto.setClassCode(subsystemOverview.getClassCode());
+                final List<InfoPoint> infoPoints = infoPointService.listByInfoPointDto(infoPointDto);
                 if (CollectionUtils.isEmpty(infoPoints)) {
                     continue;
                 }

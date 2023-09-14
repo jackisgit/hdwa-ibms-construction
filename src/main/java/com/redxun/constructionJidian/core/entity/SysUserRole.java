@@ -21,6 +21,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import javax.validation.constraints.NotBlank;
+
 
 @Setter
 @Getter
@@ -61,6 +63,7 @@ public class SysUserRole extends BaseExtEntity<java.lang.String> {
      * 项目id
      */
     @TableField(value = "PROJECT_ID_")
+    @NotBlank(message = "请选择项目")
     private String projectId;
     /**
      * 外键
@@ -71,6 +74,7 @@ public class SysUserRole extends BaseExtEntity<java.lang.String> {
      * 角色id
      */
     @TableField(value = "ROLE_ID_")
+    @NotBlank(message = "角色不能为空")
     private String roleId;
     /**
      * 更新人名称
@@ -86,6 +90,7 @@ public class SysUserRole extends BaseExtEntity<java.lang.String> {
      * 用户id
      */
     @TableField(value = "USER_ID_")
+    @NotBlank(message = "用户不能为空")
     private String userId;
 
 

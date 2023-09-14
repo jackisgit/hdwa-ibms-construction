@@ -40,6 +40,14 @@
             ORDER BY ID_ DESC
         </if>
     </select>
+    <select id="getAllIbmsUser" resultType="com.redxun.constructionJidian.core.entity.SysUserRole">
+        select
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,PARENT_ID_,PROJECT_ID_,REF_ID_,ROLE_ID_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,USER_ID_
+        from w_sys_user_role where 1=1
+        <if test="projectId != null and projectId != ''">
+            AND PROJECT_ID_ = #{projectId}
+        </if>
+    </select>
 
 </mapper>
 

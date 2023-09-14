@@ -1,9 +1,8 @@
 package com.redxun.constructionJidian.core.mapper;
 
 import com.redxun.common.base.db.BaseDao;
-import com.redxun.constructionJidian.core.dto.AllInfoPointDto;
+import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
-import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -17,18 +16,26 @@ import java.util.List;
 public interface InfoPointMapper extends BaseDao<InfoPoint> {
 
     /**
-     * 根据条件查询信息点和已绑定点位列表
+     * 根据条件查询信息点列表
      *
      * @param allInfoPointDto
      * @return
      */
-    List<BasicObjectParamVo> queryAllPoint(AllInfoPointDto allInfoPointDto);
+    List<InfoPoint> queryByInfoPointDto(InfoPointDto allInfoPointDto);
 
     /**
-     * 根据条件查询信息点和已绑定点位数量
+     * 根据条件统计信息点列表
      *
      * @param allInfoPointDto
      * @return
      */
-    Integer countAllPoint(AllInfoPointDto allInfoPointDto);
+    int countByInfoPointDto(InfoPointDto allInfoPointDto);
+
+    /**
+     * 根据条件查询信息点id
+     *
+     * @param allInfoPointDto
+     * @return
+     */
+    List<String> queryIdByInfoPointDto(InfoPointDto allInfoPointDto);
 }

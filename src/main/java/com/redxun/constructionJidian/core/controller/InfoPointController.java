@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
-import com.redxun.constructionJidian.core.dto.AllInfoPointDto;
+import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -59,11 +58,11 @@ public class InfoPointController extends BaseController<InfoPoint> {
      */
     @RequestMapping({"/listByParamHuiyun"})
     public JsonResult<InfoPoint> listByParamHuiyun(@RequestParam String projectId, String classCode) throws Exception {
-        InfoPoint infoPointEntity = new InfoPoint();
-        infoPointEntity.setClassCode(classCode);
-        infoPointEntity.setProjectId(projectId);
-        infoPointEntity.setHuiyunShow(1);
-        List<InfoPoint> infoPoints = infoPointService.listByEntity(infoPointEntity);
+        InfoPointDto infoPointDto = new InfoPointDto();
+        infoPointDto.setClassCode(classCode);
+        infoPointDto.setProjectId(projectId);
+        infoPointDto.setHuiyunShow(1);
+        List<InfoPoint> infoPoints = infoPointService.listByInfoPointDto(infoPointDto);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(infoPoints);
         return jsonResult;
@@ -133,26 +132,6 @@ public class InfoPointController extends BaseController<InfoPoint> {
         List<InfoPoint> list = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().setEntity(infoPoint).eq(InfoPoint::getProjectId, "123"));
         log.info(String.valueOf(list.size()));
     }
-
-    @RequestMapping({"/test3"})
-    public void test3(String projectId, String collectorCode, String classCode) throws Exception {
-        List<String> idList = new ArrayList<>();
-        idList.add("Eq20230024450c377a888e7f423180ba97e2fc0563a9");
-        idList.add("1689569275370573825");
-        AllInfoPointDto allInfoPointDto = new AllInfoPointDto();
-        allInfoPointDto.setPageNo(1);
-        allInfoPointDto.setPageSize(1000);
-        allInfoPointDto.setProjectId(projectId);
-        allInfoPointDto.setCollectorCode(collectorCode);
-        allInfoPointDto.setClassCode(classCode);
-        allInfoPointDto.setIdList(idList);
-        final List<BasicObjectParamVo> queryAllPoints = infoPointService.queryAllPoint(allInfoPointDto);
-        final Integer integer = infoPointService.countAllPoint(allInfoPointDto);
-        log.info("列表为" + JSONObject.toJSONString(queryAllPoints));
-        log.info("数量为：" + integer);
-//        photoService.saveBatch(list, 3);
-    }
-
 
 }
 

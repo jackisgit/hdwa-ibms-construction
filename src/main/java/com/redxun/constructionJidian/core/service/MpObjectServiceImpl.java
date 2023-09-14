@@ -9,6 +9,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
@@ -261,7 +262,7 @@ public class MpObjectServiceImpl {
 //        }
 //        final Integer pageNo = queryData.getPageNo();
 //        final Integer pageSize = queryData.getPageSize();
-//        AllInfoPointDto allInfoPointDto = new AllInfoPointDto();
+//        InfoPointDto allInfoPointDto = new InfoPointDto();
 //        allInfoPointDto.setPageNo((pageNo - 1) * pageSize);
 //        allInfoPointDto.setPageSize(pageSize);
 //        allInfoPointDto.setProjectId(jdProjectId);
@@ -275,7 +276,7 @@ public class MpObjectServiceImpl {
 //        if (countAllPoint == 0) {
 //            return jsonPageResultReturn;
 //        }
-//        final List<BasicObjectParamVo> basicObjectParamVos = infoPointService.queryAllPoint(allInfoPointDto);
+//        final List<BasicObjectParamVo> basicObjectParamVos = infoPointService.queryByInfoPointDto(allInfoPointDto);
 //        List<ObjectInfoPointVo> list = new ArrayList<>();
 //        for (BasicObjectParamVo infoPoint : basicObjectParamVos) {
 //            ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
@@ -435,14 +436,14 @@ public class MpObjectServiceImpl {
                 classCode = constructionMappingList.get(0).getClassCode();
                 className = constructionMappingList.get(0).getName();
             }
-            InfoPoint infoPointEntity = new InfoPoint();
-            infoPointEntity.setClassCode(classCode);
-            infoPointEntity.setProjectId(projectId);
-            infoPointEntity.setCode(infoPointCode);
-            infoPointEntity.setName(infoPointName);
-            infoPointEntity.setConstructionShow(1);
+            InfoPointDto infoPointDto = new InfoPointDto();
+            infoPointDto.setClassCode(classCode);
+            infoPointDto.setProjectId(projectId);
+            infoPointDto.setCode(infoPointCode);
+            infoPointDto.setName(infoPointName);
+            infoPointDto.setConstructionShow(1);
             final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
-                    infoPointEntity, objectId, localName, collectorCode);
+                    infoPointDto, objectId, localName, collectorCode);
             if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
                 continue;
             }
@@ -460,29 +461,6 @@ public class MpObjectServiceImpl {
                 list.add(objectInfoPointVo);
             }
         }
-//        // 记录总数 425
-//        Integer count = list.size();
-//        // 页数 22
-//        Integer pageCount;
-//        if (count % pageSize == 0) {
-//            pageCount = count / pageSize;
-//        } else {
-//            pageCount = count / pageSize + 1;
-//        }
-//        int fromIndex = (pageNo - 1) * pageSize; // 开始索引
-//        int toIndex = fromIndex + pageSize; // 结束索引
-//        if (!pageCount.equals(pageNo + 1)) {
-//            fromIndex = pageNo * pageSize;
-//            toIndex = fromIndex + pageSize;
-//            if (toIndex > count) {
-//                fromIndex = (pageNo - 1) * pageSize;
-//                toIndex = count;
-//            }
-//        } else {
-//            fromIndex = pageNo * pageSize;
-//            toIndex = count;
-//        }
-
         // 一共多少条记录
         int totalRecord = list.size();
         // 一共多少页

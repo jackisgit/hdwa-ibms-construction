@@ -10,8 +10,8 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
-import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.mapper.BasicSystemMapper;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
@@ -138,14 +138,14 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
                     className = systemEquipmentTypes.get(0).getName();
                 }
-                InfoPoint infoPointEntity = new InfoPoint();
-                infoPointEntity.setClassCode(basicSystem.getClassCode());
-                infoPointEntity.setProjectId(basicSystem.getProjectId());
-                infoPointEntity.setCode(infoPointCode);
-                infoPointEntity.setName(infoPointName);
-                infoPointEntity.setConstructionShow(1);
+                InfoPointDto infoPointDto = new InfoPointDto();
+                infoPointDto.setClassCode(basicSystem.getClassCode());
+                infoPointDto.setProjectId(basicSystem.getProjectId());
+                infoPointDto.setCode(infoPointCode);
+                infoPointDto.setName(infoPointName);
+                infoPointDto.setConstructionShow(1);
                 final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
-                        infoPointEntity, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);
+                        infoPointDto, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);
                 if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
                     continue;
                 }

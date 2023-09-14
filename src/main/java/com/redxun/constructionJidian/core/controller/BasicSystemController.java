@@ -74,7 +74,8 @@ public class BasicSystemController extends BaseController<BasicSystem> {
         try {
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
-                entity.setId(entity.getProjectId().toLowerCase().replace("pj", "Sy") + UUID.randomUUID());
+                entity.setId(entity.getProjectId().toLowerCase().replace("pj", "Sy")
+                        + UUID.randomUUID().toString().replace("-", ""));
                 entity.setStatus(0);
                 this.getBaseService().insert(entity);
                 LogContext.put("PK", entity.getPkId());

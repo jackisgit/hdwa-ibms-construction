@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
@@ -21,6 +22,10 @@ public class SysUserRoleServiceImpl extends SuperServiceImpl<SysUserRoleMapper, 
     @Override
     public BaseDao<SysUserRole> getRepository() {
         return sysUserRoleMapper;
+    }
+
+    public IPage<SysUserRole> getAllIbmsUser(IPage<?> page, String projectId) {
+        return sysUserRoleMapper.getAllIbmsUser(page, projectId);
     }
 
 }
