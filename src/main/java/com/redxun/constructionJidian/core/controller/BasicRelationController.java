@@ -137,14 +137,14 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             jsonPageResult.setPageData(page);
             jsonPageResult.getResult().setData(relationDetailVos);
         } else {
-            QueryData queryData1=new QueryData();
+            QueryData queryData1 = new QueryData();
             queryData1.setPageNo(queryData.getPageNo());
             queryData1.setPageSize(queryData.getPageSize());
             final Map<String, String> spaceParams = queryData.getParams();
-            spaceParams.put("type",relCode);
-            spaceParams.put("jdProjectId",projectId);
-            spaceParams.put("objFrom",objFrom);
-            spaceParams.put("objTo",objTo);
+            spaceParams.put("type", relCode);
+            spaceParams.put("jdProjectId", projectId);
+            spaceParams.put("objFrom", objFrom);
+            spaceParams.put("objTo", objTo);
             queryData1.setParams(spaceParams);
             // todo调用分页接口
             jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryData1);
@@ -178,27 +178,37 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         if (validResult.hasErrors()) {
             return JsonResult.Fail("参数校验失败");
         }
-        JsonResult result = null;
+        JsonResult result;
         Serializable pkId = entity.getPkId();
         String str = "";
         String operation = "";
 
         String fieldInfo;
         try {
-            if (BeanUtil.isEmpty(pkId)) {
-                if (listObject.contains(entity.getRelCode())) {
-                    int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()));
-                    if (count > 0) {
-                        return JsonResult.Fail("主对象重复");
-                    }
-                } else if (listTo.contains(entity.getRelCode())) {
-                    int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                            .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()));
-                    if (count > 0) {
-                        return JsonResult.Fail("从对象重复");
-                    }
+            //判断主对象是否有效
+            if (ObjectUtils.isEmpty(basicRelationService.buildObjectDto(entity.getObjFrom()))) {
+                return JsonResult.Fail("主对象不存在");
+            }
+            //判断从对象是否有效
+            if (ObjectUtils.isEmpty(basicRelationService.buildObjectDto(entity.getObjTo()))) {
+                return JsonResult.Fail("从对象不存在");
+            }
+            if (listObject.contains(entity.getRelCode())) {
+                //判断主对象是否重复
+                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()));
+                if (count > 0) {
+                    return JsonResult.Fail("主对象重复");
                 }
+            } else if (listTo.contains(entity.getRelCode())) {
+                //判断从对象是否重复
+                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()));
+                if (count > 0) {
+                    return JsonResult.Fail("从对象重复");
+                }
+            }
+            if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
                 entity.setStatus(0);
                 this.getBaseService().insert(entity);

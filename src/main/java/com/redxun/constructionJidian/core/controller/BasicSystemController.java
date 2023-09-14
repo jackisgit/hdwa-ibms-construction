@@ -1,7 +1,5 @@
 package com.redxun.constructionJidian.core.controller;
 
-import cn.hutool.core.lang.Snowflake;
-import cn.hutool.core.util.IdUtil;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -27,6 +25,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * @author 孙率众
@@ -75,9 +74,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
         try {
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
-                final Snowflake snowflake = IdUtil.getSnowflake(1, 1);
-                final String idStr = snowflake.nextIdStr();
-                entity.setId(entity.getProjectId().toLowerCase().replace("Pj", "Sy") + idStr);
+                entity.setId(entity.getProjectId().toLowerCase().replace("pj", "Sy") + UUID.randomUUID());
                 entity.setStatus(0);
                 this.getBaseService().insert(entity);
                 LogContext.put("PK", entity.getPkId());

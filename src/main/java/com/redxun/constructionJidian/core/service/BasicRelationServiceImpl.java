@@ -11,7 +11,9 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
+import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationCountVo;
@@ -43,6 +45,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
     @Autowired
     private SpaceClient spaceClient;
+
+    @Autowired
+    private BasicSystemServiceImpl basicSystemService;
 
     @Override
     public BaseDao<BasicRelation> getRepository() {
@@ -82,7 +87,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         }
         Map<String, String> map = new HashMap<>();
         map.put("jdProjectId", projectId);
-        map.put("relCode", relCode);
+        map.put("type", relCode);
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
         log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         if (jsonPageResult.getSuccess() && ObjectUtils.isNotEmpty(jsonPageResult.getData())) {
@@ -179,24 +184,50 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @return
      */
     private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation) {
-        final JsonResult jsonResult = spaceClient.getByIds(basicRelation.getObjFrom() + "," + basicRelation.getObjTo());
-        String objetName = null;
-        String objectType = null;
-        String toName = null;
-        String toType = null;
-        if (jsonResult.getSuccess() && ObjectUtils.isNotEmpty(jsonResult.getData())) {
-            List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
-            if (mapList.size() > 0) {
-                objetName = mapList.get(0).get("localName").toString();
-                objectType = mapList.get(0).get("objType").toString();
-            }
-            if (mapList.size() > 1) {
-                toName = mapList.get(1).get("localName").toString();
-                toType = mapList.get(1).get("objType").toString();
-            }
+        //如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
+        final String objFrom = basicRelation.getObjFrom();
+        final String objTo = basicRelation.getObjTo();
+        ObjectDto objFromDto = buildObjectDto(objFrom);
+        String fromName = null, fromType = null, toName = null, toType = null;
+        if (ObjectUtils.isNotEmpty(objFromDto)) {
+            fromName = objFromDto.getObjName();
+            fromType = objFromDto.getObjType();
+        }
+        ObjectDto objToDto = buildObjectDto(objTo);
+        if (ObjectUtils.isNotEmpty(objToDto)) {
+            toName = objToDto.getObjName();
+            toType = objToDto.getObjType();
         }
         RelationDetailVo relationDetailVo = RelationDetailVo
-                .basicRelation2RelationDetail(basicRelation, objetName, objectType, toName, toType);
+                .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
         return relationDetailVo;
+    }
+
+    /**
+     * 构建buildObjectDto
+     *
+     * @param objectId
+     * @return
+     */
+    public ObjectDto buildObjectDto(String objectId) {
+        ObjectDto objectDto = null;
+        if (objectId.startsWith("Sy")) {
+            final BasicSystem basicSystem = basicSystemService.getById(objectId);
+            if (ObjectUtils.isEmpty(basicSystem)) {
+                return null;
+            }
+            objectDto = new ObjectDto();
+            objectDto.setObjName(basicSystem.getLocalName());
+            objectDto.setObjType("system");
+        } else {
+            final JsonResult jsonResult = spaceClient.getByIds(objectId);
+            if (jsonResult.getSuccess() && ObjectUtils.isNotEmpty(jsonResult.getData())) {
+                List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
+                objectDto = new ObjectDto();
+                objectDto.setObjName(mapList.get(0).get("localName").toString());
+                objectDto.setObjType(mapList.get(0).get("objType").toString());
+            }
+        }
+        return objectDto;
     }
 }

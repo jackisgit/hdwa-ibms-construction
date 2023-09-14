@@ -19,6 +19,7 @@ import java.util.List;
 
 /**
  * [信息点定义表]业务服务类
+ *
  * @author 孙率众
  */
 @Service

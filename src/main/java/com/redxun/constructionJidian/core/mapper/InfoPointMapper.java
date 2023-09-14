@@ -10,6 +10,7 @@ import java.util.List;
 
 /**
  * 信息点定义表数据库访问层
+ *
  * @author 孙率众
  */
 @Mapper

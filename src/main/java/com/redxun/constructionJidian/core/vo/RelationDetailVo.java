@@ -40,7 +40,7 @@ public class RelationDetailVo extends BasicRelation {
     private String objToName;
 
     public static RelationDetailVo basicRelation2RelationDetail(
-            BasicRelation basicRelation,String objFromName,String ObjFromType,String objToName,String objToType) {
+            BasicRelation basicRelation, String objFromName, String ObjFromType, String objToName, String objToType) {
         RelationDetailVo relationDetailVo = new RelationDetailVo();
         BeanUtils.copyProperties(basicRelation, relationDetailVo);
         relationDetailVo.setObjFromName(objFromName);

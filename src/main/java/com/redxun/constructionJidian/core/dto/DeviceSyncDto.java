@@ -10,6 +10,7 @@ import java.util.List;
 
 /**
  * 日期：2022/9/8
+ *
  * @author ：孙率众
  * 功能：通过kafka下发的请求同步消息实体
  */
@@ -35,22 +36,22 @@ public class DeviceSyncDto {
     /**
      * 含义：设备最新点表
      * 示例：[                                             // 设备参数信息列表
-     *         {
-     *             paramId: 3,
-     *             paramName: "B2F_西观光梯2"
-     *             outParamId: "00009272"，
-     *             ifCalc: 0，
-     *             formula: null，
-     *         }，
-     *         ......
-     *     ]
+     * {
+     * paramId: 3,
+     * paramName: "B2F_西观光梯2"
+     * outParamId: "00009272"，
+     * ifCalc: 0，
+     * formula: null，
+     * }，
+     * ......
+     * ]
      */
     List<@Valid Param> params;
 
 
     /**
      * 消息id
-     * */
+     */
     @NotBlank(message = "消息ID(msgId)不能为空")
     String msgId;
 
