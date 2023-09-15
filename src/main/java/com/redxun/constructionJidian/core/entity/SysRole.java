@@ -75,7 +75,7 @@ public class SysRole extends BaseExtEntity<java.lang.String> {
     /**
      * 排序号
      */
-    @TableField(value = "SEQUENCE")
+    @TableField(value = "SEQUENCE_")
     private Short sequence;
     /**
      * 更新人名称

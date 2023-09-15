@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
+import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.SysUserRole;
 import com.redxun.constructionJidian.core.service.SysUserRoleServiceImpl;
 import com.redxun.web.controller.BaseController;
@@ -12,6 +13,7 @@ import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
@@ -43,6 +45,11 @@ public class SysUserRoleController extends BaseController<SysUserRole> {
         Page<SysUserRole> page1 = new Page(pageNo, pageSize);
         page1 = sysUserRoleService.page(page, new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getProjectId, projectId));
         return jsonPageResult;
+    }
+
+    @RequestMapping({"/queryUserMenu"})
+    public JsonResult queryUserMenu(@RequestParam String projectId, @RequestParam String userId) throws Exception {
+        return JsonResult.Success().setShow(false).setData(sysUserRoleService.queryUserMenu(projectId, userId));
     }
 
 }

@@ -45,7 +45,7 @@ public class SysRoleMenu extends BaseExtEntity<java.lang.String> {
     /**
      * 1读写， 0只读
      */
-    @TableField(value = "FLAG")
+    @TableField(value = "FLAG_")
     private Short flag;
     /**
      * 流程实例ID

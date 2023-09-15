@@ -32,10 +32,6 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
 
-    public static void main(String[] args) {
-        System.out.println(new Random().nextInt(20));
-    }
-
     @Override
     public BaseDao<SystemEquipmentType> getRepository() {
         return systemEquipmentTypeMapper;

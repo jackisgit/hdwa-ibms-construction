@@ -15,7 +15,7 @@
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
         <result property="roleName" column="ROLE_NAME_" jdbcType="VARCHAR"/>
-        <result property="sequence" column="SEQUENCE" jdbcType="NUMERIC"/>
+        <result property="sequence" column="SEQUENCE_" jdbcType="NUMERIC"/>
         <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
         <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
         <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
@@ -26,7 +26,7 @@
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.SysRole" parameterType="java.util.Map">
         select
-        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,PARENT_ID_,PROJECT_ID_,REF_ID_,ROLE_NAME_,SEQUENCE,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,PARENT_ID_,PROJECT_ID_,REF_ID_,ROLE_NAME_,SEQUENCE_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_sys_role
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
