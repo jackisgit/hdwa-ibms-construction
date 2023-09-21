@@ -131,9 +131,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      */
     public void exportExcelByParam(QueryData queryData, String collectorCode, String code, String name, HttpServletResponse res) {
         List<BasicObjectParamVo> data = new ArrayList<>();
-        final String objType = queryData.getParams().get("objType");
+        final String objTypeParam = queryData.getParams().get("objType");
+        final String projectIdParam = queryData.getParams().get("jdProjectId");
+        final String classCodeParam = queryData.getParams().get("classCode");
         final JsonPageResult jsonPageResult;
-        if ("system".equals(objType)) {
+        if ("system".equals(objTypeParam)) {
+            queryData.getParams().put("projectId", projectIdParam);
             jsonPageResult = basicSystemService.list(queryData, false);
         } else {
             jsonPageResult = spaceClient.getSpacePage(queryData);
@@ -172,7 +175,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         }
         //导出的excel的名称
         String fileName = "对象点位";
-        FileUtil.exportExcel(data, fileName, fileName, BasicObjectParamVo.class, fileName + System.currentTimeMillis() + ".xlsx", res);
+        FileUtil.exportExcel(data, fileName, fileName, BasicObjectParamVo.class, fileName + projectIdParam + classCodeParam + ".xlsx", res);
     }
 
     /**
@@ -238,6 +241,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             }
             BasicObjectParamVo basicObjectParamVo = BasicObjectParamVo.infoPoint2BasicObjectParamVo(infoPoint);
             basicObjectParamVo.setLocalName(localName);
+            basicObjectParamVo.setObjectId(objectId);
             if (!CollectionUtils.isEmpty(basicObjectParamList)) {
                 BeanUtils.copyProperties(basicObjectParamList.get(0), basicObjectParamVo);
 

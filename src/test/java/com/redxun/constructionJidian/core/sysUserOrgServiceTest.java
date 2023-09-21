@@ -3,8 +3,8 @@ package com.redxun.constructionJidian.core;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.base.search.QueryFilter;
 import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
-import com.redxun.constructionJidian.core.entity.SysRoleMenu;
-import com.redxun.constructionJidian.core.service.SysRoleMenuServiceImpl;
+import com.redxun.constructionJidian.core.entity.sysUserOrg;
+import com.redxun.constructionJidian.core.service.sysUserOrgServiceImpl;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,16 +16,16 @@ import javax.annotation.Resource;
 import java.util.List;
 
 /**
- * SysRoleMenu服务测试用例
+ * sysUserOrg服务测试用例
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest
 @EnableFeignInterceptor
 @EnableFeignClients
-public class SysRoleMenuServiceTest {
+public class sysUserOrgServiceTest {
 
     @Resource
-    SysRoleMenuServiceImpl sysRoleMenuService;
+    sysUserOrgServiceImpl sysUserOrgService;
 
     /**
      * 测试获取记录
@@ -33,8 +33,8 @@ public class SysRoleMenuServiceTest {
     @Test
     public void testGet() {
         String id = "1001";
-        SysRoleMenu sysRoleMenu = sysRoleMenuService.get(id);
-        Assert.assertNotNull(sysRoleMenu);
+        sysUserOrg sysUserOrg = sysUserOrgService.get(id);
+        Assert.assertNotNull(sysUserOrg);
     }
 
     /**
@@ -42,7 +42,7 @@ public class SysRoleMenuServiceTest {
      */
     @Test
     public void testGetAll() {
-        List<SysRoleMenu> list = sysRoleMenuService.getAll();
+        List<sysUserOrg> list = sysUserOrgService.getAll();
         Assert.assertTrue(list.size() > 0);
     }
 
@@ -53,7 +53,7 @@ public class SysRoleMenuServiceTest {
     public void testQueryAll() {
         QueryFilter filter = new QueryFilter();
         filter.addQueryParam("Q_name__S_LK", "表单");
-        IPage<SysRoleMenu> page = sysRoleMenuService.query(filter);
+        IPage<sysUserOrg> page = sysUserOrgService.query(filter);
         Assert.assertTrue(page.getRecords().size() > 0);
     }
 
@@ -70,7 +70,7 @@ public class SysRoleMenuServiceTest {
     @Test
     public void testDel() {
         String id = "1200733561548824578";
-        sysRoleMenuService.delete(id);
+        sysUserOrgService.delete(id);
     }
 
 }

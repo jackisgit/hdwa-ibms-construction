@@ -11,8 +11,8 @@
         <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
         <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
         <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
-        <result property="objectFrom" column="OBJECT_FROM_" jdbcType="VARCHAR"/>
-        <result property="objectTo" column="OBJECT_TO_" jdbcType="VARCHAR"/>
+        <result property="objFrom" column="OBJ_FROM_" jdbcType="VARCHAR"/>
+        <result property="objTo" column="OBJ_TO_" jdbcType="VARCHAR"/>
         <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
@@ -28,7 +28,7 @@
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.BasicRelation"
             parameterType="java.util.Map">
         select
-        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,OBJECT_FROM_,OBJECT_TO_,PARENT_ID_,PROJECT_ID_,REF_ID_,REL_CODE_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,OBJ_FROM_,OBJ_TO_,PARENT_ID_,PROJECT_ID_,REF_ID_,REL_CODE_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_basic_relation
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
@@ -52,6 +52,16 @@
             and PROJECT_ID_=#{projectId}
         </if>
         group BY REL_CODE_
+    </select>
+    <select id="getSystemDtoByObjectId" resultType="com.redxun.constructionJidian.core.dto.SystemDto">
+        SELECT
+            bs.LOCAL_ID_ localId,bs.LOCAL_NAME_ localName
+        FROM
+            w_basic_relation br
+                LEFT JOIN w_basic_system bs ON br.OBJ_FROM_ = bs.ID_
+        WHERE br.STATUS_ = '0'
+          AND br.OBJ_TO_ = #{objectId}
+          AND br.REL_CODE_ = 'Sy2Eq'
     </select>
 
 </mapper>

@@ -219,7 +219,11 @@
             <version>4.1.0</version>
         </dependency>
 
-
+<!--        <dependency>-->
+<!--            <groupId>com.github.yulichang</groupId>-->
+<!--            <artifactId>mybatis-plus-join</artifactId>-->
+<!--            <version>1.2.4</version>-->
+<!--        </dependency>-->
 
     </dependencies>
 

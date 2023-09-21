@@ -131,6 +131,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             basicRelationParam.setStatus(0);
             basicRelationParam.setProjectId(projectId);
             basicRelationParam.setRelCode(relCode);
+            basicRelationParam.setObjFrom(objFrom);
+            basicRelationParam.setObjTo(objTo);
             Page<BasicRelation> page = new Page(queryData.getPageNo(), queryData.getPageSize());
             page = basicRelationService.page(page, new LambdaQueryWrapper<BasicRelation>().setEntity(basicRelationParam));
             relationDetailVos = basicRelationService.basicRelation2RelationDetailVo(page.getRecords());
@@ -146,7 +148,6 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             spaceParams.put("objFrom", objFrom);
             spaceParams.put("objTo", objTo);
             queryData1.setParams(spaceParams);
-            // todo调用分页接口
             jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryData1);
             log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
             if (!jsonPageResult.getSuccess()) {

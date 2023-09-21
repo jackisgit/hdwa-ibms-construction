@@ -1,11 +1,11 @@
 /**
  * <pre>
  *
- * 描述：角色和菜单关系表实体类定义
- * 表:w_sys_role_menu
+ * 描述：用户和角色关系表实体类定义
+ * 表:w_sys_user_project
  * 作者：孙率众
  * 邮箱:
- * 日期:2023-09-14 08:57:57
+ * 日期:2023-09-19 08:30:17
  * 版权：万达
  * </pre>
  */
@@ -25,11 +25,11 @@ import lombok.experimental.Accessors;
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_sys_role_menu")
-public class SysRoleMenu extends BaseExtEntity<java.lang.String> {
+@TableName(value = "w_sys_user_project")
+public class sysUserProject extends BaseExtEntity<java.lang.String> {
 
     @JsonCreator
-    public SysRoleMenu() {
+    public sysUserProject() {
     }
 
     /**
@@ -43,11 +43,6 @@ public class SysRoleMenu extends BaseExtEntity<java.lang.String> {
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
     /**
-     * 1读写， 0只读
-     */
-    @TableField(value = "FLAG_")
-    private Short flag;
-    /**
      * 流程实例ID
      */
     @TableField(value = "INST_ID_")
@@ -58,17 +53,12 @@ public class SysRoleMenu extends BaseExtEntity<java.lang.String> {
     @TableField(value = "INST_STATUS_")
     private String instStatus;
     /**
-     * 菜单模块id
-     */
-    @TableField(value = "MENU_ID_")
-    private String menuId;
-    /**
      * 父ID
      */
     @TableField(value = "PARENT_ID_")
     private String parentId;
     /**
-     * 项目ID
+     * 项目id
      */
     @TableField(value = "PROJECT_ID_")
     private String projectId;
@@ -77,11 +67,6 @@ public class SysRoleMenu extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "REF_ID_")
     private String refId;
-    /**
-     * 角色id
-     */
-    @TableField(value = "ROLE_ID_")
-    private String roleId;
     /**
      * 更新人名称
      */
@@ -92,6 +77,11 @@ public class SysRoleMenu extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+    /**
+     * 用户id
+     */
+    @TableField(value = "USER_ID_")
+    private String userId;
 
 
     @Override

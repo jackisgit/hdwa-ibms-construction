@@ -79,6 +79,9 @@
         <if test="name !=null and name !=''">
             AND t.NAME_ like "%"#{name}"%"
         </if>
+        <if test="type !=null and type !=''">
+            AND t.TYPE_ = #{type}
+        </if>
         <if test="constructionShow !=null and constructionShow !=''">
             AND t.CONSTRUCTION_SHOW_ = #{constructionShow}
         </if>
@@ -126,6 +129,9 @@
         <if test="name !=null and name !=''">
             AND t.NAME_ like "%"#{name}"%"
         </if>
+        <if test="type !=null and type !=''">
+            AND t.TYPE_ = #{type}
+        </if>
         <if test="constructionShow !=null and constructionShow !=''">
             AND t.CONSTRUCTION_SHOW_ = #{constructionShow}
         </if>
@@ -172,6 +178,9 @@
         </if>
         <if test="name !=null and name !=''">
             AND t.NAME_ like "%"#{name}"%"
+        </if>
+        <if test="type !=null and type !=''">
+            AND t.TYPE_ = #{type}
         </if>
         <if test="constructionShow !=null and constructionShow !=''">
             AND t.CONSTRUCTION_SHOW_ = #{constructionShow}

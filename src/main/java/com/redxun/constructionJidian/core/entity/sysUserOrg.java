@@ -1,11 +1,11 @@
 /**
  * <pre>
  *
- * 描述：菜单模块表实体类定义
- * 表:w_sys_menu
+ * 描述：用户和角色关系表实体类定义
+ * 表:w_sys_user_org
  * 作者：孙率众
  * 邮箱:
- * 日期:2023-09-14 08:57:57
+ * 日期:2023-09-19 08:30:17
  * 版权：万达
  * </pre>
  */
@@ -25,11 +25,11 @@ import lombok.experimental.Accessors;
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_sys_menu")
-public class SysMenu extends BaseExtEntity<java.lang.String> {
+@TableName(value = "w_sys_user_org")
+public class sysUserOrg extends BaseExtEntity<java.lang.String> {
 
     @JsonCreator
-    public SysMenu() {
+    public sysUserOrg() {
     }
 
     /**
@@ -37,7 +37,6 @@ public class SysMenu extends BaseExtEntity<java.lang.String> {
      */
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     /**
      * 创建人名称
      */
@@ -54,15 +53,10 @@ public class SysMenu extends BaseExtEntity<java.lang.String> {
     @TableField(value = "INST_STATUS_")
     private String instStatus;
     /**
-     * 模块编码
+     * 组织机构id
      */
-    @TableField(value = "MENU_CODE_")
-    private String menuCode;
-    /**
-     * 模块名称
-     */
-    @TableField(value = "MENU_NAME_")
-    private String menuName;
+    @TableField(value = "ORG_ID_")
+    private String orgId;
     /**
      * 父ID
      */
@@ -83,6 +77,11 @@ public class SysMenu extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+    /**
+     * 用户id
+     */
+    @TableField(value = "USER_ID_")
+    private String userId;
 
 
     @Override

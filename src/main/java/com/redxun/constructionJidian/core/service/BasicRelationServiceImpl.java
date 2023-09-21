@@ -12,6 +12,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
+import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
@@ -229,5 +230,14 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             }
         }
         return objectDto;
+    }
+
+    /**
+     * 根据对象id获取系统
+     * @param objectId
+     * @return
+     */
+    public SystemDto getSystemDtoByObjectId(String objectId) {
+        return basicRelationMapper.getSystemDtoByObjectId(objectId);
     }
 }

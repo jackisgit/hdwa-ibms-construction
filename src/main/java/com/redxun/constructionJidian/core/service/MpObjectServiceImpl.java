@@ -10,6 +10,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
+import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
@@ -48,6 +49,8 @@ public class MpObjectServiceImpl {
     private BasicSystemServiceImpl basicSystemService;
     @Autowired
     private InfoPointServiceImpl infoPointService;
+    @Autowired
+    private BasicRelationServiceImpl basicRelationService;
 
     /**
      * 根据项目id获取对象数组
@@ -545,6 +548,10 @@ public class MpObjectServiceImpl {
                 objectInfoPointListVo.setClassCode(constructionMappingList.get(0).getClassCode());
                 objectInfoPointListVo.setClassName(constructionMappingList.get(0).getName());
             }
+        }
+        SystemDto systemDto = basicRelationService.getSystemDtoByObjectId(jsonObject.getString("id"));
+        if (ObjectUtils.isNotEmpty(systemDto)) {
+            objectInfoPointListVo.setSystemName(systemDto.getLocalName());
         }
         //对象动态态信息结束
         objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(projectId, objectInfoPointListVo.getId(), objectInfoPointListVo.getLocalName(), objectInfoPointListVo.getClassCode()));

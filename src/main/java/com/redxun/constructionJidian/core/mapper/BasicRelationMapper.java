@@ -1,6 +1,7 @@
 package com.redxun.constructionJidian.core.mapper;
 
 import com.redxun.common.base.db.BaseDao;
+import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.vo.RelationCountVo;
 import org.apache.ibatis.annotations.Mapper;
@@ -23,4 +24,11 @@ public interface BasicRelationMapper extends BaseDao<BasicRelation> {
      * @return
      */
     List<RelationCountVo> groupByRelCode(@Param("projectId") String projectId);
+
+    /**
+     * 根据对象id获取系统
+     * @param objectId
+     * @return
+     */
+    SystemDto getSystemDtoByObjectId(@Param("objectId") String objectId);
 }

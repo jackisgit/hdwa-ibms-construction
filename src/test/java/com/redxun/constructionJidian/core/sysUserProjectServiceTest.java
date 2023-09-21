@@ -3,8 +3,8 @@ package com.redxun.constructionJidian.core;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.base.search.QueryFilter;
 import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
-import com.redxun.constructionJidian.core.entity.SysUserRole;
-import com.redxun.constructionJidian.core.service.SysUserRoleServiceImpl;
+import com.redxun.constructionJidian.core.entity.sysUserProject;
+import com.redxun.constructionJidian.core.service.sysUserProjectServiceImpl;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,16 +16,16 @@ import javax.annotation.Resource;
 import java.util.List;
 
 /**
- * SysUserRole服务测试用例
+ * sysUserProject服务测试用例
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest
 @EnableFeignInterceptor
 @EnableFeignClients
-public class SysUserRoleServiceTest {
+public class sysUserProjectServiceTest {
 
     @Resource
-    SysUserRoleServiceImpl sysUserRoleService;
+    sysUserProjectServiceImpl sysUserProjectService;
 
     /**
      * 测试获取记录
@@ -33,8 +33,8 @@ public class SysUserRoleServiceTest {
     @Test
     public void testGet() {
         String id = "1001";
-        SysUserRole sysUserRole = sysUserRoleService.get(id);
-        Assert.assertNotNull(sysUserRole);
+        sysUserProject sysUserProject = sysUserProjectService.get(id);
+        Assert.assertNotNull(sysUserProject);
     }
 
     /**
@@ -42,7 +42,7 @@ public class SysUserRoleServiceTest {
      */
     @Test
     public void testGetAll() {
-        List<SysUserRole> list = sysUserRoleService.getAll();
+        List<sysUserProject> list = sysUserProjectService.getAll();
         Assert.assertTrue(list.size() > 0);
     }
 
@@ -53,7 +53,7 @@ public class SysUserRoleServiceTest {
     public void testQueryAll() {
         QueryFilter filter = new QueryFilter();
         filter.addQueryParam("Q_name__S_LK", "表单");
-        IPage<SysUserRole> page = sysUserRoleService.query(filter);
+        IPage<sysUserProject> page = sysUserProjectService.query(filter);
         Assert.assertTrue(page.getRecords().size() > 0);
     }
 
@@ -70,7 +70,7 @@ public class SysUserRoleServiceTest {
     @Test
     public void testDel() {
         String id = "1200733561548824578";
-        sysUserRoleService.delete(id);
+        sysUserProjectService.delete(id);
     }
 
 }

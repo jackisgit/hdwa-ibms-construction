@@ -20,7 +20,7 @@
         <result property="operatorStatus" column="OPERATOR_STATUS_" jdbcType="VARCHAR"/>
         <result property="outParamId" column="OUT_PARAM_ID_" jdbcType="VARCHAR"/>
         <result property="reading" column="READING_" jdbcType="VARCHAR"/>
-        <result property="infoPointId" column="INFOPOINT_ID_" jdbcType="VARCHAR"/>
+        <result property="infoPointId" column="INFO_POINT_ID_" jdbcType="VARCHAR"/>
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
         <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
@@ -36,7 +36,7 @@
             parameterType="java.util.Map">
         select
         COLLECTOR_CODE_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,IF_CALC_,INST_ID_,INST_STATUS_,
-        OBJECT_ID_,OPERATOR_,OPERATOR_PARAM_,OPERATOR_CONTROL_,OPERATOR_STATUS_,OUT_PARAM_ID_,READING_,PROJECT_ID_,INFOPOINT_ID_,
+        OBJECT_ID_,OPERATOR_,OPERATOR_PARAM_,OPERATOR_CONTROL_,OPERATOR_STATUS_,OUT_PARAM_ID_,READING_,PROJECT_ID_,INFO_POINT_ID_,
         PARENT_ID_,REF_ID_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_basic_object_param
         <where>

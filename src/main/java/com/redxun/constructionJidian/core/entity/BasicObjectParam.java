@@ -43,7 +43,8 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     /**
      * 信息点id
      */
-    @TableField(value = "INFOPOINT_ID_")
+    @TableField(value = "INFO_POINT_ID_")
+    @Excel(name = "点位id", orderNum = "6", width = 25)
     private String infoPointId;
     /**
      * 信息点id
@@ -78,10 +79,11 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     @TableField(value = "INST_STATUS_")
     private String instStatus;
     /**
-     * 设备id
+     * 对象id
      */
     @NotBlank(message = "对象不能为空")
     @TableField(value = "OBJECT_ID_")
+    @Excel(name = "对象id", orderNum = "1", width = 25)
     private String objectId;
     /**
      * 运算符

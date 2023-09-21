@@ -54,6 +54,11 @@ public class ObjectInfoPointListVo {
     private String buildingName;
 
     /**
+     * 所在系统
+     */
+    private String systemName;
+
+    /**
      * 整体运行参数
      */
     private String overallOperatingParameters;
