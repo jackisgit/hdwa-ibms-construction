@@ -1,5 +1,7 @@
 package com.redxun.constructionJidian.core.service;
 
+import cn.hutool.core.date.DateUnit;
+import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -19,6 +21,7 @@ import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -27,6 +30,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * [中台对象实例表]业务服务类
@@ -49,6 +53,8 @@ public class MpObjectServiceImpl {
     private InfoPointServiceImpl infoPointService;
     @Autowired
     private BasicRelationServiceImpl basicRelationService;
+    @Autowired
+    private RedisTemplate redisTemplate;
 
     /**
      * 根据项目id获取对象数组
@@ -591,7 +597,10 @@ public class MpObjectServiceImpl {
         List<ObjectInfoPointVo> list = new ArrayList<>();
         for (Object obj : dataList) {
             // todo 拼接参数
-//            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
+            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
+            fromModel(jsonObject.getString("localName"), jsonObject.getString("jdProjectId"), jsonObject.getString("classCode"),
+                    jsonObject.getString("classCode"),buildBatchNo(jsonObject.getString("jdProjectId")),jsonObject.getString("id"),
+                    jsonObject.getString("name"));
 //            final String objectId = jsonObject.getString("id");
 //            final String projectId = jsonObject.getString("jdProjectId");
 //            final String localId = jsonObject.getString("localId");
@@ -618,16 +627,58 @@ public class MpObjectServiceImpl {
      * @return
      */
     private MessageModelDto fromModel(String mountSite, String projectCode, String systemCode,
-                                      int batchNo, String deviceType, String eqId, String deviceCnName) {
+                                      String deviceType, int batchNo, String eqId, String deviceCnName) {
         MessageModelDto entity = new MessageModelDto();
         entity.setMountSite(mountSite);
         entity.setBuildingCode(projectCode);
-        entity.setBatchNo(batchNo);
+        entity.setSystemCode(systemCode);
         entity.setDeviceType(deviceType);
+        entity.setBatchNo(batchNo);
         entity.setOperationTime(new Date());
         entity.setDeviceUID(eqId);
         entity.setDeviceCnName(deviceCnName);
-        entity.setSystemCode(systemCode);
         return entity;
+    }
+
+    /**
+     * 生成批次号
+     *
+     * @param projectId 项目id
+     * @return
+     */
+    private Integer buildBatchNo(String projectId) {
+        projectId = "equipment_uniqueNo_".concat(projectId);
+        Integer count = (Integer) redisTemplate.opsForValue().get(projectId);
+        if (Objects.isNull(count)) {
+            count = 1;
+            redisTemplate.opsForValue().set(projectId, 1, 24, TimeUnit.HOURS);
+        } else {
+            Long increment = redisTemplate.opsForValue().increment(projectId, 1);
+            count = Integer.valueOf(String.valueOf(increment));
+            redisTemplate.opsForValue().set(projectId, increment);
+        }
+        Date nowTime = new Date();
+        Integer day = 1;
+        String result = (String) redisTemplate.opsForValue().get("equipment_uniqueNo_day1");
+        if (StringUtils.isEmpty(result)) {
+            redisTemplate.opsForValue().set("equipment_uniqueNo_day1", DateUtil.format(new Date(), "yyyy-MM-dd"));
+        } else {
+            long between = DateUtil.between(DateUtil.parse(result, "yyyy-MM-dd"), nowTime, DateUnit.DAY);
+            if (between == 0) {
+                day = 1;
+            } else {
+                day = Integer.valueOf(String.valueOf(between));
+            }
+        }
+        Integer batchNo;
+        switch (count) {
+            case 1:
+                batchNo = (day - 1) * 4;
+                break;
+            default:
+                batchNo = (day - 1) * 4 + count - 1;
+                break;
+        }
+        return batchNo;
     }
 }
