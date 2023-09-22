@@ -75,7 +75,7 @@ public class InfoPoint extends BaseExtEntity<java.lang.String> {
      * 信息点类型，1静态参数（基础参数）、2动态参数（设定参数、运行参数、事件记录）
      */
     @TableField(value = "TYPE_")
-    private Integer type;
+    private String type;
     /**
      * 信息点类型名称
      */
@@ -120,32 +120,32 @@ public class InfoPoint extends BaseExtEntity<java.lang.String> {
      * 排序
      */
     @TableField(value = "SORT_")
-    private Integer sort;
+    private String sort;
     /**
      * 功能号
      */
     @TableField(value = "GNH_")
-    private Integer gnh;
+    private String gnh;
     /**
      * 项目构建是否显示
      */
     @TableField(value = "CONSTRUCTION_SHOW_")
-    private Integer constructionShow;
+    private String constructionShow;
     /**
      * 是否DMP
      */
     @TableField(value = "DMP_")
-    private Integer dmp;
+    private String dmp;
     /**
      * 慧云是否显示
      */
     @TableField(value = "HUIYUN_SHOW_")
-    private Integer huiyunShow;
+    private String huiyunShow;
     /**
      * 慧云批量控制是否显示
      */
     @TableField(value = "HUIYUN_BATCH_CONTROL_SHOW_")
-    private Integer huiyunBatchControlShow;
+    private String huiyunBatchControlShow;
     /**
      * 系统，多个用，隔开,边端使用
      */

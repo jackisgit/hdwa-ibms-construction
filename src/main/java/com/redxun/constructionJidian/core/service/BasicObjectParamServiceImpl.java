@@ -67,11 +67,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Autowired
     private ConstructionMappingServiceImpl constructionMappingService;
 
-    @Autowired
-    private KafkaTemplate<String, String> kafkaTemplate;
-    @Autowired
-    private SeasonServiceImpl seasonService;
-
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
         return basicObjectParamMapper;
@@ -166,7 +161,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 InfoPointDto infoPointDto = new InfoPointDto();
                 infoPointDto.setClassCode(classCode);
                 infoPointDto.setProjectId(projectId);
-                infoPointDto.setConstructionShow(1);
+                infoPointDto.setConstructionShow("1");
                 infoPointDto.setCode(code);
                 infoPointDto.setName(name);
                 final List<BasicObjectParamVo> basicObjectParamVoList = buildBasicObjectParamVo(infoPointDto, id, localName, collectorCode);
@@ -191,15 +186,15 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         InfoPointDto infoPointDto = new InfoPointDto();
         infoPointDto.setClassCode(classCode);
         infoPointDto.setProjectId(projectId);
-        infoPointDto.setConstructionShow(1);
+        infoPointDto.setConstructionShow("1");
         //对象静态信息开始
         //查询infoPoint中的信息点
-        infoPointDto.setType(1);
+        infoPointDto.setType("1");
         objectVoInfoPointVo.put("static", buildBasicObjectParamVo(infoPointDto, objectId, localName, null));
         //对象静态信息结束
 
         //对象动态态信息开始
-        infoPointDto.setType(2);
+        infoPointDto.setType("2");
         objectVoInfoPointVo.put("dynamic", buildBasicObjectParamVo(infoPointDto, objectId, localName, null));
         //对象动态信息结束
         return objectVoInfoPointVo;
@@ -256,16 +251,24 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      *
      * @param projectId
      */
-    public void syncAll(String projectId) {
-        final List<BasicObjectParam> basicObjectParams = this.list(new LambdaQueryWrapper<BasicObjectParam>()
-                .eq(StringUtils.isNotBlank(projectId), BasicObjectParam::getProjectId, projectId)
-                .groupBy(BasicObjectParam::getObjectId)
-                .select(BasicObjectParam::getObjectId, BasicObjectParam::getProjectId));
-        if (CollectionUtils.isEmpty(basicObjectParams)) {
+    public void syncAll(String projectId, String classCode) {
+        Map<String, String> params = new HashMap<>();
+        params.put("jdProjectId", projectId);
+        params.put("tenantId", "1");
+        if (StringUtils.isNotBlank(classCode)) {
+            params.put("classCode", classCode);
+        }
+        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        if (!jsonPageResult.getSuccess()) {
             return;
         }
-        for (BasicObjectParam basicObjectParam : basicObjectParams) {
-            syncSingle(basicObjectParam.getProjectId(), basicObjectParam.getObjectId());
+        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
+        if (CollectionUtils.isEmpty(dataList)) {
+            return;
+        }
+        for (Map<String, String> map : dataList) {
+            syncSingle(map.get("jdProjectId"), map.get("id"));
         }
     }
 
@@ -302,14 +305,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             param.setOpratorControlString(basicObjectParam.getOperatorControl());
             param.setOpratorStatusString(basicObjectParam.getOperatorStatus());
             final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
-            param.setParamId(infoPoint.getGnh());
+            param.setParamId(Integer.valueOf(infoPoint.getGnh()));
             params.add(param);
         }
         deviceSyncDto.setParams(params);
         final String jsonString = JSONObject.toJSONString(deviceSyncDto);
         log.info("同步数据：{}", jsonString);
         String topic = projectId + "_iepc_sync";
-        kafkaTemplate.send(topic, jsonString);
+        // todo 发送kafka消息
     }
 
 }

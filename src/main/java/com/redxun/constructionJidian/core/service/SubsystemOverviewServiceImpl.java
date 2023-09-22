@@ -102,7 +102,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
             } else {
                 InfoPointDto infoPointDto = new InfoPointDto();
                 infoPointDto.setProjectId(projectId);
-                infoPointDto.setHuiyunShow(1);
+                infoPointDto.setHuiyunShow("1");
                 infoPointDto.setClassCode(subsystemOverview.getClassCode());
                 final List<InfoPoint> infoPoints = infoPointService.listByInfoPointDto(infoPointDto);
                 if (CollectionUtils.isEmpty(infoPoints)) {

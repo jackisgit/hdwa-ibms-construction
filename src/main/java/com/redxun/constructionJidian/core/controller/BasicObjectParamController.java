@@ -69,8 +69,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/syncAll"})
-    public JsonResult syncMultiple(String projectId) throws Exception {
-        basicObjectParamService.syncAll(projectId);
+    public JsonResult syncAll(@RequestParam String projectId, String classCode) throws Exception {
+        basicObjectParamService.syncAll(projectId, classCode);
         return JsonResult.Success("成功");
     }
 

@@ -29,23 +29,23 @@ public class InfoPointDto {
     /**
      * 信息点类型，1静态参数（基础参数）、2动态参数（设定参数、运行参数、事件记录）
      */
-    private Integer type;
+    private String type;
     /**
      * 项目构建是否显示
      */
-    private Integer constructionShow;
+    private String constructionShow;
     /**
      * 是否DMP
      */
-    private Integer dmp;
+    private String dmp;
     /**
      * 慧云是否显示
      */
-    private Integer huiyunShow;
+    private String huiyunShow;
     /**
      * 慧云批量控制是否显示
      */
-    private Integer huiyunBatchControlShow;
+    private String huiyunBatchControlShow;
     /**
      * 类型编码(in条件)
      */

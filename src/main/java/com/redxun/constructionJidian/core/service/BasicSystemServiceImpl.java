@@ -143,7 +143,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 infoPointDto.setProjectId(basicSystem.getProjectId());
                 infoPointDto.setCode(infoPointCode);
                 infoPointDto.setName(infoPointName);
-                infoPointDto.setConstructionShow(1);
+                infoPointDto.setConstructionShow("1");
                 final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
                         infoPointDto, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);
                 if (CollectionUtils.isEmpty(basicObjectParamVoList)) {

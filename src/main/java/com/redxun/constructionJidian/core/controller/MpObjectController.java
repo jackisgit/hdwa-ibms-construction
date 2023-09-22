@@ -129,6 +129,19 @@ public class MpObjectController {
         return basicObjectService.listObjectByProjectId(projectId);
     }
 
+    /**
+     * 同步dmp
+     * @param projectId
+     * @return
+     * @throws Exception
+     */
+    @RequestMapping({"/syncDmp"})
+    public JsonResult syncDmp(@RequestParam String projectId) throws Exception {
+        // todo 发送kafka消息
+        return JsonResult.Success("同步成功");
+    }
+
+
 
 }
 

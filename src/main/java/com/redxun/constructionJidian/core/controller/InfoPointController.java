@@ -61,7 +61,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
         InfoPointDto infoPointDto = new InfoPointDto();
         infoPointDto.setClassCode(classCode);
         infoPointDto.setProjectId(projectId);
-        infoPointDto.setHuiyunShow(1);
+        infoPointDto.setHuiyunShow("1");
         List<InfoPoint> infoPoints = infoPointService.listByInfoPointDto(infoPointDto);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(infoPoints);
@@ -85,26 +85,26 @@ public class InfoPointController extends BaseController<InfoPoint> {
     }
 
     @RequestMapping({"/test"})
-    public void test(String code, String name, Integer type, String dataType, String dataSource) throws Exception {
+    public void test(String code, String name, String type, String dataType, String dataSource) throws Exception {
         List<InfoPoint> list = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().groupBy(InfoPoint::getClassCode));
         for (InfoPoint infoPoint : list) {
             InfoPoint infoPoint1 = new InfoPoint();
             infoPoint1.setClassCode(infoPoint.getClassCode());
             infoPoint1.setCode(code);
-            infoPoint1.setConstructionShow(1);
+            infoPoint1.setConstructionShow("1");
             infoPoint1.setDataSource(dataSource);
             infoPoint1.setDataType(dataType);
-            infoPoint1.setDmp(0);
-            infoPoint1.setGnh(0);
-            infoPoint1.setHuiyunBatchControlShow(0);
-            infoPoint1.setHuiyunShow(0);
+            infoPoint1.setDmp("0");
+            infoPoint1.setGnh("0");
+            infoPoint1.setHuiyunBatchControlShow("0");
+            infoPoint1.setHuiyunShow("0");
             infoPoint1.setInstId("");
             infoPoint1.setInstStatus("");
             infoPoint1.setName(name);
             infoPoint1.setParentId("");
             infoPoint1.setProjectId("0");
             infoPoint1.setRefId("");
-            infoPoint1.setSort(0);
+            infoPoint1.setSort("0");
             infoPoint1.setSystem("");
             infoPoint1.setType(type);
             infoPoint1.setUnit("");

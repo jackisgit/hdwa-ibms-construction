@@ -167,7 +167,7 @@ public class MpObjectServiceImpl {
     private void buildBasicObjectParam(List<BasicObjectParam> basicObjectParams, Map<String, Object> map, String objectId) {
         for (BasicObjectParam basicObjectParam : basicObjectParams) {
             final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
-            if (infoPoint.getType() == 1) {
+            if ("1".equals(infoPoint.getType())) {
                 map.put(infoPoint.getCode(), basicObjectParam.getOutParamId());
             } else {
                 map.put(infoPoint.getCode(), objectId + "-" + infoPoint.getGnh());
@@ -224,6 +224,10 @@ public class MpObjectServiceImpl {
             }
         }
         jsonPageResult.getResult().setData(list);
+        Map<String, Object> map = new HashMap<>();
+        // todo 调用中台 获取全部数量
+        map.put("allCount", 1000);
+        jsonPageResult.getResult().setSummaryMap(map);
         return jsonPageResult;
     }
 
@@ -444,7 +448,7 @@ public class MpObjectServiceImpl {
             infoPointDto.setProjectId(projectId);
             infoPointDto.setCode(infoPointCode);
             infoPointDto.setName(infoPointName);
-            infoPointDto.setConstructionShow(1);
+            infoPointDto.setConstructionShow("1");
             final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
                     infoPointDto, objectId, localName, collectorCode);
             if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
@@ -483,6 +487,10 @@ public class MpObjectServiceImpl {
         JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
         JsonPage jsonPage = new JsonPage(
                 Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
+        Map<String, Object> map = new HashMap<>();
+        // todo 调用中台 获取全部数量
+        map.put("allCount", 1000);
+        jsonPage.setSummaryMap(map);
         jsonPageResultReturn.setResult(jsonPage);
         return jsonPageResultReturn;
     }

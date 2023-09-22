@@ -87,7 +87,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                 InfoPointDto infoPointDto = new InfoPointDto();
                 infoPointDto.setClassCodes(classCodes);
                 infoPointDto.setProjectId(projectId);
-                infoPointDto.setDmp(1);
+                infoPointDto.setDmp("1");
                 int dmpAll = infoPointService.countByInfoPointDto(infoPointDto);
                 overviewVo.setDmpAll(dmpAll);
                 overviewVo.setDmpNotNull(dmpNotNull);
