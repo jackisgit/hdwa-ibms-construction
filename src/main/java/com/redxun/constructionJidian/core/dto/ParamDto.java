@@ -17,52 +17,18 @@ import java.util.List;
 
 @Data
 @Accessors(chain = true)
-public class DeviceSyncDto {
-
-    /**
-     * 含义：实施平台项目id
-     * 示例："Pj3101150010"
-     */
-    @NotBlank(message = "实施平台项目ID(projectId)不能为空")
-    String projectId;
-
-    /**
-     * 含义：实施平台设备id
-     * 示例："Eq4403070003690b368ad33b4babb9aca139fbd998ee"
-     */
-    @NotBlank(message = "实施平台设备ID(eqId)不能为空")
-    String eqId;
-
-    /**
-     * 含义：设备最新点表
-     * 示例：[                                             // 设备参数信息列表
-     * {
-     * paramId: 3,
-     * paramName: "B2F_西观光梯2"
-     * outParamId: "00009272"，
-     * ifCalc: 0，
-     * formula: null，
-     * }，
-     * ......
-     * ]
-     */
-    List<@Valid Param> params;
-
-
-    /**
-     * 消息id
-     */
-    @NotBlank(message = "消息ID(msgId)不能为空")
-    String msgId;
-
-    @Data
-    @Accessors(chain = true)
-    public static class Param {
-
+public class ParamDto {
+        /**
+         * 含义：实施平台项目id
+         * 示例："Pj3101150010"
+         */
+        @NotNull(message = "实施平台项目ID(projectId)不能为空")
+        String projectId;
         /**
          * 含义：实施平台设备id
          * 示例："Eq4403070003690b368ad33b4babb9aca139fbd998ee"
          */
+        @NotNull(message = "实施平台设备ID(eqId)不能为空")
         String eqId;
 
         /**
@@ -126,8 +92,5 @@ public class DeviceSyncDto {
          * 控制语句
          */
         String opratorControlString;
-
-    }
-
 
 }

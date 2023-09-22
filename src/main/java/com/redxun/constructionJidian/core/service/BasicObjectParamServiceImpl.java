@@ -11,12 +11,9 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
-import com.redxun.constructionJidian.core.dto.DeviceSyncDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
-import com.redxun.constructionJidian.core.entity.BasicObjectParam;
-import com.redxun.constructionJidian.core.entity.Collector;
-import com.redxun.constructionJidian.core.entity.ConstructionMapping;
-import com.redxun.constructionJidian.core.entity.InfoPoint;
+import com.redxun.constructionJidian.core.dto.ParamDto;
+import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
@@ -24,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
@@ -78,7 +74,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param file 文件
      * @throws Exception
      */
-    public JsonResult importExcel(MultipartFile file) {
+    public JsonResult importExcel(MultipartFile file, String projectId) {
         // 先将excel数据转换为list集合数据
         List<BasicObjectParamVo> list = FileUtil.importExcel(file, 1, 1, BasicObjectParamVo.class);
         log.info("从Excel导入数据到数据库的详细为 ：{}", JSONObject.toJSONString(list));
@@ -97,6 +93,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             BeanUtils.copyProperties(basicObjectParamVo, basicObjectParam);
             if (StringUtils.isEmpty(basicObjectParam.getId())) {
                 basicObjectParam.setId(IdGenerator.getIdStr());
+            }
+            if (StringUtils.isEmpty(basicObjectParamVo.getProjectId())) {
+                basicObjectParam.setProjectId(projectId);
             }
             try {
                 saveOrUpdate(basicObjectParam);
@@ -247,7 +246,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     }
 
     /**
-     * 同步项目下所有点位
+     * 同步项目下所有点位（除系统外）
      *
      * @param projectId
      */
@@ -268,51 +267,64 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return;
         }
         for (Map<String, String> map : dataList) {
-            syncSingle(map.get("jdProjectId"), map.get("id"));
+            syncSingle(map.get("id"));
+        }
+    }
+
+    /**
+     * 同步项目下所有点位（仅系统）
+     *
+     * @param projectId
+     */
+    public void syncSystemAll(String projectId, String classCode) {
+        BasicSystem basicSystemParam = new BasicSystem();
+        basicSystemParam.setStatus(0);
+        basicSystemParam.setProjectId(projectId);
+        basicSystemParam.setClassCode(classCode);
+        final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
+                .setEntity(basicSystemParam).select(BasicSystem::getId));
+        for (BasicSystem basicSystem : basicSystems) {
+            syncSingle(basicSystem.getId());
         }
     }
 
     /**
      * 同步项目下多个设备
      *
-     * @param projectId
+     * @param objectIds
      */
-    public void syncMultiple(String projectId, String objectIds) {
+    public void syncMultiple(String objectIds) {
         final String[] strings = objectIds.split(",");
         for (String str : strings) {
-            syncSingle(projectId, str);
+            syncSingle(str);
         }
     }
 
     /**
      * 同步单个设备点位
      */
-    public void syncSingle(String projectId, String objectId) {
+    private void syncSingle(String objectId) {
         final List<BasicObjectParam> basicObjectParams = this.list(
                 new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, objectId));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
             return;
         }
-        DeviceSyncDto deviceSyncDto = new DeviceSyncDto();
-        deviceSyncDto.setEqId(objectId);
-        deviceSyncDto.setProjectId(projectId);
-        List<DeviceSyncDto.Param> params = new ArrayList<>();
         for (BasicObjectParam basicObjectParam : basicObjectParams) {
-            DeviceSyncDto.Param param = new DeviceSyncDto.Param();
+            ParamDto param = new ParamDto();
             BeanUtils.copyProperties(basicObjectParam, param);
+            param.setEqId(basicObjectParam.getObjectId());
             param.setCollectCode(basicObjectParam.getCollectorCode());
             param.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
             param.setOpratorControlString(basicObjectParam.getOperatorControl());
             param.setOpratorStatusString(basicObjectParam.getOperatorStatus());
             final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
             param.setParamId(Integer.valueOf(infoPoint.getGnh()));
-            params.add(param);
+            param.setParamName(infoPoint.getCode());
+            final String jsonString = JSONObject.toJSONString(param);
+            log.info("同步数据：{}", jsonString);
+            String topic = param.getProjectId() + "_iepc_sync";
+            // todo 发送kafka消息
         }
-        deviceSyncDto.setParams(params);
-        final String jsonString = JSONObject.toJSONString(deviceSyncDto);
-        log.info("同步数据：{}", jsonString);
-        String topic = projectId + "_iepc_sync";
-        // todo 发送kafka消息
     }
 
 }

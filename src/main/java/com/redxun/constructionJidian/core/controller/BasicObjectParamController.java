@@ -48,12 +48,12 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/importExcel"})
-    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file) throws Exception {
+    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file, @RequestParam String projectId) throws Exception {
         // 参数过滤
         if (file == null || file.getBytes() == null) {
             return JsonResult.Fail("文件不能为空！");
         }
-        return basicObjectParamService.importExcel(file);
+        return basicObjectParamService.importExcel(file, projectId);
     }
 
     @RequestMapping({"/exportModel"})
@@ -63,14 +63,20 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/syncMultiple"})
-    public JsonResult syncMultiple(String projectId, String objectIds) throws Exception {
-        basicObjectParamService.syncMultiple(projectId, objectIds);
+    public JsonResult syncMultiple(String objectIds) throws Exception {
+        basicObjectParamService.syncMultiple(objectIds);
         return JsonResult.Success("成功");
     }
 
     @RequestMapping({"/syncAll"})
     public JsonResult syncAll(@RequestParam String projectId, String classCode) throws Exception {
         basicObjectParamService.syncAll(projectId, classCode);
+        return JsonResult.Success("成功");
+    }
+
+    @RequestMapping({"/syncSystemAll"})
+    public JsonResult syncSystemAll(@RequestParam String projectId, String classCode) throws Exception {
+        basicObjectParamService.syncSystemAll(projectId, classCode);
         return JsonResult.Success("成功");
     }
 

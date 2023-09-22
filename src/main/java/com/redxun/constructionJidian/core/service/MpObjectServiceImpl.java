@@ -10,6 +10,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
+import com.redxun.constructionJidian.core.dto.MessageModelDto;
 import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
@@ -25,10 +26,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * [中台对象实例表]业务服务类
@@ -566,4 +564,70 @@ public class MpObjectServiceImpl {
         return objectInfoPointListVo;
     }
 
+    public void listProject() {
+        // todo 获取项目列表
+    }
+
+    /**
+     * 根据广场id同步设备台账
+     *
+     * @param projectId
+     */
+    public void syncEquipmentLedger(String projectId) {
+        Map<String, String> params = new HashMap<>();
+        params.put("jdProjectId", projectId);
+        params.put("tenantId", "1");
+        params.put("objType", "equipment");
+        //模拟请求中台全部数据
+        JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
+        if (!jsonPageResult.getSuccess()) {
+            return;
+        }
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+        if (CollectionUtils.isEmpty(dataList)) {
+            return;
+        }
+        List<ObjectInfoPointVo> list = new ArrayList<>();
+        for (Object obj : dataList) {
+            // todo 拼接参数
+//            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
+//            final String objectId = jsonObject.getString("id");
+//            final String projectId = jsonObject.getString("jdProjectId");
+//            final String localId = jsonObject.getString("localId");
+//            final String localName = jsonObject.getString("localName");
+//            String classCode = jsonObject.getString("classCode");
+//            //主对象的从对象infos
+//            JSONObject infos = (JSONObject) JSON.toJSON(jsonObject.get("infos"));
+//            //对象基础信息开始
+//            final String buildingName = infos.getString("buildingName");
+//            final String floorName = infos.getString("floorName");
+        }
+    }
+
+    /**
+     * 转换推送大数据中心实体
+     *
+     * @param mountSite    设备名称 localName
+     * @param projectCode  广场编码 jdProjectId转换
+     * @param systemCode   子系统编码 classCode反向查找-映射
+     * @param batchNo      批次号 生成
+     * @param deviceType   设备类型编码 classCode映射
+     * @param eqId         设备id id
+     * @param deviceCnName 设备中文名称（带楼层） name
+     * @return
+     */
+    private MessageModelDto fromModel(String mountSite, String projectCode, String systemCode,
+                                      int batchNo, String deviceType, String eqId, String deviceCnName) {
+        MessageModelDto entity = new MessageModelDto();
+        entity.setMountSite(mountSite);
+        entity.setBuildingCode(projectCode);
+        entity.setBatchNo(batchNo);
+        entity.setDeviceType(deviceType);
+        entity.setOperationTime(new Date());
+        entity.setDeviceUID(eqId);
+        entity.setDeviceCnName(deviceCnName);
+        entity.setSystemCode(systemCode);
+        return entity;
+    }
 }
