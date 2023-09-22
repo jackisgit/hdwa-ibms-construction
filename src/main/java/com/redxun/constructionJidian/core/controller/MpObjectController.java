@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
@@ -61,6 +62,17 @@ public class MpObjectController {
             jsonResult.setMessage("查询失败");
         }
         return jsonResult;
+    }
+
+    /**
+     * 统计数量
+     * @param projectId
+     * @return
+     * @throws Exception
+     */
+    @RequestMapping({"/count"})
+    public JsonResult count(String projectId) throws Exception {
+        return JsonResult.Success("查询成功").setData(1000).setShow(false);
     }
 
     /**

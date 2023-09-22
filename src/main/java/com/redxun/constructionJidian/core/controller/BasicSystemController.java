@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -158,6 +159,19 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
         return basicSystemService.list(queryData, true);
+    }
+
+    /**
+     * 统计数量
+     *
+     * @param projectId
+     * @return
+     * @throws Exception
+     */
+    @RequestMapping({"/count"})
+    public JsonResult count(String projectId) throws Exception {
+        final int count = basicSystemService.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        return JsonResult.Success("查询成功").setData(count).setShow(false);
     }
 
     @PostMapping({"/querySwitchViews"})
