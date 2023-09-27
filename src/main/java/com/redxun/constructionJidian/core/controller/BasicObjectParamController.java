@@ -214,6 +214,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         LogContext.put("detail", detail);
         return result;
     }
+
 //    @RequestMapping({"/test"})
 //    public void test() throws Exception {
 //        iepcKafkaTemplate.send("iepc", "iepc");

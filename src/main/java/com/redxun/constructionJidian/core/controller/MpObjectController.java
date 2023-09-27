@@ -164,6 +164,10 @@ public class MpObjectController {
         return JsonResult.Success("同步成功");
     }
 
+    @RequestMapping({"/syncEquipmentLedger"})
+    public void syncEquipmentLedger(@RequestParam("projectId") String projectId) {
+        basicObjectService.syncEquipmentLedger(projectId);
+    }
 
 }
 

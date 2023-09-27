@@ -23,12 +23,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -56,6 +58,8 @@ public class MpObjectServiceImpl {
     private BasicRelationServiceImpl basicRelationService;
     @Autowired
     private RedisTemplate redisTemplate;
+    @Resource(name = "xkzxdmpKafkaTemplate")
+    private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
 
     /**
      * 根据项目id获取对象数组
@@ -635,11 +639,10 @@ public class MpObjectServiceImpl {
             log.error("调用中台接口结果为空");
             return;
         }
-        List<ObjectInfoPointVo> list = new ArrayList<>();
         for (Object obj : dataList) {
             // todo 拼接参数
             JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-            fromModel(jsonObject.getString("localName"), jsonObject.getString("jdProjectId"), jsonObject.getString("classCode"),
+            final MessageModelDto messageModelDto = fromModel(jsonObject.getString("localName"), jsonObject.getString("jdProjectId"), jsonObject.getString("classCode"),
                     jsonObject.getString("classCode"), buildBatchNo(jsonObject.getString("jdProjectId")), jsonObject.getString("id"),
                     jsonObject.getString("name"));
 //            final String objectId = jsonObject.getString("id");
@@ -652,6 +655,8 @@ public class MpObjectServiceImpl {
 //            //对象基础信息开始
 //            final String buildingName = infos.getString("buildingName");
 //            final String floorName = infos.getString("floorName");
+            xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", JSONObject.toJSONString(messageModelDto));
+            break;
         }
     }
 
