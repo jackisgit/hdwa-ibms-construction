@@ -97,12 +97,12 @@ public class MpObjectServiceImpl {
         params.put("tenantId", "1");
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
+            log.error("调用中台接口结果为空");
             return;
         }
         List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
         if (CollectionUtils.isEmpty(dataList)) {
-            log.error("调用中台列表接口结果为空");
+            log.error("调用中台接口结果为空");
             return;
         }
         buildInfos(dataList, list);
@@ -212,7 +212,7 @@ public class MpObjectServiceImpl {
     public JsonPageResult list(QueryData queryData) {
         JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
+            log.info("调用中台接口失败");
             return jsonPageResult;
         }
         if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
@@ -511,15 +511,15 @@ public class MpObjectServiceImpl {
      */
     public List<ObjectInfoPointListVo> getByIds(String id) {
         JsonResult jsonResult = spaceClient.getByIds(id);
-        log.info("调用中台详情接口返回：{}", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess() || ObjectUtils.isEmpty(jsonResult)) {
+        if (!jsonResult.getSuccess()) {
+            log.error("调用中台接口失败");
+            return null;
+        }
+        if (ObjectUtils.isEmpty(jsonResult.getData())) {
+            log.error("调用中台接口结果为空");
             return null;
         }
         List data = (List) jsonResult.getData();
-        if (CollectionUtils.isEmpty(data)) {
-            log.error("接口返回列表为空");
-            return null;
-        }
         List<ObjectInfoPointListVo> list = new ArrayList<>();
         for (Object obj : data) {
             ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj);
@@ -549,13 +549,19 @@ public class MpObjectServiceImpl {
             objectDto.setProjectId(basicSystem.getProjectId());
         } else {
             final JsonResult jsonResult = spaceClient.getByIds(objectId);
-            if (jsonResult.getSuccess() && ObjectUtils.isNotEmpty(jsonResult.getData())) {
-                List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
-                objectDto = new ObjectDto();
-                objectDto.setLocalName(mapList.get(0).get("localName").toString());
-                objectDto.setObjType(mapList.get(0).get("objType").toString());
-                objectDto.setProjectId(mapList.get(0).get("jdProjectId").toString());
+            if (!jsonResult.getSuccess()) {
+                log.error("调用中台接口失败");
+                return null;
             }
+            if (ObjectUtils.isEmpty(jsonResult.getData())) {
+                log.error("调用中台接口结果为空");
+                return null;
+            }
+            List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
+            objectDto = new ObjectDto();
+            objectDto.setLocalName(mapList.get(0).get("localName").toString());
+            objectDto.setObjType(mapList.get(0).get("objType").toString());
+            objectDto.setProjectId(mapList.get(0).get("jdProjectId").toString());
         }
         return objectDto;
     }

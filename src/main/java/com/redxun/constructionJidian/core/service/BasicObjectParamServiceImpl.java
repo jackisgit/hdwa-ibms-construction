@@ -144,11 +144,11 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             jsonPageResult = spaceClient.getSpacePage(queryData);
         }
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用失败");
+            log.error("调用中台接口失败");
             return;
         }
         if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-            log.error("调用结果为空");
+            log.error("调用中台接口结果为空");
             return;
         }
         List list = jsonPageResult.getResult().getData();

@@ -16,7 +16,6 @@ import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.constants.RelationModel;
-import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.RelationDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.service.BasicRelationServiceImpl;
@@ -103,8 +102,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     @RequestMapping({"/test"})
     public void test(String objectId) throws Exception {
-        final ObjectDto objectDto = mpObjectService.buildObjectDto(objectId);
-        log.info("111111111111");
+//        final ObjectDto objectDto = mpObjectService.buildObjectDto(objectId);
+        final JsonResult jsonResult = JsonResult.Success("成功");
+        log.info(JSONObject.toJSONString(jsonResult));
+        final JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
+        log.info(JSONObject.toJSONString(jsonPageResult));
+
     }
 
     /**
@@ -158,10 +161,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             queryDataMp.setParams(spaceParams);
             jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryDataMp);
             if (!jsonPageResult.getSuccess()) {
-                return JsonPageResult.getFail("调用中台接口失败");
+                log.error("调用中台接口失败");
+                return jsonPageResult;
             }
             if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-                return JsonPageResult.getSuccess("调用中台结果为空");
+                log.error("调用中台接口结果为空");
+                return jsonPageResult;
             }
             List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
             relationDetailVos = basicRelationService.object2RelationDetailVo(list);
@@ -316,24 +321,25 @@ public class BasicRelationController extends BaseController<BasicRelation> {
      * @return
      */
     @RequestMapping("/groupByRelCode")
-    public JsonPageResult groupByRelCode(@RequestParam String projectId) {
+    public JsonResult groupByRelCode(@RequestParam String projectId) {
+        final JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationCountVo> data = basicRelationService.groupByRelCode(projectId);
         JsonResult jsonResult = spaceClient.getRelationNum(projectId);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonResult));
-        if (jsonResult.getSuccess() && !ObjectUtils.isEmpty(jsonResult.getData())) {
-            List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
-            for (Map<String, Object> map : list) {
-                RelationCountVo relationCountVo = new RelationCountVo();
-                relationCountVo.setRelCode(map.get("relCode").toString());
-                Integer number = Integer.valueOf(map.get("number").toString());
-                relationCountVo.setCount(number);
-                data.add(relationCountVo);
-            }
+        if (!jsonResult.getSuccess()) {
+            return result.setData(data).setMessage("调用中台接口失败");
         }
-        JsonPageResult result = new JsonPageResult();
-        result.setData(data);
-        result.setShow(false);
-        return result;
+        if (ObjectUtils.isEmpty(jsonResult.getData())) {
+            return result.setData(data).setMessage("调用中台接口结果为空");
+        }
+        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
+        for (Map<String, Object> map : list) {
+            RelationCountVo relationCountVo = new RelationCountVo();
+            relationCountVo.setRelCode(map.get("relCode").toString());
+            Integer number = Integer.valueOf(map.get("number").toString());
+            relationCountVo.setCount(number);
+            data.add(relationCountVo);
+        }
+        return result.setData(data);
     }
 
     @RequestMapping({"/exportExcelByProjectIdAndRelCode"})
@@ -360,6 +366,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     @RequestMapping({"/listRelationByProjectId"})
     public JsonResult<RelationDto> listRelationByProjectId(@RequestParam String projectId) throws Exception {
+        JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationDto> data = new ArrayList<>();
         final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId));
         for (BasicRelation basicRelation : list) {
@@ -372,11 +379,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
-            return JsonResult.Success();
+            return result.setMessage("调用中台接口失败").setData(data);
         }
         if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
             log.error("调用中台接口结果为空");
-            return JsonResult.Success();
+            return result.setMessage("调用中台接口结果为空").setData(data);
         }
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         for (Map<String, String> relation : dataList) {

@@ -51,12 +51,12 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
         mapFrom.put("jdProjectId", projectId);
         final JsonResult jsonResult = spaceClient.getSpaceByJdId(mapFrom);
         if (!jsonResult.getSuccess()) {
-            log.info("调用中台接口失败：{}", jsonResult.getSuccess());
+            log.info("调用中台接口失败");
             return null;
         }
         JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonResult.getData()));
         if (ObjectUtils.isEmpty(jsonObject)) {
-            log.error("调用中台列表接口结果为空");
+            log.error("调用中台接口结果为空");
             return null;
         }
         final JSONObject info = jsonObject.getJSONObject("infos");
