@@ -84,8 +84,19 @@ public class InfoPointController extends BaseController<InfoPoint> {
         return jsonResult;
     }
 
-    @RequestMapping({"/test"})
-    public void test(String code, String name, String type, String dataType, String dataSource) throws Exception {
+    /**
+     * 为每一种设备类型新增点位
+     * 如：批量新增采集器
+     *
+     * @param code
+     * @param name
+     * @param type
+     * @param dataType
+     * @param dataSource
+     * @throws Exception
+     */
+    @RequestMapping({"/addInfoPoint"})
+    public void addInfoPoint(String code, String name, String type, String dataType, String dataSource) throws Exception {
         List<InfoPoint> list = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().groupBy(InfoPoint::getClassCode));
         for (InfoPoint infoPoint : list) {
             InfoPoint infoPoint1 = new InfoPoint();
@@ -123,15 +134,6 @@ public class InfoPointController extends BaseController<InfoPoint> {
         System.out.println(JSONObject.toJSONString(list));
     }
 
-    @RequestMapping({"/test2"})
-    public void test2() throws Exception {
-        InfoPoint infoPoint = new InfoPoint();
-        infoPoint.setClassCode("AHU");
-        infoPoint.setProjectId("AHU");
-        infoPoint.setProjectId(null);
-        List<InfoPoint> list = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().setEntity(infoPoint).eq(InfoPoint::getProjectId, "123"));
-        log.info(String.valueOf(list.size()));
-    }
 
 }
 

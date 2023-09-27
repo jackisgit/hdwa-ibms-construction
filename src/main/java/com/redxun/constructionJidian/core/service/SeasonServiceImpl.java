@@ -50,21 +50,23 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
         Map<String, String> mapFrom = new HashMap<>();
         mapFrom.put("jdProjectId", projectId);
         final JsonResult jsonResult = spaceClient.getSpaceByJdId(mapFrom);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
+            log.info("调用中台接口失败：{}", jsonResult.getSuccess());
             return null;
         }
         JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonResult.getData()));
         if (ObjectUtils.isEmpty(jsonObject)) {
+            log.error("调用中台列表接口结果为空");
             return null;
         }
         final JSONObject info = jsonObject.getJSONObject("infos");
-        if (!info.isEmpty()) {
-            String climateZone = info.getString("climateZone");
-            final List<Season> list = list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
-            return list;
+        if (info.isEmpty()) {
+            log.error("info为空");
+            return null;
         }
-        return null;
+        String climateZone = info.getString("climateZone");
+        final List<Season> list = list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
+        return list;
     }
 
 }

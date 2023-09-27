@@ -3,10 +3,8 @@ package com.redxun.constructionJidian.core.dto;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
-import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import java.util.List;
 
 /**
  * 日期：2022/9/8
@@ -18,79 +16,79 @@ import java.util.List;
 @Data
 @Accessors(chain = true)
 public class ParamDto {
-        /**
-         * 含义：实施平台项目id
-         * 示例："Pj3101150010"
-         */
-        @NotNull(message = "实施平台项目ID(projectId)不能为空")
-        String projectId;
-        /**
-         * 含义：实施平台设备id
-         * 示例："Eq4403070003690b368ad33b4babb9aca139fbd998ee"
-         */
-        @NotNull(message = "实施平台设备ID(eqId)不能为空")
-        String eqId;
+    /**
+     * 含义：实施平台项目id
+     * 示例："Pj3101150010"
+     */
+    @NotNull(message = "实施平台项目ID(projectId)不能为空")
+    String projectId;
+    /**
+     * 含义：实施平台设备id
+     * 示例："Eq4403070003690b368ad33b4babb9aca139fbd998ee"
+     */
+    @NotNull(message = "实施平台设备ID(eqId)不能为空")
+    String eqId;
 
-        /**
-         * 含义：实施平台参数id
-         * 示例：1
-         */
-        @NotNull(message = "实施平台参数ID(paramId)不能为空")
-        Integer paramId;
+    /**
+     * 含义：实施平台参数id
+     * 示例：1
+     */
+    @NotNull(message = "实施平台参数ID(paramId)不能为空")
+    Integer paramId;
 
-        /**
-         * 含义：参数名称
-         * 示例："室内步行街总人数"
-         */
-        @NotBlank(message = "子系统参数名称(paramName)不能为空")
-        String paramName;
+    /**
+     * 含义：参数名称
+     * 示例："室内步行街总人数"
+     */
+    @NotBlank(message = "子系统参数名称(paramName)不能为空")
+    String paramName;
 
-        /**
-         * 含义：外部参数id
-         * 示例："BACnetIP3.Channel_1.800.BV3"
-         */
-        @NotBlank(message = "子系统参数ID(outParamId)不能为空")
-        String outParamId;
+    /**
+     * 含义：外部参数id
+     * 示例："BACnetIP3.Channel_1.800.BV3"
+     */
+    @NotBlank(message = "子系统参数ID(outParamId)不能为空")
+    String outParamId;
 
-        /**
-         * 含义：是否需要计算(1计算0不计算)
-         * 示例：1
-         */
-        Integer ifCalc;
+    /**
+     * 含义：是否需要计算(1计算0不计算)
+     * 示例：1
+     */
+    Integer ifCalc;
 
-        /**
-         * 含义：计算公式
-         * 示例："*1000"
-         */
-        String formula;
+    /**
+     * 含义：计算公式
+     * 示例："*1000"
+     */
+    String formula;
 
-        /**
-         * 含义：值
-         * 示例：12.33
-         */
-        Double value;
+    /**
+     * 含义：值
+     * 示例：12.33
+     */
+    String value;
 
-        /**
-         * 含义：数据更新时间
-         * 示例："2021-01-01 00:00:00"
-         */
-        String updateTime;
+    /**
+     * 含义：数据更新时间
+     * 示例："2021-01-01 00:00:00"
+     */
+    String updateTime;
 
-        /**
-         * 含义：实施平台采集器编码
-         * 示例："KL"
-         */
-        @NotBlank(message = "实施平台采集器编码(collectCode)不能为空")
-        String collectCode;
+    /**
+     * 含义：实施平台采集器编码
+     * 示例："KL"
+     */
+    @NotBlank(message = "实施平台采集器编码(collectCode)不能为空")
+    String collectCode;
 
-        /*
-         * 状态语句
-         */
-        String opratorStatusString;
+    /*
+     * 状态语句
+     */
+    String opratorStatusString;
 
-        /**
-         * 控制语句
-         */
-        String opratorControlString;
+    /**
+     * 控制语句
+     */
+    String opratorControlString;
 
 }

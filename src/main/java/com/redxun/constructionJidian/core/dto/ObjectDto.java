@@ -9,6 +9,16 @@ import lombok.Data;
  */
 @Data
 public class ObjectDto {
-    private String objName;
+    /**
+     * 名称
+     */
+    private String localName;
+    /**
+     * 类型
+     */
     private String objType;
+    /**
+     * 项目id
+     */
+    private String projectId;
 }

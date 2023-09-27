@@ -30,12 +30,10 @@ public class BasicObjectParamVo extends BasicObjectParam {
     /**
      * 功能号（信息点表）
      */
-    @Excel(name = "功能号", orderNum = "4", width = 25)
     private String infoPointGnh;
     /**
      * 下拉框选项（信息点表）
      */
-    @Excel(name = "下拉框选项", orderNum = "5", width = 25)
     private String dataSource;
 
     /**

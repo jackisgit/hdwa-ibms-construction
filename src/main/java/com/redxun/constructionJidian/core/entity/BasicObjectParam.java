@@ -37,7 +37,7 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     /**
      * 主键
      */
-    @Excel(name = "主键id", orderNum = "6", width = 25)
+    @Excel(name = "对象点位id", orderNum = "6", width = 25)
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
     /**
@@ -45,17 +45,19 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "INFO_POINT_ID_")
     @Excel(name = "点位id", orderNum = "6", width = 25)
+    @NotBlank(message = "请选择点位")
     private String infoPointId;
     /**
      * 信息点id
      */
     @TableField(value = "PROJECT_ID_")
+    @NotBlank(message = "请选择项目")
     private String projectId;
     /**
      * 采集器编号，如果为空则向上查找。点位→(设备→)系统
      */
     @TableField(value = "COLLECTOR_CODE_")
-    @Excel(name = "采集器类型", orderNum = "7", width = 25)
+    @Excel(name = "采集器编号", orderNum = "7", width = 25)
     private String collectorCode;
     /**
      * 创建人名称

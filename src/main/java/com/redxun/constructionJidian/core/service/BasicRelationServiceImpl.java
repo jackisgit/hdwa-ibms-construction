@@ -14,7 +14,6 @@ import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
-import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationCountVo;
@@ -48,7 +47,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     private SpaceClient spaceClient;
 
     @Autowired
-    private BasicSystemServiceImpl basicSystemService;
+    private MpObjectServiceImpl mpObjectService;
 
     @Override
     public BaseDao<BasicRelation> getRepository() {
@@ -90,11 +89,16 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         map.put("jdProjectId", projectId);
         map.put("type", relCode);
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
-        if (jsonPageResult.getSuccess() && ObjectUtils.isNotEmpty(jsonPageResult.getData())) {
-            List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
-            data.addAll(object2RelationDetailVo(dataList));
+        if (!jsonPageResult.getSuccess()) {
+            log.error("调用中台接口失败");
+            return data;
         }
+        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
+            log.error("调用中台接口结果为空");
+            return data;
+        }
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+        data.addAll(object2RelationDetailVo(dataList));
         return data;
     }
 
@@ -188,15 +192,15 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         //如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
         final String objFrom = basicRelation.getObjFrom();
         final String objTo = basicRelation.getObjTo();
-        ObjectDto objFromDto = buildObjectDto(objFrom);
         String fromName = null, fromType = null, toName = null, toType = null;
+        ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom);
         if (ObjectUtils.isNotEmpty(objFromDto)) {
-            fromName = objFromDto.getObjName();
+            fromName = objFromDto.getLocalName();
             fromType = objFromDto.getObjType();
         }
-        ObjectDto objToDto = buildObjectDto(objTo);
+        ObjectDto objToDto = mpObjectService.buildObjectDto(objTo);
         if (ObjectUtils.isNotEmpty(objToDto)) {
-            toName = objToDto.getObjName();
+            toName = objToDto.getLocalName();
             toType = objToDto.getObjType();
         }
         RelationDetailVo relationDetailVo = RelationDetailVo
@@ -204,36 +208,10 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         return relationDetailVo;
     }
 
-    /**
-     * 构建buildObjectDto
-     *
-     * @param objectId
-     * @return
-     */
-    public ObjectDto buildObjectDto(String objectId) {
-        ObjectDto objectDto = null;
-        if (objectId.startsWith("Sy")) {
-            final BasicSystem basicSystem = basicSystemService.getById(objectId);
-            if (ObjectUtils.isEmpty(basicSystem)) {
-                return null;
-            }
-            objectDto = new ObjectDto();
-            objectDto.setObjName(basicSystem.getLocalName());
-            objectDto.setObjType("system");
-        } else {
-            final JsonResult jsonResult = spaceClient.getByIds(objectId);
-            if (jsonResult.getSuccess() && ObjectUtils.isNotEmpty(jsonResult.getData())) {
-                List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
-                objectDto = new ObjectDto();
-                objectDto.setObjName(mapList.get(0).get("localName").toString());
-                objectDto.setObjType(mapList.get(0).get("objType").toString());
-            }
-        }
-        return objectDto;
-    }
 
     /**
      * 根据对象id获取系统
+     *
      * @param objectId
      * @return
      */

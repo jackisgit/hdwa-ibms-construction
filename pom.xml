@@ -39,7 +39,6 @@
         <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-common-core</artifactId>
-
         </dependency>
         <dependency>
             <groupId>com.redxun</groupId>
@@ -49,6 +48,15 @@
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-common-api</artifactId>
             <version>6.7.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.redxun</groupId>
+            <artifactId>jpaas-web-spring-boot-starter</artifactId>
+
+        </dependency>
+        <dependency>
+            <groupId>com.redxun</groupId>
+            <artifactId>jpaas-common-dto</artifactId>
         </dependency>
         <dependency>
             <groupId>com.redxun</groupId>
@@ -74,12 +82,6 @@
         <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-db-spring-boot-starter</artifactId>
-
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-freemarker</artifactId>
         </dependency>
         <dependency>
             <groupId>com.redxun</groupId>
@@ -96,15 +98,23 @@
             <artifactId>jpaas-swagger2-spring-boot-starter</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.security.oauth</groupId>
-            <artifactId>spring-security-oauth2</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-auth-client-spring-boot-starter</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.redxun</groupId>
+            <artifactId>jpaas-job-spring-boot-starter</artifactId>
+        </dependency>
 
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-freemarker</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.security.oauth</groupId>
+            <artifactId>spring-security-oauth2</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -134,16 +144,6 @@
             <groupId>org.springframework.social</groupId>
             <artifactId>spring-social-security</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.redxun</groupId>
-            <artifactId>jpaas-web-spring-boot-starter</artifactId>
-
-        </dependency>
-        <dependency>
-            <groupId>com.redxun</groupId>
-            <artifactId>jpaas-common-dto</artifactId>
-        </dependency>
-
 
         <dependency>
             <groupId>io.seata</groupId>
@@ -187,11 +187,6 @@
             <groupId>org.activiti</groupId>
             <artifactId>activiti-engine</artifactId>
 
-        </dependency>
-
-        <dependency>
-            <groupId>com.redxun</groupId>
-            <artifactId>jpaas-job-spring-boot-starter</artifactId>
         </dependency>
 
         <!-- easypoi 核销包 -->

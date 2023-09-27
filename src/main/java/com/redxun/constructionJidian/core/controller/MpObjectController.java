@@ -1,6 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.alibaba.fastjson.JSONObject;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
@@ -13,12 +13,16 @@ import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author 孙率众
@@ -38,6 +42,9 @@ public class MpObjectController {
 
     @Autowired
     InfoPointServiceImpl infoPointService;
+
+    @Resource(name = "iepcKafkaTemplate")
+    private KafkaTemplate iepcKafkaTemplate;
 
     /**
      * 查询列表
@@ -66,6 +73,7 @@ public class MpObjectController {
 
     /**
      * 统计数量
+     *
      * @param projectId
      * @return
      * @throws Exception
@@ -143,16 +151,18 @@ public class MpObjectController {
 
     /**
      * 同步dmp
+     *
      * @param projectId
      * @return
      * @throws Exception
      */
     @RequestMapping({"/syncDmp"})
-    public JsonResult syncDmp(@RequestParam String projectId) throws Exception {
-        // todo 发送kafka消息
+    public JsonResult syncDmp(@RequestParam String projectId) {
+        Map<String, String> map = new HashMap<>();
+        map.put("projectId", projectId);
+        iepcKafkaTemplate.send("buildToDmp", JSONObject.toJSONString(map));
         return JsonResult.Success("同步成功");
     }
-
 
 
 }

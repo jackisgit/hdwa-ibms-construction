@@ -123,7 +123,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      * @return
      */
     @Override
-    @PostMapping({"del"})
+    @PostMapping({"/del"})
     public JsonResult del(@RequestParam("ids") String ids) {
         if (StringUtils.isEmpty(ids)) {
             return new JsonResult(false, "参数不能为空");

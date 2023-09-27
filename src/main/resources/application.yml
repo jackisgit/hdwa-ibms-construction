@@ -111,5 +111,3 @@ spring:
       discovery:
         metadata:
           developer: ray
-    stream:
-      default-binder: kafka

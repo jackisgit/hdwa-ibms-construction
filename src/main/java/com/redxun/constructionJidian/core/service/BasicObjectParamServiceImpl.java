@@ -12,6 +12,7 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
+import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.ParamDto;
 import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
@@ -21,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
@@ -60,8 +62,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Autowired
     private SpaceClient spaceClient;
 
+    @Resource(name = "iepcKafkaTemplate")
+    private KafkaTemplate<String, String> iepcKafkaTemplate;
+
     @Autowired
     private ConstructionMappingServiceImpl constructionMappingService;
+
+    @Autowired
+    private MpObjectServiceImpl mpObjectService;
 
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
@@ -94,11 +102,11 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             if (StringUtils.isEmpty(basicObjectParam.getId())) {
                 basicObjectParam.setId(IdGenerator.getIdStr());
             }
-            if (StringUtils.isEmpty(basicObjectParamVo.getProjectId())) {
-                basicObjectParam.setProjectId(projectId);
-            }
+            final ObjectDto objectDto = mpObjectService.buildObjectDto(basicObjectParam.getObjectId());
+            basicObjectParam.setProjectId(objectDto.getProjectId());
             try {
                 saveOrUpdate(basicObjectParam);
+                buildParamDtoAndSend(basicObjectParam, false);
                 successIndex++;
             } catch (Exception e) {
                 log.error("保存数据失败", e);
@@ -134,12 +142,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             jsonPageResult = basicSystemService.list(queryData, false);
         } else {
             jsonPageResult = spaceClient.getSpacePage(queryData);
-            log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         }
         if (!jsonPageResult.getSuccess()) {
+            log.error("调用失败");
             return;
         }
         if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+            log.error("调用结果为空");
             return;
         }
         List list = jsonPageResult.getResult().getData();
@@ -250,7 +259,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      *
      * @param projectId
      */
-    public void syncAll(String projectId, String classCode) {
+    public void syncObjectParam(String projectId, String classCode) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", "1");
@@ -258,12 +267,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             params.put("classCode", classCode);
         }
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
+            log.error("调用中台接口失败");
             return;
         }
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         if (CollectionUtils.isEmpty(dataList)) {
+            log.error("调用中台接口结果为空");
             return;
         }
         for (Map<String, String> map : dataList) {
@@ -276,11 +286,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      *
      * @param projectId
      */
-    public void syncSystemAll(String projectId, String classCode) {
+    public void syncSystemParam(String projectId, String classCode) {
         BasicSystem basicSystemParam = new BasicSystem();
         basicSystemParam.setStatus(0);
         basicSystemParam.setProjectId(projectId);
-        basicSystemParam.setClassCode(classCode);
+        if (StringUtils.isNotBlank(classCode)) {
+            basicSystemParam.setClassCode(classCode);
+        }
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
                 .setEntity(basicSystemParam).select(BasicSystem::getId));
         for (BasicSystem basicSystem : basicSystems) {
@@ -310,21 +322,38 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return;
         }
         for (BasicObjectParam basicObjectParam : basicObjectParams) {
-            ParamDto param = new ParamDto();
-            BeanUtils.copyProperties(basicObjectParam, param);
-            param.setEqId(basicObjectParam.getObjectId());
-            param.setCollectCode(basicObjectParam.getCollectorCode());
-            param.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
-            param.setOpratorControlString(basicObjectParam.getOperatorControl());
-            param.setOpratorStatusString(basicObjectParam.getOperatorStatus());
-            final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
-            param.setParamId(Integer.valueOf(infoPoint.getGnh()));
-            param.setParamName(infoPoint.getCode());
-            final String jsonString = JSONObject.toJSONString(param);
-            log.info("同步数据：{}", jsonString);
-            String topic = param.getProjectId() + "_iepc_sync";
-            // todo 发送kafka消息
+            buildParamDtoAndSend(basicObjectParam, false);
         }
+    }
+
+    /**
+     * 构建点位和发送消息队列
+     *
+     * @param basicObjectParam
+     * @param delFlag          1删除，2保存
+     */
+    public void buildParamDtoAndSend(BasicObjectParam basicObjectParam, boolean delFlag) {
+        String topic;
+        String value;
+        ParamDto paramDto = new ParamDto();
+        BeanUtils.copyProperties(basicObjectParam, paramDto);
+        paramDto.setEqId(basicObjectParam.getObjectId());
+        paramDto.setCollectCode(basicObjectParam.getCollectorCode());
+        final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
+        paramDto.setParamId(Integer.valueOf(infoPoint.getGnh()));
+        final ObjectDto objectDto = mpObjectService.buildObjectDto(basicObjectParam.getObjectId());
+        if (delFlag) {
+            topic = objectDto.getProjectId() + "_iepc_del";
+        } else {
+            paramDto.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
+            paramDto.setValue(basicObjectParam.getReading());
+            paramDto.setOpratorControlString(basicObjectParam.getOperatorControl());
+            paramDto.setOpratorStatusString(basicObjectParam.getOperatorStatus());
+            paramDto.setParamName(infoPoint.getCode());
+            topic = objectDto.getProjectId() + "_iepc_sync";
+        }
+        value = JSONObject.toJSONString(paramDto);
+        iepcKafkaTemplate.send(topic, value);
     }
 
 }

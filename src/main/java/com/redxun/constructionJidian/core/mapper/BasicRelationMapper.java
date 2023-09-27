@@ -27,6 +27,7 @@ public interface BasicRelationMapper extends BaseDao<BasicRelation> {
 
     /**
      * 根据对象id获取系统
+     *
      * @param objectId
      * @return
      */
