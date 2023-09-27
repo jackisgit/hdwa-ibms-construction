@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/constructionJidian/core/sysUserProject")
 @Api(tags = "用户和角色关系表")
-@ClassDefine(title = "用户和角色关系表", alias = "sysUserProjectController", path = "/constructionJidian/core/sysUserProject", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "用户和角色关系表", alias = "sysUserProjectController", path = "/constructionJidian/core/sysUserProject", packages = "core", packageName = "项目构建-机电")
 public class sysUserProjectController extends BaseController<sysUserProject> {
 
     @Autowired

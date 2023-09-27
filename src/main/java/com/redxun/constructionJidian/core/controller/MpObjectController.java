@@ -31,7 +31,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/constructionJidian/core/basicObject")
 @Api(tags = "中台对象实例表")
-@ClassDefine(title = "对象实例表", alias = "BasicObjectController", path = "/constructionJidian/core/basicObject", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "对象实例表", alias = "BasicObjectController", path = "/constructionJidian/core/basicObject", packages = "core", packageName = "项目构建-机电")
 public class MpObjectController {
 
     @Autowired

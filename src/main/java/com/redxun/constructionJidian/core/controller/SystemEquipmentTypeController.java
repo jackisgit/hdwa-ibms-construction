@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/constructionJidian/core/systemEquipmentType")
 @Api(tags = "系统与设备类型")
-@ClassDefine(title = "系统与设备类型", alias = "SystemEquipmentTypeController", path = "/constructionJidian/core/systemEquipmentType", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "系统与设备类型", alias = "SystemEquipmentTypeController", path = "/constructionJidian/core/systemEquipmentType", packages = "core", packageName = "项目构建-机电")
 public class SystemEquipmentTypeController extends BaseController<SystemEquipmentType> {
 
     @Autowired

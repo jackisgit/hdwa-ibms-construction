@@ -23,7 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/constructionJidian/core/nestConfig")
 @Api(tags = "嵌套页面管理")
-@ClassDefine(title = "嵌套页面管理", alias = "NestConfigController", path = "/constructionJidian/core/nestConfig", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "嵌套页面管理", alias = "NestConfigController", path = "/constructionJidian/core/nestConfig", packages = "core", packageName = "项目构建-机电")
 public class NestConfigController extends BaseController<NestConfig> {
 
     @Autowired

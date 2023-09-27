@@ -22,7 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/constructionJidian/core/season")
 @Api(tags = "季节设定")
-@ClassDefine(title = "季节设定", alias = "SeasonController", path = "/constructionJidian/core/season", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "季节设定", alias = "SeasonController", path = "/constructionJidian/core/season", packages = "core", packageName = "项目构建-机电")
 public class SeasonController extends BaseController<Season> {
 
     @Autowired

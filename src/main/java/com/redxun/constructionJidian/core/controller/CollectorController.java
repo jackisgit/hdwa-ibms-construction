@@ -24,7 +24,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/constructionJidian/core/collector")
 @Api(tags = "采集器管理")
-@ClassDefine(title = "采集器管理", alias = "CollectorController", path = "/constructionJidian/core/collector", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "采集器管理", alias = "CollectorController", path = "/constructionJidian/core/collector", packages = "core", packageName = "项目构建-机电")
 public class CollectorController extends BaseController<Collector> {
 
     @Autowired

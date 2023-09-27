@@ -24,7 +24,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/constructionJidian/core/subsystemOverviewComponent")
 @Api(tags = "子系统概览组件配置")
-@ClassDefine(title = "子系统概览组件配置", alias = "SubsystemOverviewComponentController", path = "/constructionJidian/core/subsystemOverviewComponent", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "子系统概览组件配置", alias = "SubsystemOverviewComponentController", path = "/constructionJidian/core/subsystemOverviewComponent", packages = "core", packageName = "项目构建-机电")
 public class SubsystemOverviewComponentController extends BaseController<SubsystemOverviewComponent> {
 
     @Autowired

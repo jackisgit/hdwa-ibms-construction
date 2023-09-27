@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/constructionJidian/core/subsystemOverview")
 @Api(tags = "子系统概览")
-@ClassDefine(title = "子系统概览", alias = "SubsystemOverviewController", path = "/constructionJidian/core/subsystemOverview", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "子系统概览", alias = "SubsystemOverviewController", path = "/constructionJidian/core/subsystemOverview", packages = "core", packageName = "项目构建-机电")
 public class SubsystemOverviewController extends BaseController<SubsystemOverview> {
 
     @Autowired

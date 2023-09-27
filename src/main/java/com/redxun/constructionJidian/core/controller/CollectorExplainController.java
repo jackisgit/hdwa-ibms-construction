@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/constructionJidian/core/collectorExplain")
 @Api(tags = "采集器说明")
-@ClassDefine(title = "采集器说明", alias = "CollectorExplainController", path = "/constructionJidian/core/collectorExplain", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "采集器说明", alias = "CollectorExplainController", path = "/constructionJidian/core/collectorExplain", packages = "core", packageName = "项目构建-机电")
 public class CollectorExplainController extends BaseController<CollectorExplain> {
 
     @Autowired

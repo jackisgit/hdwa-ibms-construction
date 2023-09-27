@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/constructionJidian/core/photo")
 @Api(tags = "图片管理")
-@ClassDefine(title = "图片管理", alias = "PhotoController", path = "/constructionJidian/core/photo", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "图片管理", alias = "PhotoController", path = "/constructionJidian/core/photo", packages = "core", packageName = "项目构建-机电")
 public class PhotoController extends BaseController<Photo> {
 
     @Autowired

@@ -1,9 +1,12 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.annotation.MethodDefine;
+import com.redxun.common.annotation.ParamDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
@@ -12,15 +15,19 @@ import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
+import com.redxun.log.annotation.AuditLog;
+import com.redxun.log.model.Audit;
 import com.redxun.log.model.LogContext;
 import com.redxun.log.util.EntityUtil;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,7 +46,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/constructionJidian/core/basicObjectParam")
 @Api(tags = "对象点位（系统、空间、设备）")
-@ClassDefine(title = "对象点位（系统、空间、设备）", alias = "BasicObjectParamController", path = "/constructionJidian/core/basicObjectParam", packages = "core", packageName = "子系统名称")
+@ClassDefine(title = "对象点位（系统、空间、设备）", alias = "BasicObjectParamController", path = "/constructionJidian/core/basicObjectParam", packages = "core", packageName = "项目构建-机电")
 public class BasicObjectParamController extends BaseController<BasicObjectParam> {
 
     @Autowired
@@ -108,10 +115,22 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
      * @throws Exception
      */
     @Override
+    @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(
+                    title = "实体数据JSON",
+                    varName = "entity"
+            )}
+    )
+    @ApiOperation(value = "保存数据", notes = "根据提交的业务JSON数据保存业务数据记录")
+    @AuditLog(operation = "保存数据")
     @PostMapping({"/save"})
     public JsonResult save(@Validated @ApiParam @RequestBody BasicObjectParam entity, BindingResult validResult) throws Exception {
         if (validResult.hasErrors()) {
-            return JsonResult.Fail("参数校验失败");
+            final List<ObjectError> objectErrors = validResult.getAllErrors();
+            String msg = "";
+            for (int i = 0; i < objectErrors.size(); i++) {
+                msg += objectErrors.get(i).getDefaultMessage() + ";";
+            }
+            return JsonResult.Fail(msg);
         }
         JsonResult result;
         Serializable pkId = entity.getPkId();
@@ -164,6 +183,14 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
      * @param ids 1,2
      * @return
      */
+    @MethodDefine(title = "删除记录", path = "/del", method = HttpMethodConstants.POST,
+            params = {@ParamDefine(
+                    title = "实体主键ID",
+                    varName = "ids"
+            )}
+    )
+    @ApiOperation(value = "ID删除记录", notes = "根据主键ID删除记录,parameters is {ids:'1,2'}")
+    @AuditLog(operation = "删除记录")
     @Override
     @PostMapping({"/del"})
     public JsonResult del(@RequestParam("ids") String ids) {
