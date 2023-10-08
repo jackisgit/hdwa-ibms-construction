@@ -57,150 +57,127 @@
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
         SELECT t.*
         FROM w_info_point t
-        LEFT JOIN (SELECT CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        RIGHT JOIN (SELECT ID_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
         FROM w_info_point where 1=1
-        <if test="classCode !=null and classCode  !=''">
-            AND CLASS_CODE_ = #{classCode}
-        </if>
         <if test="projectId !=null and projectId !=''">
             AND PROJECT_ID_ IN ('0', #{projectId})
         </if>
-        GROUP BY CODE_) t2 ON t.CODE_ = t2.CODE_
-        WHERE t.PROJECT_ID_ = t2.PROJECT_ID_
-        <if test="projectId !=null and projectId !=''">
-            AND t.PROJECT_ID_ IN ('0', #{projectId})
-        </if>
         <if test="classCode !=null and classCode  !=''">
-            AND t.CLASS_CODE_ = #{classCode}
+            AND CLASS_CODE_ = #{classCode}
         </if>
         <if test="code !=null and code !=''">
-            AND t.CODE_ = #{code}
+            AND CODE_ = #{code}
         </if>
         <if test="name !=null and name !=''">
-            AND t.NAME_ like "%"#{name}"%"
+            AND NAME_ like "%"#{name}"%"
         </if>
         <if test="type !=null and type !=''">
-            AND t.TYPE_ = #{type}
+            AND TYPE_ = #{type}
         </if>
         <if test="constructionShow !=null and constructionShow !=''">
-            AND t.CONSTRUCTION_SHOW_ = #{constructionShow}
+            AND CONSTRUCTION_SHOW_ = #{constructionShow}
         </if>
         <if test="dmp !=null and dmp !=''">
-            AND t.DMP_ = #{dmp}
+            AND DMP_ = #{dmp}
         </if>
         <if test="huiyunShow !=null and huiyunShow !=''">
-            AND t.HUIYUN_SHOW_ = #{huiyunShow}
+            AND HUIYUN_SHOW_ = #{huiyunShow}
         </if>
         <if test="huiyunBatchControlShow !=null and huiyunBatchControlShow !=''">
-            AND t.HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
+            AND HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
         </if>
-
         <if test="classCodes !=null and classCodes.size >0">
-            AND t.CLASS_CODE_ in
+            AND CLASS_CODE_ in
             <foreach collection="classCodes" item="classCode" separator="," open="(" close=")">
                 #{classCode}
             </foreach>
         </if>
+        GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
+
     </select>
 
     <select id="queryIdByInfoPointDto" resultType="java.lang.String"
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
         SELECT t.ID_ id
         FROM w_info_point t
-        LEFT JOIN (SELECT CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        RIGHT JOIN (SELECT ID_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
         FROM w_info_point where 1=1
-        <if test="classCode !=null and classCode  !=''">
-            AND CLASS_CODE_ = #{classCode}
-        </if>
         <if test="projectId !=null and projectId !=''">
             AND PROJECT_ID_ IN ('0', #{projectId})
         </if>
-        GROUP BY CODE_) t2 ON t.CODE_ = t2.CODE_
-        WHERE t.PROJECT_ID_ = t2.PROJECT_ID_
-        <if test="projectId !=null and projectId !=''">
-            AND t.PROJECT_ID_ IN ('0', #{projectId})
-        </if>
         <if test="classCode !=null and classCode  !=''">
-            AND t.CLASS_CODE_ = #{classCode}
+            AND CLASS_CODE_ = #{classCode}
         </if>
         <if test="code !=null and code !=''">
-            AND t.CODE_ = #{code}
+            AND CODE_ = #{code}
         </if>
         <if test="name !=null and name !=''">
-            AND t.NAME_ like "%"#{name}"%"
+            AND NAME_ like "%"#{name}"%"
         </if>
         <if test="type !=null and type !=''">
-            AND t.TYPE_ = #{type}
+            AND TYPE_ = #{type}
         </if>
         <if test="constructionShow !=null and constructionShow !=''">
-            AND t.CONSTRUCTION_SHOW_ = #{constructionShow}
+            AND CONSTRUCTION_SHOW_ = #{constructionShow}
         </if>
         <if test="dmp !=null and dmp !=''">
-            AND t.DMP_ = #{dmp}
+            AND DMP_ = #{dmp}
         </if>
         <if test="huiyunShow !=null and huiyunShow !=''">
-            AND t.HUIYUN_SHOW_ = #{huiyunShow}
+            AND HUIYUN_SHOW_ = #{huiyunShow}
         </if>
         <if test="huiyunBatchControlShow !=null and huiyunBatchControlShow !=''">
-            AND t.HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
+            AND HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
         </if>
-
         <if test="classCodes !=null and classCodes.size >0">
-            AND t.CLASS_CODE_ in
+            AND CLASS_CODE_ in
             <foreach collection="classCodes" item="classCode" separator="," open="(" close=")">
                 #{classCode}
             </foreach>
         </if>
+        GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
     </select>
 
     <select id="countByInfoPointDto" resultType="int"
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
         SELECT count(*)
         FROM w_info_point t
-        LEFT JOIN (SELECT CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        RIGHT JOIN (SELECT ID_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
         FROM w_info_point where 1=1
-        <if test="classCode !=null and classCode  !=''">
-            AND CLASS_CODE_ = #{classCode}
-        </if>
         <if test="projectId !=null and projectId !=''">
             AND PROJECT_ID_ IN ('0', #{projectId})
         </if>
-        GROUP BY CODE_) t2 ON t.CODE_ = t2.CODE_
-        WHERE t.PROJECT_ID_ = t2.PROJECT_ID_
-        <if test="projectId !=null and projectId !=''">
-            AND t.PROJECT_ID_ IN ('0', #{projectId})
-        </if>
         <if test="classCode !=null and classCode  !=''">
-            AND t.CLASS_CODE_ = #{classCode}
+            AND CLASS_CODE_ = #{classCode}
         </if>
         <if test="code !=null and code !=''">
-            AND t.CODE_ = #{code}
+            AND CODE_ = #{code}
         </if>
         <if test="name !=null and name !=''">
-            AND t.NAME_ like "%"#{name}"%"
+            AND NAME_ like "%"#{name}"%"
         </if>
         <if test="type !=null and type !=''">
-            AND t.TYPE_ = #{type}
+            AND TYPE_ = #{type}
         </if>
         <if test="constructionShow !=null and constructionShow !=''">
-            AND t.CONSTRUCTION_SHOW_ = #{constructionShow}
+            AND CONSTRUCTION_SHOW_ = #{constructionShow}
         </if>
         <if test="dmp !=null and dmp !=''">
-            AND t.DMP_ = #{dmp}
+            AND DMP_ = #{dmp}
         </if>
         <if test="huiyunShow !=null and huiyunShow !=''">
-            AND t.HUIYUN_SHOW_ = #{huiyunShow}
+            AND HUIYUN_SHOW_ = #{huiyunShow}
         </if>
         <if test="huiyunBatchControlShow !=null and huiyunBatchControlShow !=''">
-            AND t.HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
+            AND HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
         </if>
-
         <if test="classCodes !=null and classCodes.size >0">
-            AND t.CLASS_CODE_ in
+            AND CLASS_CODE_ in
             <foreach collection="classCodes" item="classCode" separator="," open="(" close=")">
                 #{classCode}
             </foreach>
         </if>
+        GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
     </select>
 
 </mapper>

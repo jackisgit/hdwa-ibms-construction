@@ -1,7 +1,9 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.service.ConstructionMappingServiceImpl;
 import com.redxun.web.controller.BaseController;
@@ -10,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @author 孙率众
@@ -33,6 +37,14 @@ public class ConstructionMappingController extends BaseController<ConstructionMa
     @Override
     public String getComment() {
         return "项目构建映射";
+    }
+
+    @RequestMapping({"/getAllGroupByClassCode"})
+    public JsonResult getAllGroupByClassCode() throws Exception {
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
+                new LambdaQueryWrapper<ConstructionMapping>().groupBy(ConstructionMapping::getClassCode)
+        );
+        return JsonResult.Success("成功").setData(constructionMappings).setShow(false);
     }
 
 }
