@@ -40,10 +40,10 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
     @Resource
     private BasicSystemMapper basicSystemMapper;
 
-    @Autowired
+    @Resource
     private SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
 
-    @Autowired
+    @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
 
     @Override

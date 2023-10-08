@@ -25,7 +25,7 @@ import java.util.List;
 @ClassDefine(title = "季节设定", alias = "SeasonController", path = "/constructionJidian/core/season", packages = "core", packageName = "项目构建-机电")
 public class SeasonController extends BaseController<Season> {
 
-    @Autowired
+    @Resource
     SeasonServiceImpl seasonService;
 
     @Override

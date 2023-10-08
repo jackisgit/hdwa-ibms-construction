@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ClassDefine(title = "子系统概览", alias = "SubsystemOverviewController", path = "/constructionJidian/core/subsystemOverview", packages = "core", packageName = "项目构建-机电")
 public class SubsystemOverviewController extends BaseController<SubsystemOverview> {
 
-    @Autowired
+    @Resource
     SubsystemOverviewServiceImpl subsystemOverviewService;
 
 

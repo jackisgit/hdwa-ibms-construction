@@ -34,7 +34,7 @@ import java.util.Map;
 @Service
 public class PhotoServiceImpl extends SuperServiceImpl<PhotoMapper, Photo> implements BaseService<Photo> {
 
-    @Autowired
+    @Resource
     SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
 
     @Resource

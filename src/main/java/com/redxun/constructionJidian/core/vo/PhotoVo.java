@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 @Data
 public class PhotoVo extends Photo {
 
-    @Autowired
+    @Resource
     SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
 
     /**

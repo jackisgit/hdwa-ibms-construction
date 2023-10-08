@@ -44,7 +44,7 @@ import java.util.UUID;
 @ClassDefine(title = "系统表", alias = "BasicSystemController", path = "/constructionJidian/core/basicSystem", packages = "core", packageName = "项目构建-机电")
 public class BasicSystemController extends BaseController<BasicSystem> {
 
-    @Autowired
+    @Resource
     BasicSystemServiceImpl basicSystemService;
 
 

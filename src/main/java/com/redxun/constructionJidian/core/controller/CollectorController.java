@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -27,7 +28,7 @@ import java.util.List;
 @ClassDefine(title = "采集器管理", alias = "CollectorController", path = "/constructionJidian/core/collector", packages = "core", packageName = "项目构建-机电")
 public class CollectorController extends BaseController<Collector> {
 
-    @Autowired
+    @Resource
     CollectorServiceImpl collectorService;
 
     @Override

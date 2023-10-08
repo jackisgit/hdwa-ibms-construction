@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @ClassDefine(title = "用户和角色关系表", alias = "sysUserOrgController", path = "/constructionJidian/core/sysUserOrg", packages = "core", packageName = "项目构建-机电")
 public class sysUserOrgController extends BaseController<sysUserOrg> {
 
-    @Autowired
+    @Resource
     sysUserOrgServiceImpl sysUserOrgService;
 
 

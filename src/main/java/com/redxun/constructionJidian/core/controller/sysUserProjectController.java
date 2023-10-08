@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @ClassDefine(title = "用户和角色关系表", alias = "sysUserProjectController", path = "/constructionJidian/core/sysUserProject", packages = "core", packageName = "项目构建-机电")
 public class sysUserProjectController extends BaseController<sysUserProject> {
 
-    @Autowired
+    @Resource
     sysUserProjectServiceImpl sysUserProjectService;
 
 

@@ -32,10 +32,10 @@ import java.util.Map;
 @ClassDefine(title = "信息点定义表", alias = "InfoPointController", path = "/constructionJidian/core/infoPoint", packages = "core", packageName = "项目构建-机电")
 public class InfoPointController extends BaseController<InfoPoint> {
 
-    @Autowired
+    @Resource
     InfoPointServiceImpl infoPointService;
 
-    @Autowired
+    @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
 
     @Override

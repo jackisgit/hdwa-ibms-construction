@@ -26,7 +26,7 @@ import java.util.List;
 @ClassDefine(title = "嵌套页面管理", alias = "NestConfigController", path = "/constructionJidian/core/nestConfig", packages = "core", packageName = "项目构建-机电")
 public class NestConfigController extends BaseController<NestConfig> {
 
-    @Autowired
+    @Resource
     NestConfigServiceImpl nestConfigService;
 
 

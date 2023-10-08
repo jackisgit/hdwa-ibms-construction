@@ -30,10 +30,10 @@ import org.springframework.web.bind.annotation.RestController;
 @ClassDefine(title = "图片管理", alias = "PhotoController", path = "/constructionJidian/core/photo", packages = "core", packageName = "项目构建-机电")
 public class PhotoController extends BaseController<Photo> {
 
-    @Autowired
+    @Resource
     PhotoServiceImpl photoService;
 
-    @Autowired
+    @Resource
     SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
 
 

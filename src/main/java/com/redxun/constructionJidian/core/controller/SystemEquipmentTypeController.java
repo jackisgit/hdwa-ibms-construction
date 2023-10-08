@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ClassDefine(title = "系统与设备类型", alias = "SystemEquipmentTypeController", path = "/constructionJidian/core/systemEquipmentType", packages = "core", packageName = "项目构建-机电")
 public class SystemEquipmentTypeController extends BaseController<SystemEquipmentType> {
 
-    @Autowired
+    @Resource
     SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
 
 

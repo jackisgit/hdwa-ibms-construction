@@ -47,28 +47,28 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Resource
     private BasicObjectParamMapper basicObjectParamMapper;
 
-    @Autowired
+    @Resource
     private InfoPointServiceImpl infoPointService;
 
-    @Autowired
+    @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
 
-    @Autowired
+    @Resource
     private CollectorServiceImpl collectorService;
 
-    @Autowired
+    @Resource
     private BasicSystemServiceImpl basicSystemService;
 
-    @Autowired
+    @Resource
     private SpaceClient spaceClient;
 
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate<String, String> iepcKafkaTemplate;
 
-    @Autowired
+    @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
 
-    @Autowired
+    @Resource
     private MpObjectServiceImpl mpObjectService;
 
     @Override

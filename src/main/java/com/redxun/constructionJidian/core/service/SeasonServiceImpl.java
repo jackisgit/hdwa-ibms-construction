@@ -31,7 +31,7 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
     @Resource
     private SeasonMapper seasonMapper;
 
-    @Autowired
+    @Resource
     private SpaceClient spaceClient;
 
     @Override

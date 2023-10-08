@@ -25,7 +25,7 @@ import java.util.List;
 @ClassDefine(title = "项目构建映射", alias = "ConstructionMappingController", path = "/constructionJidian/core/constructionMapping", packages = "core", packageName = "项目构建-机电")
 public class ConstructionMappingController extends BaseController<ConstructionMapping> {
 
-    @Autowired
+    @Resource
     ConstructionMappingServiceImpl constructionMappingService;
 
 

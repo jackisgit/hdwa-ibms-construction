@@ -39,7 +39,7 @@ public class XkzxdmpKafkaConfig {
      */
     @Bean
     public KafkaTemplate<String, String> xkzxdmpKafkaTemplate(
-            @Autowired @Qualifier("xkzxdmpKafkaProperties") KafkaProperties xkzxdmpKafkaProperties) {
+            @Resource @Qualifier("xkzxdmpKafkaProperties") KafkaProperties xkzxdmpKafkaProperties) {
         return new KafkaTemplate<>(xkzxdmpProducerFactory(xkzxdmpKafkaProperties));
     }
 
@@ -51,7 +51,7 @@ public class XkzxdmpKafkaConfig {
      */
     @Bean("xkzxdmpKafkaListenerContainerFactory")
     public KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<Integer, String>>
-    xkzxdmpKafkaListenerContainerFactory(@Autowired @Qualifier("xkzxdmpKafkaProperties") KafkaProperties xkzxdmpKafkaProperties) {
+    xkzxdmpKafkaListenerContainerFactory(@Resource @Qualifier("xkzxdmpKafkaProperties") KafkaProperties xkzxdmpKafkaProperties) {
         ConcurrentKafkaListenerContainerFactory<Integer, String> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(xkzxdmpConsumerFactory(xkzxdmpKafkaProperties));

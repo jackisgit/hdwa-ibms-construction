@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class EquipmentPushJobSync extends IJobHandler {
 
-    @Autowired
+    @Resource
     private MpObjectServiceImpl basicObjectService;
 
     @XxlJob("syncEquipment")

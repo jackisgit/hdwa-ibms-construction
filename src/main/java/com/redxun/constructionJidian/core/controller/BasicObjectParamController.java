@@ -49,7 +49,7 @@ import java.util.List;
 @ClassDefine(title = "对象点位（系统、空间、设备）", alias = "BasicObjectParamController", path = "/constructionJidian/core/basicObjectParam", packages = "core", packageName = "项目构建-机电")
 public class BasicObjectParamController extends BaseController<BasicObjectParam> {
 
-    @Autowired
+    @Resource
     BasicObjectParamServiceImpl basicObjectParamService;
 
     @Resource(name = "xkzxdmpKafkaTemplate")

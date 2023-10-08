@@ -82,12 +82,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         listTo.add(RelationModel.SY2EQ.getRelCode());
     }
 
-    @Autowired
+    @Resource
     BasicRelationServiceImpl basicRelationService;
-    @Autowired
+    @Resource
     SpaceClient spaceClient;
 
-    @Autowired
+    @Resource
     private MpObjectServiceImpl mpObjectService;
 
     @Override

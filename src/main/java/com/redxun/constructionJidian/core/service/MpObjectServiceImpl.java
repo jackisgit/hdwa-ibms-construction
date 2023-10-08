@@ -42,21 +42,21 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class MpObjectServiceImpl {
 
-    @Autowired
+    @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
-    @Autowired
+    @Resource
     private SpaceClient spaceClient;
-    @Autowired
+    @Resource
     private SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
-    @Autowired
+    @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
-    @Autowired
+    @Resource
     private BasicSystemServiceImpl basicSystemService;
-    @Autowired
+    @Resource
     private InfoPointServiceImpl infoPointService;
-    @Autowired
+    @Resource
     private BasicRelationServiceImpl basicRelationService;
-    @Autowired
+    @Resource
     private RedisTemplate redisTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;

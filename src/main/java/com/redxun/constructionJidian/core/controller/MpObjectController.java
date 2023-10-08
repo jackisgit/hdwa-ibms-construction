@@ -34,13 +34,13 @@ import java.util.Map;
 @ClassDefine(title = "对象实例表", alias = "BasicObjectController", path = "/constructionJidian/core/basicObject", packages = "core", packageName = "项目构建-机电")
 public class MpObjectController {
 
-    @Autowired
+    @Resource
     MpObjectServiceImpl basicObjectService;
 
-    @Autowired
+    @Resource
     BasicObjectParamServiceImpl basicObjectParamService;
 
-    @Autowired
+    @Resource
     InfoPointServiceImpl infoPointService;
 
     @Resource(name = "iepcKafkaTemplate")

@@ -43,10 +43,10 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     @Resource
     private BasicRelationMapper basicRelationMapper;
 
-    @Autowired
+    @Resource
     private SpaceClient spaceClient;
 
-    @Autowired
+    @Resource
     private MpObjectServiceImpl mpObjectService;
 
     @Override
