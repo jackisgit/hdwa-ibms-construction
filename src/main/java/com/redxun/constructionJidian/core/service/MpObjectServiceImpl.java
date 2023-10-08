@@ -235,10 +235,6 @@ public class MpObjectServiceImpl {
             }
         }
         jsonPageResult.getResult().setData(list);
-        Map<String, Object> map = new HashMap<>();
-        // todo 调用中台 获取全部数量
-        map.put("allCount", 1000);
-        jsonPageResult.getResult().setSummaryMap(map);
         return jsonPageResult;
     }
 
@@ -250,7 +246,7 @@ public class MpObjectServiceImpl {
 //    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
 //        final Map<String, String> queryDataParams = queryData.getParams();
 //        String jdProjectId = queryDataParams.get("jdProjectId");
-//        String objectType = queryDataParams.get("objectType");
+//        String objectType = queryDataParams.get("objType");
 //        String classCode = queryDataParams.get("classCode");
 //        String localId = queryDataParams.get("localId");
 //        String localName = queryDataParams.get("localName");
@@ -405,7 +401,7 @@ public class MpObjectServiceImpl {
     public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
         final Map<String, String> queryDataParams = queryData.getParams();
         String jdProjectIdParam = queryDataParams.get("jdProjectId");
-        String objectTypeParam = queryDataParams.get("objectType");
+        String objTypeParam = queryDataParams.get("objType");
         String classCodeParam = queryDataParams.get("classCode");
         String localIdParam = queryDataParams.get("localId");
         String localNameParam = queryDataParams.get("localName");
@@ -414,7 +410,7 @@ public class MpObjectServiceImpl {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", jdProjectIdParam);
         params.put("tenantId", "1");
-        params.put("objType", objectTypeParam);
+        params.put("objType", objTypeParam);
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
         params.put("localName", localNameParam);
@@ -499,10 +495,6 @@ public class MpObjectServiceImpl {
         JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
         JsonPage jsonPage = new JsonPage(
                 Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
-        Map<String, Object> map = new HashMap<>();
-        // todo 调用中台 获取全部数量
-        map.put("allCount", 1000);
-        jsonPage.setSummaryMap(map);
         jsonPageResultReturn.setResult(jsonPage);
         return jsonPageResultReturn;
     }
@@ -614,6 +606,9 @@ public class MpObjectServiceImpl {
         return objectInfoPointListVo;
     }
 
+    /**
+     * 获取项目列表
+     */
     public void listProject() {
         // todo 获取项目列表
     }

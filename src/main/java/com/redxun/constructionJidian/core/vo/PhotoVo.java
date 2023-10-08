@@ -1,10 +1,8 @@
 package com.redxun.constructionJidian.core.vo;
 
 import com.redxun.constructionJidian.core.entity.Photo;
-import com.redxun.constructionJidian.core.service.SystemEquipmentTypeServiceImpl;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 图片管理Vo
@@ -13,9 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 @Data
 public class PhotoVo extends Photo {
-
-    @Resource
-    SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
 
     /**
      * 编码名称

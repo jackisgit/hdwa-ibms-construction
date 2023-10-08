@@ -80,6 +80,7 @@ public class MpObjectController {
      */
     @RequestMapping({"/count"})
     public JsonResult count(String projectId) throws Exception {
+        // todo 调用中台 获取全部数量
         return JsonResult.Success("查询成功").setData(1000).setShow(false);
     }
 
