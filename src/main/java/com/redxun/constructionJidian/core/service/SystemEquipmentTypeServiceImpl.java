@@ -1,6 +1,7 @@
 package com.redxun.constructionJidian.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.redxun.api.feign.ObjectClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
@@ -14,9 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -31,6 +30,8 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     private InfoPointServiceImpl infoPointService;
     @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
+    @Resource
+    private ObjectClient objectClient;
 
     @Override
     public BaseDao<SystemEquipmentType> getRepository() {
@@ -66,10 +67,8 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             OverviewVo overviewVo = new OverviewVo();
             overviewVo.setName(systemEquipmentType.getName());
-            //todo 查询中台设备数量
-            final int equipmentAll = new Random().nextInt(11) + 20;
-            //todo 查询中台已描点数量
-            final int equipmentDotted = new Random().nextInt(11) + 10;
+            final Integer equipmentAll = countObject(projectId, "equipment,snap,guard", null, null);
+            final Integer equipmentDotted = countObject(projectId, "equipment,snap,guard", null, "1");
             //todo 取redis中，系统是否在线
             int online = 1;
             //todo 查询是dmp但是没有采集到数据的点位
@@ -109,6 +108,29 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
             data.add(overviewVo);
         }
         return result.setData(data);
+    }
+
+    /**
+     * 调用中台获取对象数量
+     *
+     * @param projectId
+     * @param objectType
+     * @param classCode
+     * @param tracingPointStatus
+     * @return
+     */
+    private Integer countObject(String projectId, String objectType, String classCode, String tracingPointStatus) {
+        Map<String, String> param = new HashMap<>();
+        param.put("jdProjectId", projectId);
+        param.put("objType", objectType);
+        param.put("classCode", classCode);
+        param.put("tracingPointStatus", tracingPointStatus);
+        final JsonResult jsonResult = objectClient.queryObjectNum(param);
+        if (!jsonResult.getSuccess()) {
+            log.error("调用中台接口失败");
+            return 0;
+        }
+        return (Integer) jsonResult.getData();
     }
 
 

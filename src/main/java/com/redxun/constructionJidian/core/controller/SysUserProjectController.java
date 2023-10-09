@@ -4,12 +4,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
-import com.redxun.constructionJidian.core.entity.sysUserProject;
-import com.redxun.constructionJidian.core.service.sysUserProjectServiceImpl;
+import com.redxun.constructionJidian.core.entity.SysUserProject;
+import com.redxun.constructionJidian.core.service.SysUserProjectServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,11 +21,11 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/constructionJidian/core/sysUserProject")
 @Api(tags = "用户和角色关系表")
-@ClassDefine(title = "用户和角色关系表", alias = "sysUserProjectController", path = "/constructionJidian/core/sysUserProject", packages = "core", packageName = "项目构建-机电")
-public class sysUserProjectController extends BaseController<sysUserProject> {
+@ClassDefine(title = "用户和角色关系表", alias = "sysUserProjectController", path = "/constructionJidian/core/SysUserProject", packages = "core", packageName = "项目构建-机电")
+public class SysUserProjectController extends BaseController<SysUserProject> {
 
     @Resource
-    sysUserProjectServiceImpl sysUserProjectService;
+    SysUserProjectServiceImpl sysUserProjectService;
 
 
     @Override
@@ -41,9 +40,9 @@ public class sysUserProjectController extends BaseController<sysUserProject> {
 
     @RequestMapping("/getProjectIdsByUserId")
     public JsonResult getProjectIdsByUserId(@RequestParam String userId) {
-        List<sysUserProject> list = sysUserProjectService.list(new LambdaQueryWrapper<sysUserProject>()
-                .eq(sysUserProject::getUserId, userId).select(sysUserProject::getProjectId));
-        List<String> projectIds = list.stream().map(sysUserProject::getProjectId).collect(Collectors.toList());
+        List<SysUserProject> list = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
+                .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
+        List<String> projectIds = list.stream().map(SysUserProject::getProjectId).collect(Collectors.toList());
         return JsonResult.Success("查询成功").setData(projectIds);
     }
 }

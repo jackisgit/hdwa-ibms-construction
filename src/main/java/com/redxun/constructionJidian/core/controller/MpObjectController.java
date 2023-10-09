@@ -1,18 +1,16 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.redxun.api.feign.ObjectClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
-import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -37,14 +35,16 @@ public class MpObjectController {
     @Resource
     MpObjectServiceImpl basicObjectService;
 
-    @Resource
-    BasicObjectParamServiceImpl basicObjectParamService;
-
-    @Resource
-    InfoPointServiceImpl infoPointService;
-
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
+
+    @Resource
+    private ObjectClient objectClient;
+
+    @RequestMapping("/test")
+    public void test() {
+        basicObjectService.syncEquipmentLedger();
+    }
 
     /**
      * 查询列表
@@ -74,14 +74,12 @@ public class MpObjectController {
     /**
      * 统计数量
      *
-     * @param projectId
      * @return
      * @throws Exception
      */
     @RequestMapping({"/count"})
-    public JsonResult count(String projectId) throws Exception {
-        // todo 调用中台 获取全部数量
-        return JsonResult.Success("查询成功").setData(1000).setShow(false);
+    public JsonResult count(@RequestBody Map<String, String> param) throws Exception {
+        return objectClient.queryObjectNum(param);
     }
 
     /**
@@ -166,8 +164,8 @@ public class MpObjectController {
     }
 
     @RequestMapping({"/syncEquipmentLedger"})
-    public void syncEquipmentLedger(@RequestParam("projectId") String projectId) {
-        basicObjectService.syncEquipmentLedger(projectId);
+    public void syncEquipmentLedger() {
+        basicObjectService.syncEquipmentLedger();
     }
 
 }

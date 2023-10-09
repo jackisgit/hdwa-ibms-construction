@@ -2,7 +2,7 @@
  * <pre>
  *
  * 描述：用户和角色关系表实体类定义
- * 表:w_sys_user_org
+ * 表:w_sys_user_project
  * 作者：孙率众
  * 邮箱:
  * 日期:2023-09-19 08:30:17
@@ -25,11 +25,11 @@ import lombok.experimental.Accessors;
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_sys_user_org")
-public class sysUserOrg extends BaseExtEntity<java.lang.String> {
+@TableName(value = "w_sys_user_project")
+public class SysUserProject extends BaseExtEntity<java.lang.String> {
 
     @JsonCreator
-    public sysUserOrg() {
+    public SysUserProject() {
     }
 
     /**
@@ -53,15 +53,15 @@ public class sysUserOrg extends BaseExtEntity<java.lang.String> {
     @TableField(value = "INST_STATUS_")
     private String instStatus;
     /**
-     * 组织机构id
-     */
-    @TableField(value = "ORG_ID_")
-    private String orgId;
-    /**
      * 父ID
      */
     @TableField(value = "PARENT_ID_")
     private String parentId;
+    /**
+     * 项目id
+     */
+    @TableField(value = "PROJECT_ID_")
+    private String projectId;
     /**
      * 外键
      */

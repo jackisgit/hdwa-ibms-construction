@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -162,7 +161,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     public List<RelationDetailVo> basicRelation2RelationDetailVo(List<BasicRelation> list) {
         List<RelationDetailVo> data = new ArrayList<>();
         for (BasicRelation basicRelation : list) {
-            data.add(getRelationDetailVo(basicRelation));
+            data.add(getRelationDetailVo(basicRelation, null));
         }
         return data;
     }
@@ -177,18 +176,22 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         List<RelationDetailVo> data = new ArrayList<>();
         for (Map<String, Object> map : list) {
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
-            data.add(getRelationDetailVo(basicRelation));
+            String relCode = null;
+            if (ObjectUtils.isNotEmpty(map.get("type"))) {
+                relCode = String.valueOf(map.get("type"));
+            }
+            data.add(getRelationDetailVo(basicRelation, relCode));
         }
         return data;
     }
 
     /**
      * 构建getRelationDetailVo
-     *
      * @param basicRelation
+     * @param relCode
      * @return
      */
-    private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation) {
+    private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation, String relCode) {
         //如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
         final String objFrom = basicRelation.getObjFrom();
         final String objTo = basicRelation.getObjTo();
@@ -205,6 +208,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         }
         RelationDetailVo relationDetailVo = RelationDetailVo
                 .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
+        if (StringUtils.isNotBlank(relCode)) {
+            relationDetailVo.setRelCode(relCode);
+        }
         return relationDetailVo;
     }
 

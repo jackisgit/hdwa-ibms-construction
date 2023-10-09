@@ -32,7 +32,6 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.validation.BindingResult;
@@ -353,7 +352,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         }
         //导出的excel的名称
         String fileName = "关系";
-        FileUtil.exportExcel(data, fileName, fileName, RelationDetailVo.class, fileName + System.currentTimeMillis() + ".xlsx", res);
+        FileUtil.exportExcel(data, fileName, fileName, RelationDetailVo.class, fileName + relCode + ".xlsx", res);
     }
 
     @RequestMapping({"/importExcel"})

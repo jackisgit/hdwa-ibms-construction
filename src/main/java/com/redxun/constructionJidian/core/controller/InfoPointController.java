@@ -49,6 +49,10 @@ public class InfoPointController extends BaseController<InfoPoint> {
         return "信息点定义表";
     }
 
+    @RequestMapping("/test")
+    public void test() throws Exception {
+        log.info("11111");
+    }
     /**
      * 获取慧云显示信息点
      *
@@ -134,6 +138,8 @@ public class InfoPointController extends BaseController<InfoPoint> {
         System.out.println("数据长度为" + list.size());
         System.out.println(JSONObject.toJSONString(list));
     }
+
+
 
 
 }

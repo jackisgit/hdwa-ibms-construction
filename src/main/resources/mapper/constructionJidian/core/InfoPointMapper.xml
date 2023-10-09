@@ -93,7 +93,7 @@
             </foreach>
         </if>
         GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
-
+        ORDER BY t.SORT_+0 ASC
     </select>
 
     <select id="queryIdByInfoPointDto" resultType="java.lang.String"

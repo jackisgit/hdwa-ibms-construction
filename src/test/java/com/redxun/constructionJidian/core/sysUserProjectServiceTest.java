@@ -3,8 +3,8 @@ package com.redxun.constructionJidian.core;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.base.search.QueryFilter;
 import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
-import com.redxun.constructionJidian.core.entity.sysUserProject;
-import com.redxun.constructionJidian.core.service.sysUserProjectServiceImpl;
+import com.redxun.constructionJidian.core.entity.SysUserProject;
+import com.redxun.constructionJidian.core.service.SysUserProjectServiceImpl;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,7 +25,7 @@ import java.util.List;
 public class sysUserProjectServiceTest {
 
     @Resource
-    sysUserProjectServiceImpl sysUserProjectService;
+    SysUserProjectServiceImpl sysUserProjectService;
 
     /**
      * 测试获取记录
@@ -33,7 +33,7 @@ public class sysUserProjectServiceTest {
     @Test
     public void testGet() {
         String id = "1001";
-        sysUserProject sysUserProject = sysUserProjectService.get(id);
+        SysUserProject sysUserProject = sysUserProjectService.get(id);
         Assert.assertNotNull(sysUserProject);
     }
 
@@ -42,7 +42,7 @@ public class sysUserProjectServiceTest {
      */
     @Test
     public void testGetAll() {
-        List<sysUserProject> list = sysUserProjectService.getAll();
+        List<SysUserProject> list = sysUserProjectService.getAll();
         Assert.assertTrue(list.size() > 0);
     }
 
@@ -53,7 +53,7 @@ public class sysUserProjectServiceTest {
     public void testQueryAll() {
         QueryFilter filter = new QueryFilter();
         filter.addQueryParam("Q_name__S_LK", "表单");
-        IPage<sysUserProject> page = sysUserProjectService.query(filter);
+        IPage<SysUserProject> page = sysUserProjectService.query(filter);
         Assert.assertTrue(page.getRecords().size() > 0);
     }
 

@@ -21,7 +21,6 @@ import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -134,13 +133,13 @@ public class MpObjectServiceImpl {
                     classCode = constructionMapping.getClassCode();
                 }
             }
-            final Map<String, Object> map = buildBasicObject(
-                    data.get("id"), data.get("jdProjectId"), classCode, objType, data.get("localId"), data.get("localName"));
+            Map<String, Object> map = new HashMap<>();
             if (!CollectionUtils.isEmpty(infos)) {
                 for (Map.Entry<String, Object> entry : infos.entrySet()) {
                     map.put(entry.getKey(), entry.getValue());
                 }
             }
+            buildBasicObject(map, data.get("id"), data.get("jdProjectId"), classCode, objType, data.get("localId"), data.get("localName"));
             final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
                     new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, data.get("id")));
             if (!CollectionUtils.isEmpty(basicObjectParams)) {
@@ -162,9 +161,9 @@ public class MpObjectServiceImpl {
                 .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0)
         );
         for (BasicSystem basicSystem : basicSystems) {
-            final Map<String, Object> map = buildBasicObject(
-                    basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(), "system",
-                    basicSystem.getLocalId(), basicSystem.getLocalName());
+            Map<String, Object> map = new HashMap<>();
+            buildBasicObject(map, basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(),
+                    "system", basicSystem.getLocalId(), basicSystem.getLocalName());
             final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
                     new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicSystem.getId()));
             if (!CollectionUtils.isEmpty(basicObjectParams)) {
@@ -196,16 +195,14 @@ public class MpObjectServiceImpl {
      * @param localName  对象名称
      * @return
      */
-    private Map<String, Object> buildBasicObject(
-            Object id, Object projectId, Object classCode, Object objectType, Object localId, Object localName) {
-        Map<String, Object> map = new HashMap<>();
+    private void buildBasicObject(Map<String, Object> map,
+                                  Object id, Object projectId, Object classCode, Object objectType, Object localId, Object localName) {
         map.put("id", id);
         map.put("projectId", projectId);
         map.put("classCode", classCode);
         map.put("objType", objectType);
         map.put("localId", localId);
         map.put("localName", localName);
-        return map;
     }
 
     /**
@@ -609,8 +606,20 @@ public class MpObjectServiceImpl {
     /**
      * 获取项目列表
      */
-    public void listProject() {
-        // todo 获取项目列表
+    public void syncEquipmentLedger() {
+        final JsonResult jsonResult = spaceClient.getJdProjectList("JD");
+        if (!jsonResult.getSuccess()) {
+            log.error("调用中台接口失败");
+        }
+        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonResult.getData();
+        if (CollectionUtils.isEmpty(dataList)) {
+            log.error("调用中台接口结果为空");
+            return;
+        }
+        for (Map<String, String> obj : dataList) {
+            syncEquipmentLedgerByProjectId(obj.get("jdProjectId"));
+        }
+
     }
 
     /**
@@ -618,7 +627,7 @@ public class MpObjectServiceImpl {
      *
      * @param projectId
      */
-    public void syncEquipmentLedger(String projectId) {
+    public void syncEquipmentLedgerByProjectId(String projectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", "1");
@@ -629,17 +638,15 @@ public class MpObjectServiceImpl {
             log.error("调用中台接口失败");
             return;
         }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         if (CollectionUtils.isEmpty(dataList)) {
             log.error("调用中台接口结果为空");
             return;
         }
-        for (Object obj : dataList) {
+        for (Map<String, String> obj : dataList) {
             // todo 拼接参数
-            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-            final MessageModelDto messageModelDto = fromModel(jsonObject.getString("localName"), jsonObject.getString("jdProjectId"), jsonObject.getString("classCode"),
-                    jsonObject.getString("classCode"), buildBatchNo(jsonObject.getString("jdProjectId")), jsonObject.getString("id"),
-                    jsonObject.getString("name"));
+            final MessageModelDto messageModelDto = fromModel(obj.get("localName"), obj.get("jdProjectId"), obj.get("classCode"),
+                    obj.get("classCode"), buildBatchNo(obj.get("jdProjectId")), obj.get("id"), obj.get("name"));
 //            final String objectId = jsonObject.getString("id");
 //            final String projectId = jsonObject.getString("jdProjectId");
 //            final String localId = jsonObject.getString("localId");

@@ -3,7 +3,7 @@ package com.redxun.constructionJidian.core.service;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.constructionJidian.core.entity.sysUserOrg;
+import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.mapper.sysUserOrgMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -16,13 +16,13 @@ import javax.annotation.Resource;
  */
 @Service
 @Slf4j
-public class sysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, sysUserOrg> implements BaseService<sysUserOrg> {
+public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, SysUserOrg> implements BaseService<SysUserOrg> {
 
     @Resource
     private sysUserOrgMapper sysUserOrgMapper;
 
     @Override
-    public BaseDao<sysUserOrg> getRepository() {
+    public BaseDao<SysUserOrg> getRepository() {
         return sysUserOrgMapper;
     }
 

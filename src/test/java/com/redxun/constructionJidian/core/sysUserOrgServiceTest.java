@@ -3,8 +3,8 @@ package com.redxun.constructionJidian.core;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.redxun.common.base.search.QueryFilter;
 import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
-import com.redxun.constructionJidian.core.entity.sysUserOrg;
-import com.redxun.constructionJidian.core.service.sysUserOrgServiceImpl;
+import com.redxun.constructionJidian.core.entity.SysUserOrg;
+import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,7 +25,7 @@ import java.util.List;
 public class sysUserOrgServiceTest {
 
     @Resource
-    sysUserOrgServiceImpl sysUserOrgService;
+    SysUserOrgServiceImpl sysUserOrgService;
 
     /**
      * 测试获取记录
@@ -33,7 +33,7 @@ public class sysUserOrgServiceTest {
     @Test
     public void testGet() {
         String id = "1001";
-        sysUserOrg sysUserOrg = sysUserOrgService.get(id);
+        SysUserOrg sysUserOrg = sysUserOrgService.get(id);
         Assert.assertNotNull(sysUserOrg);
     }
 
@@ -42,7 +42,7 @@ public class sysUserOrgServiceTest {
      */
     @Test
     public void testGetAll() {
-        List<sysUserOrg> list = sysUserOrgService.getAll();
+        List<SysUserOrg> list = sysUserOrgService.getAll();
         Assert.assertTrue(list.size() > 0);
     }
 
@@ -53,7 +53,7 @@ public class sysUserOrgServiceTest {
     public void testQueryAll() {
         QueryFilter filter = new QueryFilter();
         filter.addQueryParam("Q_name__S_LK", "表单");
-        IPage<sysUserOrg> page = sysUserOrgService.query(filter);
+        IPage<SysUserOrg> page = sysUserOrgService.query(filter);
         Assert.assertTrue(page.getRecords().size() > 0);
     }
 
