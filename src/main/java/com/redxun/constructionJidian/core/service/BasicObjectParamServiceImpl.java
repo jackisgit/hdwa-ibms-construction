@@ -305,21 +305,23 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                         reading = dataSourceDto.getName();
                     }
                 }
-            } else if ("2".equals(infoPoint.getType()) && StringUtils.isNotBlank(basicObjectParam.getOutParamId())) {
-                ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
-                projectDeviceDto.setProjectId(infoPointDto.getProjectId());
-                List<ProjectPointDto> data = new ArrayList<>();
-                ProjectPointDto projectPointDto = new ProjectPointDto();
-                projectPointDto.setObjectId(basicObjectParam.getObjectId());
-                projectPointDto.setInfoCode(basicObjectParam.getOutParamId());
-                data.add(projectPointDto);
-                projectDeviceDto.setData(data);
-                log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
-                final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
-                if (!CollectionUtils.isEmpty(projectPointDtos)) {
-                    reading = String.valueOf(projectPointDtos.get(0).getData());
-                }
             }
+            // todo 查询设备实时参数
+//            else if ("2".equals(infoPoint.getType()) && StringUtils.isNotBlank(basicObjectParam.getOutParamId())) {
+//                ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
+//                projectDeviceDto.setProjectId(infoPointDto.getProjectId());
+//                List<ProjectPointDto> data = new ArrayList<>();
+//                ProjectPointDto projectPointDto = new ProjectPointDto();
+//                projectPointDto.setObjectId(basicObjectParam.getObjectId());
+//                projectPointDto.setInfoCode(basicObjectParam.getOutParamId());
+//                data.add(projectPointDto);
+//                projectDeviceDto.setData(data);
+//                log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
+//                final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
+//                if (!CollectionUtils.isEmpty(projectPointDtos)) {
+//                    reading = String.valueOf(projectPointDtos.get(0).getData());
+//                }
+//            }
             basicObjectParamVo.setReading(reading);
             basicObjectParamVoList.add(basicObjectParamVo);
         }
@@ -412,6 +414,10 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         paramDto.setEqId(basicObjectParam.getObjectId());
         paramDto.setCollectCode(basicObjectParam.getCollectorCode());
         final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
+        if (ObjectUtils.isEmpty(infoPoint) || StringUtils.isEmpty(infoPoint.getGnh())) {
+            log.error("信息点不存在，信息点：{}", basicObjectParam.getInfoPointId());
+            return;
+        }
         paramDto.setParamId(Integer.valueOf(infoPoint.getGnh()));
         final ObjectDto objectDto = mpObjectService.buildObjectDto(basicObjectParam.getObjectId());
         if (delFlag) {

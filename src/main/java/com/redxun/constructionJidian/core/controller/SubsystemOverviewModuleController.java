@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.constructionJidian.core.dto.SubsystemOverviewModuleDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.entity.SubsystemOverview;
 import com.redxun.constructionJidian.core.entity.SubsystemOverviewModule;
@@ -15,6 +16,7 @@ import com.redxun.constructionJidian.core.service.SystemEquipmentTypeServiceImpl
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -59,24 +62,55 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         }
         final String classCode = subsystemOverview.getClassCode();
         final Integer type = subsystemOverview.getType();
-
+        List<SubsystemOverviewModuleDto> subsystemOverviewModuleDtos = new ArrayList<>();
         if (type == 1) {
             final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getParentId, classCode).eq(SystemEquipmentType::getType, "equipment"));
             for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
-
+                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, systemEquipmentType.getId(), systemEquipmentType.getClassCode(), systemEquipmentType.getName());
             }
         } else {
-            final List<InfoPoint> list1 = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().eq(InfoPoint::getClassCode, classCode));
-
+            final List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().eq(InfoPoint::getClassCode, classCode));
+            for (InfoPoint infoPoint : infoPoints) {
+                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, infoPoint.getId(), infoPoint.getClassCode(), infoPoint.getName());
+            }
         }
-
-
-        final List<SubsystemOverviewModule> list = subsystemOverviewModuleService.list(
-                new LambdaQueryWrapper<SubsystemOverviewModule>().eq(SubsystemOverviewModule::getSubsystemOverviewId, soId)
-        );
-        return JsonResult.Success().setData(list);
+        return JsonResult.Success().setData(subsystemOverviewModuleDtos);
     }
 
+    /**
+     * 组装subsystemOverviewModuleDtos
+     * @param soId
+     * @param subsystemOverviewModuleDtos
+     * @param id
+     * @param classCode2
+     * @param name
+     */
+    private void buildSubsystemOverviewModuleDtos(@RequestParam String soId, List<SubsystemOverviewModuleDto> subsystemOverviewModuleDtos, String id, String classCode2, String name) {
+        SubsystemOverviewModuleDto subsystemOverviewModuleDto = new SubsystemOverviewModuleDto();
+        subsystemOverviewModuleDto.setSubsystemOverviewId(soId);
+        subsystemOverviewModuleDto.setFkId(id);
+        subsystemOverviewModuleDto.setClassCode(classCode2);
+        subsystemOverviewModuleDto.setClassName(name);
+        buildSubsystemOverviewModuleDto(soId, id, subsystemOverviewModuleDto);
+        subsystemOverviewModuleDtos.add(subsystemOverviewModuleDto);
+    }
+
+    /**
+     * 组装SubsystemOverviewModuleDto
+     * @param soId
+     * @param fkId
+     * @param subsystemOverviewModuleDto
+     */
+    private void buildSubsystemOverviewModuleDto(String soId, String fkId, SubsystemOverviewModuleDto subsystemOverviewModuleDto) {
+        final List<SubsystemOverviewModule> subsystemOverviewModules = subsystemOverviewModuleService.list(new LambdaQueryWrapper<SubsystemOverviewModule>()
+                .eq(SubsystemOverviewModule::getSubsystemOverviewId, soId).eq(SubsystemOverviewModule::getFkId, fkId));
+        if (!CollectionUtils.isEmpty(subsystemOverviewModules)) {
+            final SubsystemOverviewModule subsystemOverviewModule = subsystemOverviewModules.get(0);
+            subsystemOverviewModuleDto.setId(subsystemOverviewModule.getId());
+            subsystemOverviewModuleDto.setName(subsystemOverviewModule.getName());
+            subsystemOverviewModuleDto.setShow(subsystemOverviewModule.getShow());
+        }
+    }
 }
 

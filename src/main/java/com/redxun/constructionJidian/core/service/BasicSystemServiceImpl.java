@@ -88,13 +88,6 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             BeanUtils.copyProperties(page, objectInfoPointListVoPage);
             objectInfoPointListVoPage.setRecords(list);
             jsonResult.setPageData(objectInfoPointListVoPage);
-            BasicSystem BasicSystemCountParams = new BasicSystem();
-            BasicSystemCountParams.setStatus(0);
-            BasicSystemCountParams.setProjectId(BasicSystemParams.getProjectId());
-            int allCount = this.count(new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemCountParams));
-            Map<String, Object> map = new HashMap<>();
-            map.put("allCount", allCount);
-            jsonResult.getResult().setSummaryMap(map);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
@@ -173,17 +166,8 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             // 结束索引
             int toIndex = pageSize * currentPage > totalRecord ? totalRecord : pageSize * currentPage;
             List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
-            JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
             JsonPage jsonPage = new JsonPage(
                     Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
-            jsonPageResultReturn.setData(jsonPage);
-
-            int allCount = this.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getStatus, 0)
-                    .eq(StringUtils.isNotEmpty(BasicSystemParams.getProjectId()), BasicSystem::getProjectId, BasicSystemParams.getProjectId())
-            );
-            Map<String, Object> map = new HashMap<>();
-            map.put("allCount", allCount);
-            jsonPage.setSummaryMap(map);
             jsonPageResult.setResult(jsonPage);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
