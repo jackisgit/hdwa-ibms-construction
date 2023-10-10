@@ -11,12 +11,13 @@ import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
+import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
+import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import com.redxun.log.annotation.AuditLog;
-import com.redxun.log.model.Audit;
 import com.redxun.log.model.LogContext;
 import com.redxun.log.util.EntityUtil;
 import com.redxun.web.controller.BaseController;
@@ -24,7 +25,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
@@ -51,6 +52,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
 
     @Resource
     BasicObjectParamServiceImpl basicObjectParamService;
+    @Resource
+    InfoPointServiceImpl infoPointService;
 
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
@@ -116,9 +119,9 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
      */
     @Override
     @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(
-                    title = "实体数据JSON",
-                    varName = "entity"
-            )}
+            title = "实体数据JSON",
+            varName = "entity"
+    )}
     )
     @ApiOperation(value = "保存数据", notes = "根据提交的业务JSON数据保存业务数据记录")
     @AuditLog(operation = "保存数据")
@@ -138,8 +141,18 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         String operation = "";
         String fieldInfo;
         try {
+            final String collectorCode = basicObjectParamService.getCollectorCode(entity);
+            if(StringUtils.isEmpty(collectorCode)){
+                JsonResult.Fail("请排查对象、所属设备、所属系统是否选择采集器");
+            }
+            entity.setCollectorCode(collectorCode);
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                final InfoPoint infoPoint = infoPointService.getById(entity.getInfoPointId());
+                if (ObjectUtils.isEmpty(infoPoint)) {
+                    JsonResult.Fail("信息点不存在");
+                }
+                infoPoint.setId(entity.getObjectId() + "-" + infoPoint.getGnh());
                 basicObjectParamService.insert(entity);
                 LogContext.put("PK", entity.getPkId());
                 LogContext.put("action", "ADD");
@@ -158,7 +171,11 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
                 operation = "更新" + this.getComment();
                 LogContext.put("operation", operation);
             }
-            basicObjectParamService.buildParamDtoAndSend(entity, false);
+            try {
+                basicObjectParamService.buildParamDtoAndSend(entity, false);
+            } catch (Exception e) {
+                log.error("同步点位异常", e);
+            }
             result = JsonResult.getSuccessResult(str);
             result.setData(entity);
         } catch (Exception e) {
@@ -208,7 +225,11 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
                 String fieldInfo = EntityUtil.getInfo(ent, false);
                 detail = detail + fieldInfo + "\r\n";
             }
-            basicObjectParamService.buildParamDtoAndSend(ent, true);
+            try {
+                basicObjectParamService.buildParamDtoAndSend(ent, true);
+            } catch (Exception e) {
+                log.error("同步点位异常", e);
+            }
         }
         basicObjectParamService.delete(ids);
         LogContext.put("detail", detail);

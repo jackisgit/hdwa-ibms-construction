@@ -13,7 +13,6 @@ import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,6 +52,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
     public void test() throws Exception {
         log.info("11111");
     }
+
     /**
      * 获取慧云显示信息点
      *
@@ -138,8 +138,6 @@ public class InfoPointController extends BaseController<InfoPoint> {
         System.out.println("数据长度为" + list.size());
         System.out.println(JSONObject.toJSONString(list));
     }
-
-
 
 
 }

@@ -13,7 +13,6 @@ import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.mapper.PhotoMapper;
 import com.redxun.constructionJidian.core.vo.PhotoVo;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;

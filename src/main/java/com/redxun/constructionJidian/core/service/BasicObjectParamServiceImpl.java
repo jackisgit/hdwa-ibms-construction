@@ -11,6 +11,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
+import com.redxun.constructionJidian.constants.RelationModel;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.ParamDto;
@@ -21,7 +22,6 @@ import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -71,9 +71,43 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Resource
     private MpObjectServiceImpl mpObjectService;
 
+    @Resource
+    private BasicRelationServiceImpl basicRelationService;
+
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
         return basicObjectParamMapper;
+    }
+
+    /**
+     * 获取采集器编码
+     *
+     * @param basicObjectParam
+     * @return
+     */
+    public String getCollectorCode(BasicObjectParam basicObjectParam) {
+        //如果自身的collectorCode不为空则取自身的
+        if (StringUtils.isNotBlank(basicObjectParam.getCollectorCode())) {
+            return basicObjectParam.getCollectorCode();
+        }
+        //如果自身的自身的collectorCode为空，则先选设备，次选系统
+        final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
+                new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicObjectParam.getObjectId()));
+        if (CollectionUtils.isEmpty(basicObjectParams)) {
+            final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
+                    .eq(BasicRelation::getRelCode, RelationModel.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId()));
+            if (CollectionUtils.isEmpty(basicRelations)) {
+                return null;
+            }
+            final List<BasicObjectParam> basicObjectParamList = basicObjectParamService.list(
+                    new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicRelations.get(0).getObjFrom()));
+            if (CollectionUtils.isEmpty(basicObjectParamList)) {
+                return null;
+            }
+            return basicObjectParamList.get(0).getCollectorCode();
+        } else {
+            return basicObjectParams.get(0).getCollectorCode();
+        }
     }
 
     /**
@@ -96,9 +130,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
 
         // 当前行索引
         int successIndex = 0;
-        BasicObjectParam basicObjectParam = new BasicObjectParam();
         for (BasicObjectParamVo basicObjectParamVo : list) {
+            BasicObjectParam basicObjectParam = new BasicObjectParam();
             BeanUtils.copyProperties(basicObjectParamVo, basicObjectParam);
+            final String collectorCode = getCollectorCode(basicObjectParam);
+            if (StringUtils.isBlank(collectorCode)) {
+                continue;
+            }
+            basicObjectParam.setCollectorCode(collectorCode);
             if (StringUtils.isEmpty(basicObjectParam.getId())) {
                 basicObjectParam.setId(IdGenerator.getIdStr());
             }
@@ -106,10 +145,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             basicObjectParam.setProjectId(objectDto.getProjectId());
             try {
                 saveOrUpdate(basicObjectParam);
-                buildParamDtoAndSend(basicObjectParam, false);
                 successIndex++;
             } catch (Exception e) {
                 log.error("保存数据失败", e);
+            }
+            try {
+                buildParamDtoAndSend(basicObjectParam, false);
+            } catch (Exception e) {
+                log.error("同步点位异常", e);
             }
         }
         // 返回提示

@@ -51,12 +51,6 @@ public class ParamDto {
     String outParamId;
 
     /**
-     * 含义：是否需要计算(1计算0不计算)
-     * 示例：1
-     */
-    Integer ifCalc;
-
-    /**
      * 含义：计算公式
      * 示例："*1000"
      */

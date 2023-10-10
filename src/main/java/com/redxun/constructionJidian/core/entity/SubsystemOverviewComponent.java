@@ -39,12 +39,12 @@ public class SubsystemOverviewComponent extends BaseExtEntity<java.lang.String> 
     private String id;
 
     /**
-     * 类型编码​
+     * 类型编码
      */
     @TableField(value = "CLASS_CODE_")
     private String classCode;
     /**
-     * 类型名称​
+     * 类型名称
      */
     @TableField(value = "CLASS_NAME_")
     private String className;
@@ -64,7 +64,7 @@ public class SubsystemOverviewComponent extends BaseExtEntity<java.lang.String> 
     @TableField(value = "INST_STATUS_")
     private String instStatus;
     /**
-     * 显示名称​
+     * 显示名称
      */
     @TableField(value = "NAME_")
     private String name;
@@ -79,12 +79,12 @@ public class SubsystemOverviewComponent extends BaseExtEntity<java.lang.String> 
     @TableField(value = "REF_ID_")
     private String refId;
     /**
-     * 是否显示​
+     * 是否显示
      */
     @TableField(value = "SHOW_")
     private Integer show;
     /**
-     * 子系统概览id​
+     * 子系统概览id
      */
     @TableField(value = "SUBSYSTEM_OVERVIEW_ID_")
     private String subsystemOverviewId;

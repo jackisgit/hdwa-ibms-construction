@@ -46,7 +46,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
         delSoAndSoc(projectId);
         //保存此项目id的记录
         saveSoAndSoc(projectId);
-        return JsonResult.Success();
+        return JsonResult.Success("初始化成功");
     }
 
     /**

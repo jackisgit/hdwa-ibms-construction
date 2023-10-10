@@ -525,12 +525,13 @@ public class MpObjectServiceImpl {
 
     /**
      * 构建buildObjectDto
+     * 如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
      *
      * @param objectId
      * @return
      */
     public ObjectDto buildObjectDto(String objectId) {
-        ObjectDto objectDto = null;
+        ObjectDto objectDto;
         if (objectId.startsWith("Sy")) {
             final BasicSystem basicSystem = basicSystemService.getById(objectId);
             if (ObjectUtils.isEmpty(basicSystem)) {
@@ -538,7 +539,10 @@ public class MpObjectServiceImpl {
             }
             objectDto = new ObjectDto();
             objectDto.setLocalName(basicSystem.getLocalName());
-            objectDto.setObjType("system");
+            String classCode = basicSystem.getClassCode();
+            final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
+            String objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
+            objectDto.setObjType(objType);
             objectDto.setProjectId(basicSystem.getProjectId());
         } else {
             final JsonResult jsonResult = spaceClient.getByIds(objectId);
@@ -550,11 +554,14 @@ public class MpObjectServiceImpl {
                 log.error("调用中台接口结果为空");
                 return null;
             }
-            List<Map<String, Object>> mapList = (List<Map<String, Object>>) jsonResult.getData();
+            List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
             objectDto = new ObjectDto();
-            objectDto.setLocalName(mapList.get(0).get("localName").toString());
-            objectDto.setObjType(mapList.get(0).get("objType").toString());
-            objectDto.setProjectId(mapList.get(0).get("jdProjectId").toString());
+            objectDto.setLocalName(mapList.get(0).get("localName"));
+            String classCode = mapList.get(0).get("classCode");
+            final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
+            String objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
+            objectDto.setObjType(objType);
+            objectDto.setProjectId(mapList.get(0).get("jdProjectId"));
         }
         return objectDto;
     }

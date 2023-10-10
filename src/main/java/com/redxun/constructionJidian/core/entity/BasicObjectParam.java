@@ -65,12 +65,6 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
     /**
-     * 是否计算
-     */
-    @Excel(name = "是否计算", orderNum = "8", width = 25)
-    @TableField(value = "IF_CALC_")
-    private Integer ifCalc;
-    /**
      * 流程实例ID
      */
     @TableField(value = "INST_ID_")

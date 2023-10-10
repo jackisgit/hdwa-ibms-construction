@@ -187,12 +187,12 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
     /**
      * 构建getRelationDetailVo
+     *
      * @param basicRelation
      * @param relCode
      * @return
      */
     private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation, String relCode) {
-        //如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
         final String objFrom = basicRelation.getObjFrom();
         final String objTo = basicRelation.getObjTo();
         String fromName = null, fromType = null, toName = null, toType = null;

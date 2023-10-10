@@ -11,7 +11,6 @@ import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.entity.SystemPhoto;
 import com.redxun.constructionJidian.core.mapper.SystemPhotoMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.context.request.RequestContextHolder;
