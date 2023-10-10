@@ -9,6 +9,9 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
+import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.core.entity.ProjectPointDto;
+import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -18,6 +21,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,9 +45,22 @@ public class MpObjectController {
     @Resource
     private ObjectClient objectClient;
 
+    @Resource
+    private DatacenterFeignClient datacenterFeignClient;
+
     @RequestMapping("/test")
-    public void test() {
-        basicObjectService.syncEquipmentLedger();
+    public JsonResult test(String projectId, String objectId, String outParamId) {
+        ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
+        projectDeviceDto.setProjectId(projectId);
+        List<ProjectPointDto> data = new ArrayList<>();
+        ProjectPointDto projectPointDto = new ProjectPointDto();
+        projectPointDto.setObjectId(objectId);
+        projectPointDto.setInfoCode(outParamId);
+        data.add(projectPointDto);
+        projectDeviceDto.setData(data);
+        log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
+        final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
+        return JsonResult.Success("成功").setData(projectPointDtos);
     }
 
     /**

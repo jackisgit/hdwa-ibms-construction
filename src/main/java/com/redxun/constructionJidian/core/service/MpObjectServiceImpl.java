@@ -459,7 +459,7 @@ public class MpObjectServiceImpl {
             if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
                 continue;
             }
-            for (BasicObjectParamVo infoPoint : basicObjectParamVoList) {
+            for (BasicObjectParamVo basicObjectParamVo : basicObjectParamVoList) {
                 ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
                 objectInfoPointVo.setBuildingName(buildingName);
                 objectInfoPointVo.setId(objectId);
@@ -467,9 +467,10 @@ public class MpObjectServiceImpl {
                 objectInfoPointVo.setFloorName(floorName);
                 objectInfoPointVo.setLocalName(localName);
                 objectInfoPointVo.setProjectId(projectId);
-                objectInfoPointVo.setInfoPoint(infoPoint);
+                objectInfoPointVo.setInfoPoint(basicObjectParamVo);
                 objectInfoPointVo.setClassCode(classCode);
                 objectInfoPointVo.setClassName(className);
+                objectInfoPointVo.setReading(basicObjectParamVo.getReading());
                 list.add(objectInfoPointVo);
             }
         }
@@ -605,7 +606,7 @@ public class MpObjectServiceImpl {
         if (ObjectUtils.isNotEmpty(systemDto)) {
             objectInfoPointListVo.setSystemName(systemDto.getLocalName());
         }
-        //对象动态态信息结束
+        //对象基础信息结束
         objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(projectId, objectInfoPointListVo.getId(), objectInfoPointListVo.getLocalName(), objectInfoPointListVo.getClassCode()));
         return objectInfoPointListVo;
     }

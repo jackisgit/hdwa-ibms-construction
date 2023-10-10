@@ -12,6 +12,7 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
 import com.redxun.constructionJidian.constants.RelationModel;
+import com.redxun.constructionJidian.core.dto.DataSourceDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.ParamDto;
@@ -19,6 +20,9 @@ import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
+import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.core.entity.ProjectPointDto;
+import com.redxun.core.feign.DatacenterFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -73,6 +77,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
 
     @Resource
     private BasicRelationServiceImpl basicRelationService;
+
+    @Resource
+    private DatacenterFeignClient datacenterFeignClient;
 
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
@@ -288,10 +295,32 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             BasicObjectParamVo basicObjectParamVo = BasicObjectParamVo.infoPoint2BasicObjectParamVo(infoPoint);
             basicObjectParamVo.setLocalName(localName);
             basicObjectParamVo.setObjectId(objectId);
-            if (!CollectionUtils.isEmpty(basicObjectParamList)) {
-                BeanUtils.copyProperties(basicObjectParamList.get(0), basicObjectParamVo);
-
+            final BasicObjectParam basicObjectParam = basicObjectParamList.get(0);
+            BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
+            String reading = null;
+            if ("1".equals(infoPoint.getType()) && !ObjectUtils.isEmpty(infoPoint.getDataSource())) {
+                List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(infoPoint.getDataSource(), DataSourceDto.class);
+                for (DataSourceDto dataSourceDto : dataSourceDtos) {
+                    if (basicObjectParam.getOutParamId().equals(dataSourceDto.getCode())) {
+                        reading = dataSourceDto.getName();
+                    }
+                }
+            } else if ("2".equals(infoPoint.getType()) && StringUtils.isNotBlank(basicObjectParam.getOutParamId())) {
+                ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
+                projectDeviceDto.setProjectId(infoPointDto.getProjectId());
+                List<ProjectPointDto> data = new ArrayList<>();
+                ProjectPointDto projectPointDto = new ProjectPointDto();
+                projectPointDto.setObjectId(basicObjectParam.getObjectId());
+                projectPointDto.setInfoCode(basicObjectParam.getOutParamId());
+                data.add(projectPointDto);
+                projectDeviceDto.setData(data);
+                log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
+                final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
+                if (!CollectionUtils.isEmpty(projectPointDtos)) {
+                    reading = String.valueOf(projectPointDtos.get(0).getData());
+                }
             }
+            basicObjectParamVo.setReading(reading);
             basicObjectParamVoList.add(basicObjectParamVo);
         }
         return basicObjectParamVoList;

@@ -50,6 +50,11 @@ public class ObjectInfoPointVo {
     private String buildingName;
 
     /**
+     * 所在建筑
+     */
+    private String reading;
+
+    /**
      * basicSystem转ObjectInfoPointVo
      *
      * @param basicSystem

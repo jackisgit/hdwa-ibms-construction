@@ -213,8 +213,14 @@
             <artifactId>easypoi-annotation</artifactId>
             <version>4.1.0</version>
         </dependency>
+        <dependency>
+            <groupId>com.hdwa</groupId>
+            <artifactId>hdwa-core-common</artifactId>
+            <version>1.0.0</version>
+        </dependency>
 
-<!--        <dependency>-->
+
+        <!--        <dependency>-->
 <!--            <groupId>com.github.yulichang</groupId>-->
 <!--            <artifactId>mybatis-plus-join</artifactId>-->
 <!--            <version>1.2.4</version>-->
