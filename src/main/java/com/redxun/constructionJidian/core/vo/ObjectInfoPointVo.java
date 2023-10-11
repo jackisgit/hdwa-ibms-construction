@@ -50,7 +50,12 @@ public class ObjectInfoPointVo {
     private String buildingName;
 
     /**
-     * 所在建筑
+     * 读数
+     */
+    private String type;
+
+    /**
+     * 读数
      */
     private String reading;
 

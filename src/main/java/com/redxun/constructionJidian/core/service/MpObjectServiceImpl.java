@@ -83,7 +83,7 @@ public class MpObjectServiceImpl {
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("查询失败");
+            jsonResult.setMessage("失败");
         }
         return jsonResult;
     }
@@ -283,7 +283,7 @@ public class MpObjectServiceImpl {
 //        allInfoPointDto.setInfoPointCode(infoPointCode);
 //        allInfoPointDto.setInfoPointName(infoPointName);
 //        final Integer countAllPoint = infoPointService.countAllPoint(allInfoPointDto);
-//        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
+//        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
 //        if (countAllPoint == 0) {
 //            return jsonPageResultReturn;
 //        }
@@ -383,7 +383,7 @@ public class MpObjectServiceImpl {
 //            toIndex = count;
 //        }
 //        List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
-//        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
+//        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
 //        JsonPage jsonPage = new JsonPage(
 //                Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(count), Long.valueOf(pageCount), pageList);
 //        jsonPageResultReturn.setResult(jsonPage);
@@ -490,7 +490,7 @@ public class MpObjectServiceImpl {
         // 结束索引
         int toIndex = pageSize * currentPage > totalRecord ? totalRecord : pageSize * currentPage;
         List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
-        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("查询成功");
+        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
         JsonPage jsonPage = new JsonPage(
                 Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
         jsonPageResultReturn.setResult(jsonPage);
@@ -607,7 +607,8 @@ public class MpObjectServiceImpl {
             objectInfoPointListVo.setSystemName(systemDto.getLocalName());
         }
         //对象基础信息结束
-        objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(projectId, objectInfoPointListVo.getId(), objectInfoPointListVo.getLocalName(), objectInfoPointListVo.getClassCode()));
+        objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(projectId,
+                objectInfoPointListVo.getId(), objectInfoPointListVo.getLocalName(), objectInfoPointListVo.getClassCode(), true));
         return objectInfoPointListVo;
     }
 

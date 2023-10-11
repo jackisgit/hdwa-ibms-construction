@@ -3,34 +3,36 @@
 <mapper namespace="com.redxun.constructionJidian.core.mapper.SysLogMapper">
 
     <resultMap id="SysLog" type="com.redxun.constructionJidian.core.entity.SysLog">
-                <id property="id" column="ID_" jdbcType="VARCHAR"/>
-                <result property="action" column="ACTION_" jdbcType="VARCHAR"/>
-                <result property="appName" column="APP_NAME_" jdbcType="VARCHAR"/>
-                <result property="busType" column="BUS_TYPE_" jdbcType="VARCHAR"/>
-                <result property="className" column="CLASS_NAME_" jdbcType="VARCHAR"/>
-                <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
-                <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
-                <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
-                <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="deleted" column="DELETED_" jdbcType="NUMERIC"/>
-                <result property="detail" column="DETAIL_" jdbcType="CLOB"/>
-                <result property="duration" column="DURATION_" jdbcType="NUMERIC"/>
-                <result property="ip" column="IP_" jdbcType="VARCHAR"/>
-                <result property="isResume" column="IS_RESUME_" jdbcType="VARCHAR"/>
-                <result property="methodName" column="METHOD_NAME_" jdbcType="VARCHAR"/>
-                <result property="module" column="MODULE_" jdbcType="VARCHAR"/>
-                <result property="operation" column="OPERATION_" jdbcType="VARCHAR"/>
-                <result property="pkValue" column="PK_VALUE_" jdbcType="VARCHAR"/>
-                <result property="subModule" column="SUB_MODULE_" jdbcType="VARCHAR"/>
-                <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
-                <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
-                <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="userName" column="USER_NAME_" jdbcType="VARCHAR"/>
+        <id property="id" column="ID_" jdbcType="VARCHAR"/>
+        <result property="action" column="ACTION_" jdbcType="VARCHAR"/>
+        <result property="appName" column="APP_NAME_" jdbcType="VARCHAR"/>
+        <result property="busType" column="BUS_TYPE_" jdbcType="VARCHAR"/>
+        <result property="className" column="CLASS_NAME_" jdbcType="VARCHAR"/>
+        <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
+        <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
+        <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
+        <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="deleted" column="DELETED_" jdbcType="NUMERIC"/>
+        <result property="detail" column="DETAIL_" jdbcType="CLOB"/>
+        <result property="duration" column="DURATION_" jdbcType="NUMERIC"/>
+        <result property="ip" column="IP_" jdbcType="VARCHAR"/>
+        <result property="isResume" column="IS_RESUME_" jdbcType="VARCHAR"/>
+        <result property="methodName" column="METHOD_NAME_" jdbcType="VARCHAR"/>
+        <result property="module" column="MODULE_" jdbcType="VARCHAR"/>
+        <result property="operation" column="OPERATION_" jdbcType="VARCHAR"/>
+        <result property="pkValue" column="PK_VALUE_" jdbcType="VARCHAR"/>
+        <result property="subModule" column="SUB_MODULE_" jdbcType="VARCHAR"/>
+        <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
+        <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="userName" column="USER_NAME_" jdbcType="VARCHAR"/>
     </resultMap>
 
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.SysLog" parameterType="java.util.Map">
-        select ACTION_,APP_NAME_,BUS_TYPE_,CLASS_NAME_,COMPANY_ID_,CREATE_BY_,CREATE_DEP_ID_,CREATE_TIME_,DELETED_,DETAIL_,DURATION_,ID_,IP_,IS_RESUME_,METHOD_NAME_,MODULE_,OPERATION_,PK_VALUE_,SUB_MODULE_,TENANT_ID_,UPDATE_BY_,UPDATE_TIME_,USER_NAME_ from sys_log
+        select
+        ACTION_,APP_NAME_,BUS_TYPE_,CLASS_NAME_,COMPANY_ID_,CREATE_BY_,CREATE_DEP_ID_,CREATE_TIME_,DELETED_,DETAIL_,DURATION_,ID_,IP_,IS_RESUME_,METHOD_NAME_,MODULE_,OPERATION_,PK_VALUE_,SUB_MODULE_,TENANT_ID_,UPDATE_BY_,UPDATE_TIME_,USER_NAME_
+        from sys_log
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
                 ${w.whereSql}
@@ -40,7 +42,7 @@
             ORDER BY ${w.orderBySql}
         </if>
         <if test="@rx.Ognl@isEmpty(w.orderBySql)">
-            ORDER BY  ID_ DESC
+            ORDER BY ID_ DESC
         </if>
     </select>
 

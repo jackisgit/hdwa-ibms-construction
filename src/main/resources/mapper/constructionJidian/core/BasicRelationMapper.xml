@@ -54,11 +54,10 @@
         group BY REL_CODE_
     </select>
     <select id="getSystemDtoByObjectId" resultType="com.redxun.constructionJidian.core.dto.SystemDto">
-        SELECT
-            bs.LOCAL_ID_ localId,bs.LOCAL_NAME_ localName
-        FROM
-            w_basic_relation br
-                LEFT JOIN w_basic_system bs ON br.OBJ_FROM_ = bs.ID_
+        SELECT bs.LOCAL_ID_   localId,
+               bs.LOCAL_NAME_ localName
+        FROM w_basic_relation br
+                 LEFT JOIN w_basic_system bs ON br.OBJ_FROM_ = bs.ID_
         WHERE br.STATUS_ = '0'
           AND br.OBJ_TO_ = #{objectId}
           AND br.REL_CODE_ = 'Sy2Eq'

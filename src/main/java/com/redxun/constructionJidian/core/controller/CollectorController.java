@@ -49,7 +49,7 @@ public class CollectorController extends BaseController<Collector> {
      */
     @RequestMapping({"/queryByProjectId"})
     public JsonResult queryByProjectId(@RequestParam String projectId) {
-        JsonResult jsonResult = JsonPageResult.Success("查询成功");
+        JsonResult jsonResult = JsonPageResult.Success("成功");
         final List<Collector> list = collectorService.list(new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, projectId));
         jsonResult.setData(list);
         jsonResult.setShow(false);

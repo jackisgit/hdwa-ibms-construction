@@ -18,7 +18,9 @@ import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.constants.RelationModel;
 import com.redxun.constructionJidian.core.dto.RelationDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
+import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.service.BasicRelationServiceImpl;
+import com.redxun.constructionJidian.core.service.ConstructionMappingServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationCountVo;
@@ -86,9 +88,10 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     BasicRelationServiceImpl basicRelationService;
     @Resource
     SpaceClient spaceClient;
-
     @Resource
     private MpObjectServiceImpl mpObjectService;
+    @Resource
+    private ConstructionMappingServiceImpl constructionMappingService;
 
     @Override
     public BaseService getBaseService() {
@@ -323,23 +326,40 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @RequestMapping("/groupByRelCode")
     public JsonResult groupByRelCode(@RequestParam String projectId) {
         final JsonResult result = JsonResult.Success("成功").setShow(false);
-        List<RelationCountVo> data = basicRelationService.groupByRelCode(projectId);
+        List<RelationCountVo> relationCountVos = basicRelationService.groupByRelCode(projectId);
         JsonResult jsonResult = spaceClient.getRelationNum(projectId);
         if (!jsonResult.getSuccess()) {
-            return result.setData(data).setMessage("调用中台接口失败");
+            return result.setData(relationCountVos).setMessage("调用中台接口失败");
         }
         if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            return result.setData(data).setMessage("调用中台接口结果为空");
+            return result.setData(relationCountVos).setMessage("调用中台接口结果为空");
         }
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
+                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getSpaceCode));
         List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
         for (Map<String, Object> map : list) {
             RelationCountVo relationCountVo = new RelationCountVo();
-            relationCountVo.setRelCode(map.get("relCode").toString());
-            Integer number = Integer.valueOf(map.get("number").toString());
+            String relCode = String.valueOf(map.get("relCode"));
+            for (ConstructionMapping constructionMapping : constructionMappings) {
+                if (relCode.contains(constructionMapping.getSpaceCode())) {
+                    relCode = relCode.replace(constructionMapping.getSpaceCode(), "Sp");
+                }
+            }
+            relationCountVo.setRelCode(relCode);
+            Integer number = (Integer) map.get("number");
             relationCountVo.setCount(number);
-            data.add(relationCountVo);
+            boolean flag = true;
+            for (RelationCountVo data : relationCountVos) {
+                if (data.getRelCode().equals(relCode)) {
+                    data.setCount(data.getCount() + number);
+                    flag = false;
+                }
+            }
+            if (flag) {
+                relationCountVos.add(relationCountVo);
+            }
         }
-        return result.setData(data);
+        return result.setData(relationCountVos);
     }
 
     @RequestMapping({"/exportExcelByProjectIdAndRelCode"})

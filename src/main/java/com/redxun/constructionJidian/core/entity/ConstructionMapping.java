@@ -54,6 +54,11 @@ public class ConstructionMapping extends BaseExtEntity<java.lang.String> {
     @TableField(value = "CONSTRUCTION_CODE_")
     private String constructionCode;
     /**
+     * 项目构建编码
+     */
+    @TableField(value = "SPACE_CODE_")
+    private String spaceCode;
+    /**
      * 外键
      */
     @TableField(value = "REF_ID_")

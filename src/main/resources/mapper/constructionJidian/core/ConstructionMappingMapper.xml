@@ -7,6 +7,7 @@
         <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
         <result property="name" column="NAME_" jdbcType="VARCHAR"/>
         <result property="constructionCode" column="CONSTRUCTION_CODE_" jdbcType="VARCHAR"/>
+        <result property="spaceCode" column="SPACE_CODE_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
         <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
         <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
@@ -27,7 +28,7 @@
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.ConstructionMapping"
             parameterType="java.util.Map">
         select
-        ID_,CLASS_CODE_,NAME_,CONSTRUCTION_CODE_,REF_ID_,PARENT_ID_,UPDATE_VERSION_,INST_ID_,INST_STATUS_,TENANT_ID_,CREATE_TIME_,CREATE_BY_,UPDATE_BY_,UPDATE_TIME_,CREATE_DEP_ID_,COMPANY_ID_,CREATE_BY_NAME,UPDATE_BY_NAME
+        ID_,CLASS_CODE_,NAME_,CONSTRUCTION_CODE_,SPACE_CODE_,REF_ID_,PARENT_ID_,UPDATE_VERSION_,INST_ID_,INST_STATUS_,TENANT_ID_,CREATE_TIME_,CREATE_BY_,UPDATE_BY_,UPDATE_TIME_,CREATE_DEP_ID_,COMPANY_ID_,CREATE_BY_NAME,UPDATE_BY_NAME
         from w_construction_mapping
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

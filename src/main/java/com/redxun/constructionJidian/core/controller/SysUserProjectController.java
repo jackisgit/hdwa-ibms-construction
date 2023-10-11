@@ -43,7 +43,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         List<SysUserProject> list = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
         List<String> projectIds = list.stream().map(SysUserProject::getProjectId).collect(Collectors.toList());
-        return JsonResult.Success("查询成功").setData(projectIds);
+        return JsonResult.Success("成功").setData(projectIds);
     }
 }
 

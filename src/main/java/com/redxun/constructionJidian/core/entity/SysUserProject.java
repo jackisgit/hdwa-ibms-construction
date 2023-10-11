@@ -63,6 +63,11 @@ public class SysUserProject extends BaseExtEntity<java.lang.String> {
     @TableField(value = "PROJECT_ID_")
     private String projectId;
     /**
+     * 项目id
+     */
+    @TableField(value = "FLAG_")
+    private String flag;
+    /**
      * 外键
      */
     @TableField(value = "REF_ID_")

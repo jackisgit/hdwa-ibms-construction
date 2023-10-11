@@ -10,7 +10,13 @@ import lombok.Data;
 @Data
 public class RelationCountVo {
 
+    /**
+     * 关系类型
+     */
     private String relCode;
 
+    /**
+     * 数量
+     */
     private Integer count;
 }

@@ -142,7 +142,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         String fieldInfo;
         try {
             final String collectorCode = basicObjectParamService.getCollectorCode(entity);
-            if(StringUtils.isEmpty(collectorCode)){
+            if (StringUtils.isEmpty(collectorCode)) {
                 JsonResult.Fail("请排查对象、所属设备、所属系统是否选择采集器");
             }
             entity.setCollectorCode(collectorCode);

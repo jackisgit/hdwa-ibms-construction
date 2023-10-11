@@ -197,7 +197,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @RequestMapping({"/count"})
     public JsonResult count(String projectId) throws Exception {
         final int count = basicSystemService.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
-        return JsonResult.Success("查询成功").setData(count).setShow(false);
+        return JsonResult.Success("成功").setData(count).setShow(false);
     }
 
     @PostMapping({"/querySwitchViews"})

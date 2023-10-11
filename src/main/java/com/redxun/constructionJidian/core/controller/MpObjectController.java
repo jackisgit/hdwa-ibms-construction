@@ -83,7 +83,7 @@ public class MpObjectController {
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("查询失败");
+            jsonResult.setMessage("失败");
         }
         return jsonResult;
     }
@@ -120,7 +120,7 @@ public class MpObjectController {
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("查询失败");
+            jsonResult.setMessage("失败");
         }
         return jsonResult;
     }
@@ -142,13 +142,13 @@ public class MpObjectController {
             long start = System.currentTimeMillis();
             List<ObjectInfoPointListVo> list = basicObjectService.getByIds(ids);
             jsonResult.setData(list);
-            jsonResult.setMessage("查询成功");
+            jsonResult.setMessage("成功");
             jsonResult.setShow(false);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("查询失败");
+            jsonResult.setMessage("失败");
         }
         return jsonResult;
     }

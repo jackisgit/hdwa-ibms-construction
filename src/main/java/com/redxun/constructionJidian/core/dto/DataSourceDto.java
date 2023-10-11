@@ -4,6 +4,7 @@ import lombok.Data;
 
 /**
  * 数据源取值范围DTO
+ *
  * @author 孙率众
  */
 @Data

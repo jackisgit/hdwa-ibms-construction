@@ -57,7 +57,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
      * @description 统计系统以及系统下设备的信息
      */
     public JsonResult getOverview(String projectId) {
-        JsonResult result = JsonResult.Success("查询成功").setShow(false);
+        JsonResult result = JsonResult.Success("成功").setShow(false);
         final List<SystemEquipmentType> systemEquipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
                 .eq(SystemEquipmentType::getType, "system").select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
         List<OverviewVo> data = new ArrayList<>();

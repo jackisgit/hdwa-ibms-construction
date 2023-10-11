@@ -235,11 +235,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * 构建参数和信息点分组（静态、动态）显示
      *
      * @param projectId
+     * @param objectId
      * @param localName
      * @param classCode
+     * @param flag
      * @return
      */
-    public Map<String, List<BasicObjectParamVo>> buildParamOrInfoPoint(String projectId, String objectId, String localName, String classCode) {
+    public Map<String, List<BasicObjectParamVo>> buildParamOrInfoPoint(String projectId, String objectId, String localName, String classCode, boolean flag) {
         Map<String, List<BasicObjectParamVo>> objectVoInfoPointVo = new HashMap<>();
         InfoPointDto infoPointDto = new InfoPointDto();
         infoPointDto.setClassCode(classCode);
@@ -253,9 +255,63 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
 
         //对象动态态信息开始
         infoPointDto.setType("2");
-        objectVoInfoPointVo.put("dynamic", buildBasicObjectParamVo(infoPointDto, objectId, localName, null));
+        List<BasicObjectParamVo> dynamicBasicObjectParamVos = buildBasicObjectParamVo(infoPointDto, objectId, localName, null);
         //对象动态信息结束
+        //开始组装reading
+        if (flag) {
+            buildReading(projectId, objectId, dynamicBasicObjectParamVos);
+        }
+        objectVoInfoPointVo.put("dynamic", dynamicBasicObjectParamVos);
+        //组合reading结束
         return objectVoInfoPointVo;
+    }
+
+    /**
+     * 构建reading
+     *
+     * @param projectId
+     * @param objectId
+     * @param dynamicBasicObjectParamVos
+     */
+    private void buildReading(String projectId, String objectId, List<BasicObjectParamVo> dynamicBasicObjectParamVos) {
+        try {
+            ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
+            projectDeviceDto.setProjectId(projectId);
+            List<ProjectPointDto> list = new ArrayList<>();
+            for (BasicObjectParamVo basicObjectParamVo : dynamicBasicObjectParamVos) {
+                final String infoPointCode = basicObjectParamVo.getInfoPointCode();
+                ProjectPointDto projectPointDto = new ProjectPointDto();
+                projectPointDto.setObjectId(objectId);
+                projectPointDto.setInfoCode(infoPointCode);
+                list.add(projectPointDto);
+            }
+            projectDeviceDto.setData(list);
+            log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
+            final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
+
+            for (BasicObjectParamVo basicObjectParamVo : dynamicBasicObjectParamVos) {
+                for (ProjectPointDto projectPointDto : projectPointDtos) {
+                    if (projectPointDto.getData() == null) {
+                        continue;
+                    }
+                    String data = String.valueOf(projectPointDto.getData());
+                    if (objectId.equals(projectPointDto.getObjectId()) && basicObjectParamVo.getInfoPointCode().equals(projectPointDto.getInfoCode())) {
+                        basicObjectParamVo.setReading(data);
+                        final String dataSource = basicObjectParamVo.getDataSource();
+                        if (!StringUtils.isEmpty(dataSource)) {
+                            List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(dataSource, DataSourceDto.class);
+                            for (DataSourceDto dataSourceDto : dataSourceDtos) {
+                                if (data.replace(".0", "").equals(dataSourceDto.getCode())) {
+                                    basicObjectParamVo.setReading(dataSourceDto.getName());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("调用findDevicePointListFeign失败", e);
+        }
     }
 
     /**
@@ -295,34 +351,18 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             BasicObjectParamVo basicObjectParamVo = BasicObjectParamVo.infoPoint2BasicObjectParamVo(infoPoint);
             basicObjectParamVo.setLocalName(localName);
             basicObjectParamVo.setObjectId(objectId);
-            final BasicObjectParam basicObjectParam = basicObjectParamList.get(0);
-            BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
-            String reading = null;
-            if ("1".equals(infoPoint.getType()) && !ObjectUtils.isEmpty(infoPoint.getDataSource())) {
-                List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(infoPoint.getDataSource(), DataSourceDto.class);
-                for (DataSourceDto dataSourceDto : dataSourceDtos) {
-                    if (basicObjectParam.getOutParamId().equals(dataSourceDto.getCode())) {
-                        reading = dataSourceDto.getName();
+            if (!CollectionUtils.isEmpty(basicObjectParamList)) {
+                final BasicObjectParam basicObjectParam = basicObjectParamList.get(0);
+                BeanUtils.copyProperties(basicObjectParam, basicObjectParamVo);
+                if ("1".equals(infoPoint.getType()) && !ObjectUtils.isEmpty(infoPoint.getDataSource())) {
+                    List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(infoPoint.getDataSource(), DataSourceDto.class);
+                    for (DataSourceDto dataSourceDto : dataSourceDtos) {
+                        if (basicObjectParam.getOutParamId().equals(dataSourceDto.getCode())) {
+                            basicObjectParamVo.setReading(dataSourceDto.getName());
+                        }
                     }
                 }
             }
-            // todo 查询设备实时参数
-//            else if ("2".equals(infoPoint.getType()) && StringUtils.isNotBlank(basicObjectParam.getOutParamId())) {
-//                ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
-//                projectDeviceDto.setProjectId(infoPointDto.getProjectId());
-//                List<ProjectPointDto> data = new ArrayList<>();
-//                ProjectPointDto projectPointDto = new ProjectPointDto();
-//                projectPointDto.setObjectId(basicObjectParam.getObjectId());
-//                projectPointDto.setInfoCode(basicObjectParam.getOutParamId());
-//                data.add(projectPointDto);
-//                projectDeviceDto.setData(data);
-//                log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
-//                final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
-//                if (!CollectionUtils.isEmpty(projectPointDtos)) {
-//                    reading = String.valueOf(projectPointDtos.get(0).getData());
-//                }
-//            }
-            basicObjectParamVo.setReading(reading);
             basicObjectParamVoList.add(basicObjectParamVo);
         }
         return basicObjectParamVoList;

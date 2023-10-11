@@ -43,7 +43,7 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
         List<SysUserOrg> list = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
         List<String> orgIds = list.stream().map(SysUserOrg::getOrgId).collect(Collectors.toList());
-        return JsonResult.Success("查询成功").setData(orgIds);
+        return JsonResult.Success("成功").setData(orgIds);
     }
 }
 

@@ -13,6 +13,7 @@
         <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
         <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
         <result property="projectId" column="PROJECT_ID_" jdbcType="VARCHAR"/>
+        <result property="flag" column="FLAG_" jdbcType="VARCHAR"/>
         <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
         <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
         <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
@@ -26,7 +27,7 @@
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.SysUserProject"
             parameterType="java.util.Map">
         select
-        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,PARENT_ID_,PROJECT_ID_,REF_ID_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,USER_ID_
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,PARENT_ID_,PROJECT_ID_,FLAG_,REF_ID_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,USER_ID_
         from w_sys_user_project
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

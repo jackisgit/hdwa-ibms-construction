@@ -18,7 +18,6 @@ import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -27,7 +26,10 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 /**
  * [系统表]业务服务类
@@ -92,7 +94,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("查询失败");
+            jsonResult.setMessage("失败");
         }
         return jsonResult;
     }
@@ -173,7 +175,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
         } catch (Exception e) {
             jsonPageResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonPageResult.setMessage("查询失败");
+            jsonPageResult.setMessage("失败");
         }
         return jsonPageResult;
     }
@@ -199,13 +201,13 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 list.add(objectInfoPointListVo);
             }
             jsonResult.setData(list);
-            jsonResult.setMessage("查询成功");
+            jsonResult.setMessage("成功");
             jsonResult.setShow(false);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("查询失败");
+            jsonResult.setMessage("失败");
         }
         return jsonResult;
 
@@ -229,7 +231,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
         }
         //对象动态态信息结束
         objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(
-                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfoPointListVo.getClassCode()));
+                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfoPointListVo.getClassCode(), true));
         return objectInfoPointListVo;
     }
 
