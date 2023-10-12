@@ -28,18 +28,12 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_system_equipment_type")
 public class SystemEquipmentType extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public SystemEquipmentType() {
-    }
-
     //主键id
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     //编码
     @TableField(value = "CLASS_CODE_")
     private String classCode;
-
     //创建人名称
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
@@ -73,7 +67,13 @@ public class SystemEquipmentType extends BaseExtEntity<java.lang.String> {
     //信科中心编码
     @TableField(value = "XKZX_CODE_")
     private String xkzxCode;
+    //采集器系统编码
+    @TableField(value = "EPC_SUBSYSTEM_")
+    private String epcSubsystem;
 
+    @JsonCreator
+    public SystemEquipmentType() {
+    }
 
     @Override
     public String getPkId() {

@@ -9,6 +9,7 @@ import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -39,7 +40,7 @@ public class SystemEquipmentTypeController extends BaseController<SystemEquipmen
 
 
     @RequestMapping({"/getOverview"})
-    public JsonResult getOverview(String projectId) throws Exception {
+    public JsonResult getOverview(@RequestParam String projectId) throws Exception {
         return systemEquipmentTypeService.getOverview(projectId);
     }
 

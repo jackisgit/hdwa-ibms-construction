@@ -87,7 +87,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
      * @param classCode2
      * @param name
      */
-    private void buildSubsystemOverviewModuleDtos(@RequestParam String soId, List<SubsystemOverviewModuleDto> subsystemOverviewModuleDtos, String id, String classCode2, String name) {
+    private void buildSubsystemOverviewModuleDtos(String soId, List<SubsystemOverviewModuleDto> subsystemOverviewModuleDtos, String id, String classCode2, String name) {
         SubsystemOverviewModuleDto subsystemOverviewModuleDto = new SubsystemOverviewModuleDto();
         subsystemOverviewModuleDto.setSubsystemOverviewId(soId);
         subsystemOverviewModuleDto.setFkId(id);

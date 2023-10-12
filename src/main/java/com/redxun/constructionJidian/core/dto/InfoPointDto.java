@@ -2,8 +2,6 @@ package com.redxun.constructionJidian.core.dto;
 
 import lombok.Data;
 
-import java.util.List;
-
 /**
  * @author 孙率众
  */
@@ -49,5 +47,5 @@ public class InfoPointDto {
     /**
      * 类型编码(in条件)
      */
-    private List<String> classCodes;
+    private String classCodes;
 }

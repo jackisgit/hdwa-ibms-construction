@@ -129,10 +129,10 @@
         <if test="huiyunBatchControlShow !=null and huiyunBatchControlShow !=''">
             AND HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
         </if>
-        <if test="classCodes !=null and classCodes.size >0">
+        <if test="classCodes !=null and classCodes !=''">
             AND CLASS_CODE_ in
-            <foreach collection="classCodes" item="classCode" separator="," open="(" close=")">
-                #{classCode}
+            <foreach item="item" index="index" collection="classCodes.split(',')" open="(" separator="," close=")">
+                #{item}
             </foreach>
         </if>
         GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
@@ -171,10 +171,10 @@
         <if test="huiyunBatchControlShow !=null and huiyunBatchControlShow !=''">
             AND HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
         </if>
-        <if test="classCodes !=null and classCodes.size >0">
+        <if test="classCodes !=null and classCodes !=''">
             AND CLASS_CODE_ in
-            <foreach collection="classCodes" item="classCode" separator="," open="(" close=")">
-                #{classCode}
+            <foreach item="item" index="index" collection="classCodes.split(',')" open="(" separator="," close=")">
+                #{item}
             </foreach>
         </if>
         GROUP BY CODE_) t2 ON t.ID_ = t2.ID_

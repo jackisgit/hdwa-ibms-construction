@@ -33,6 +33,14 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     @Resource
     private ObjectClient objectClient;
 
+    public static void main(String[] args) {
+        List<String> list = new ArrayList<>();
+        list.add("1");
+        list.add("2");
+        String collect = list.stream().map(String::valueOf).collect(Collectors.joining(","));
+        System.out.println(collect);
+    }
+
     @Override
     public BaseDao<SystemEquipmentType> getRepository() {
         return systemEquipmentTypeMapper;
@@ -67,44 +75,43 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             OverviewVo overviewVo = new OverviewVo();
             overviewVo.setName(systemEquipmentType.getName());
-            final Integer equipmentAll = countObject(projectId, "equipment,snap,guard", null, null);
-            final Integer equipmentDotted = countObject(projectId, "equipment,snap,guard", null, "1");
-            //todo 取redis中，系统是否在线
-            int online = 1;
-            //todo 查询是dmp但是没有采集到数据的点位
-            final int dmpNotNull = new Random().nextInt(20);
-            int infoPointAll;
-            int infoPointTied;
-            overviewVo.setOnline(online);
-            overviewVo.setEquipmentAll(equipmentAll);
-            overviewVo.setEquipmentDotted(equipmentDotted);
+            // todo 取redis中，在线状态开始
+            overviewVo.setOnline(1);
+            //在线状态结束
+
             final List<SystemEquipmentType> equipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getParentId, systemEquipmentType.getClassCode()).select(SystemEquipmentType::getClassCode));
             if (!CollectionUtils.isEmpty(equipmentTypes)) {
-                List<String> classCodes = equipmentTypes.stream().map(SystemEquipmentType::getClassCode).collect(Collectors.toList());
-                classCodes.add(systemEquipmentType.getClassCode());
-                InfoPointDto infoPointDto = new InfoPointDto();
-                infoPointDto.setClassCodes(classCodes);
-                infoPointDto.setProjectId(projectId);
-                infoPointDto.setDmp("1");
-                int dmpAll = infoPointService.countByInfoPointDto(infoPointDto);
-                overviewVo.setDmpAll(dmpAll);
-                overviewVo.setDmpNotNull(dmpNotNull);
-                //信息点总数
-                InfoPointDto infoPointDto1 = new InfoPointDto();
-                infoPointDto1.setClassCodes(classCodes);
-                infoPointDto1.setProjectId(projectId);
-                final List<String> ids = infoPointService.listIdByInfoPointDto(infoPointDto1);
+                //设备信息开始
+                String classCodes = equipmentTypes.stream().map(SystemEquipmentType::getClassCode).collect(Collectors.joining(","));
+                final Integer equipmentAll = countObject(projectId, "equipment", classCodes, null);
+                final Integer equipmentDotted = countObject(projectId, "equipment", classCodes, "1");
+                overviewVo.setEquipmentAll(equipmentAll);
+                overviewVo.setEquipmentDotted(equipmentDotted);
+                //设备信息结束
+
+                //点位状态开始
+                InfoPointDto infoPointDtoParam = new InfoPointDto();
+                infoPointDtoParam.setClassCodes(classCodes);
+                infoPointDtoParam.setProjectId(projectId);
+                final List<String> ids = infoPointService.listIdByInfoPointDto(infoPointDtoParam);
                 if (!CollectionUtils.isEmpty(ids)) {
-                    infoPointAll = ids.size();
+                    int infoPointAll = ids.size();
                     overviewVo.setInfoPointAll(infoPointAll * equipmentAll);
-                    infoPointTied = basicObjectParamService.count(new LambdaQueryWrapper<BasicObjectParam>()
+                    int infoPointTied = basicObjectParamService.count(new LambdaQueryWrapper<BasicObjectParam>()
                             .eq(BasicObjectParam::getProjectId, projectId).in(BasicObjectParam::getInfoPointId, ids));
                     overviewVo.setInfoPointTied(infoPointTied);
                 }
+                //点位状态结束
+
+                //DMP数据开始
+                infoPointDtoParam.setDmp("1");
+                int dmpAll = infoPointService.countByInfoPointDto(infoPointDtoParam);
+                overviewVo.setDmpAll(dmpAll);
+                // todo 查询是dmp但是没有采集到数据的点位
+                overviewVo.setDmpNotNull(new Random().nextInt(20));
+                //DMP数据结束
             }
-
-
             data.add(overviewVo);
         }
         return result.setData(data);

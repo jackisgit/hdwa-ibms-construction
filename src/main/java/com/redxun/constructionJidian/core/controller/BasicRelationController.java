@@ -244,7 +244,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                         .eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 1));
                 if (!CollectionUtils.isEmpty(basicRelations)) {
                     entity = basicRelations.get(0);
-                }else{
+                } else {
                     entity.setId(IdGenerator.getIdStr());
                 }
                 entity.setStatus(0);
