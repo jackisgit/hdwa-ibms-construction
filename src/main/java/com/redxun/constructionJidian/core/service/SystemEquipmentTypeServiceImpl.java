@@ -107,7 +107,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                 //DMP数据开始
                 infoPointDtoParam.setDmp("1");
                 int dmpAll = infoPointService.countByInfoPointDto(infoPointDtoParam);
-                overviewVo.setDmpAll(dmpAll);
+                overviewVo.setDmpAll(dmpAll* equipmentAll);
                 // todo 查询是dmp但是没有采集到数据的点位
                 overviewVo.setDmpNotNull(new Random().nextInt(20));
                 //DMP数据结束

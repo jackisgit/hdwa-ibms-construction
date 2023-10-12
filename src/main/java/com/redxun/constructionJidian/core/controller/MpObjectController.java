@@ -89,17 +89,6 @@ public class MpObjectController {
     }
 
     /**
-     * 统计数量
-     *
-     * @return
-     * @throws Exception
-     */
-    @RequestMapping({"/count"})
-    public JsonResult count(@RequestBody Map<String, String> param) throws Exception {
-        return objectClient.queryObjectNum(param);
-    }
-
-    /**
      * 查询列表
      *
      * @param queryData
