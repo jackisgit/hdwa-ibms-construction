@@ -42,21 +42,21 @@ public class BasicRelation extends BaseExtEntity<java.lang.String> {
     //主对象
     @TableField(value = "OBJ_FROM_")
     @Excel(name = "主对象id", orderNum = "1", width = 25)
-    @NotBlank
+    @NotBlank(message = "主对象不能为空")
     private String objFrom;
     //从对象
     @TableField(value = "OBJ_TO_")
     @Excel(name = "从对象id", orderNum = "1", width = 25)
-    @NotBlank
+    @NotBlank(message = "从对象不能为空")
     private String objTo;
     //项目id
     @TableField(value = "PROJECT_ID_")
-    @NotBlank
+    @NotBlank(message = "请选择项目")
     private String projectId;
     //关系类型
     @TableField(value = "REL_CODE_")
     @Excel(name = "关系类型", orderNum = "1", width = 25)
-    @NotBlank
+    @NotBlank(message = "关系类型不能为空")
     private String relCode;
     /**
      * 逻辑删除 1删除 0未删除

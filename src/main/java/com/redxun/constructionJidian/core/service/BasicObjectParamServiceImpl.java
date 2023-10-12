@@ -102,7 +102,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicObjectParam.getObjectId()));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
             final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
-                    .eq(BasicRelation::getRelCode, RelationModel.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId()));
+                    .eq(BasicRelation::getRelCode, RelationModel.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId())
+                    .eq(BasicRelation::getStatus, 0));
             if (CollectionUtils.isEmpty(basicRelations)) {
                 return null;
             }

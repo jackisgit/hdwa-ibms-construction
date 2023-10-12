@@ -13,6 +13,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.tool.BeanUtil;
+import com.redxun.common.tool.IdGenerator;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.constants.RelationModel;
@@ -238,8 +239,17 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             }
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                        .eq(BasicRelation::getRelCode, entity.getRelCode()).eq(BasicRelation::getObjFrom, entity.getObjFrom())
+                        .eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 1));
+                if (!CollectionUtils.isEmpty(basicRelations)) {
+                    entity = basicRelations.get(0);
+                }else{
+                    entity.setId(IdGenerator.getIdStr());
+                }
                 entity.setStatus(0);
-                this.getBaseService().insert(entity);
+
+                this.getBaseService().saveOrUpdate(entity);
                 LogContext.put("PK", entity.getPkId());
                 LogContext.put("action", "ADD");
                 LogContext.put("detail", fieldInfo);
@@ -388,7 +398,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     public JsonResult<RelationDto> listRelationByProjectId(@RequestParam String projectId) throws Exception {
         JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationDto> data = new ArrayList<>();
-        final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId));
+        final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
+                .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getStatus, 0));
         for (BasicRelation basicRelation : list) {
             RelationDto relationDto = new RelationDto();
             BeanUtils.copyProperties(basicRelation, relationDto);
