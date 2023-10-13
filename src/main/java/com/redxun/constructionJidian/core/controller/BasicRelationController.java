@@ -104,16 +104,6 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         return "对象关系";
     }
 
-    @RequestMapping({"/test"})
-    public void test(String objectId) throws Exception {
-//        final ObjectDto objectDto = mpObjectService.buildObjectDto(objectId);
-        final JsonResult jsonResult = JsonResult.Success("成功");
-        log.info(JSONObject.toJSONString(jsonResult));
-        final JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
-        log.info(JSONObject.toJSONString(jsonPageResult));
-
-    }
-
     /**
      * 查询
      *

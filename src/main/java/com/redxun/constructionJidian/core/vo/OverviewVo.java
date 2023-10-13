@@ -44,9 +44,4 @@ public class OverviewVo {
      * DMP点位总数
      */
     private int dmpAll;
-
-    /**
-     * 在线状态
-     */
-    private int online;
 }

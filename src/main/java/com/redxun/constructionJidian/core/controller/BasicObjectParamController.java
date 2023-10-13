@@ -236,8 +236,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         return result;
     }
 
-//    @RequestMapping({"/test"})
-//    public void test() throws Exception {
+//    @RequestMapping({"/singleObejectParam"})
+//    public void singleObejectParam() throws Exception {
 //        iepcKafkaTemplate.send("iepc", "iepc");
 //        xkzxdmpKafkaTemplate.send("dmp", "dmp");
 //    }

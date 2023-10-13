@@ -38,4 +38,13 @@ public interface InfoPointMapper extends BaseDao<InfoPoint> {
      * @return
      */
     List<String> queryIdByInfoPointDto(InfoPointDto allInfoPointDto);
+
+    /**
+     * 根据条件查询信息点编码
+     *
+     * @param allInfoPointDto
+     * @return
+     */
+    List<String> queryCodeByInfoPointDto(InfoPointDto allInfoPointDto);
+
 }

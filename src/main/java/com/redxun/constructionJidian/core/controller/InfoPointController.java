@@ -48,11 +48,6 @@ public class InfoPointController extends BaseController<InfoPoint> {
         return "信息点定义表";
     }
 
-    @RequestMapping("/test")
-    public void test() throws Exception {
-        log.info("11111");
-    }
-
     /**
      * 获取慧云显示信息点
      *

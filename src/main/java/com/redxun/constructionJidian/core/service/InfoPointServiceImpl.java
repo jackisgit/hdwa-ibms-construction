@@ -70,4 +70,7 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
         return infoPointMapper.queryIdByInfoPointDto(infoPointDto);
     }
 
+    public List<String> listCodeByInfoPointDto(InfoPointDto infoPointDto) {
+        return infoPointMapper.queryCodeByInfoPointDto(infoPointDto);
+    }
 }

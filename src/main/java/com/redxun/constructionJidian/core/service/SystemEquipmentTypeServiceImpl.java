@@ -2,8 +2,10 @@ package com.redxun.constructionJidian.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.ObjectClient;
+import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
@@ -24,6 +26,10 @@ import java.util.stream.Collectors;
 @Service
 public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquipmentTypeMapper, SystemEquipmentType> implements BaseService<SystemEquipmentType> {
 
+    /**
+     * 返回给数据中心的前缀
+     */
+    private static final String prefix = "root.wanda.";
     @Resource
     private SystemEquipmentTypeMapper systemEquipmentTypeMapper;
     @Resource
@@ -32,6 +38,8 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     private BasicObjectParamServiceImpl basicObjectParamService;
     @Resource
     private ObjectClient objectClient;
+    @Resource
+    private SpaceClient spaceClient;
 
     public static void main(String[] args) {
         List<String> list = new ArrayList<>();
@@ -75,9 +83,6 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             OverviewVo overviewVo = new OverviewVo();
             overviewVo.setName(systemEquipmentType.getName());
-            // todo 取redis中，在线状态开始
-            overviewVo.setOnline(1);
-            //在线状态结束
 
             final List<SystemEquipmentType> equipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getParentId, systemEquipmentType.getClassCode()).select(SystemEquipmentType::getClassCode));
@@ -107,7 +112,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                 //DMP数据开始
                 infoPointDtoParam.setDmp("1");
                 int dmpAll = infoPointService.countByInfoPointDto(infoPointDtoParam);
-                overviewVo.setDmpAll(dmpAll* equipmentAll);
+                overviewVo.setDmpAll(dmpAll * equipmentAll);
                 // todo 查询是dmp但是没有采集到数据的点位
                 overviewVo.setDmpNotNull(new Random().nextInt(20));
                 //DMP数据结束
@@ -115,6 +120,56 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
             data.add(overviewVo);
         }
         return result.setData(data);
+    }
+
+    public Map<String, Object> multipleObjectParam(String projectId) {
+        Map<String, Object> data = new HashMap<>();
+        final List<SystemEquipmentType> systemEquipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
+                .eq(SystemEquipmentType::getType, "system").select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
+        for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
+            final List<SystemEquipmentType> equipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
+                    .eq(SystemEquipmentType::getParentId, systemEquipmentType.getClassCode()).select(SystemEquipmentType::getClassCode));
+            if (!CollectionUtils.isEmpty(equipmentTypes)) {
+                //设备信息开始
+                String classCodes = equipmentTypes.stream().map(SystemEquipmentType::getClassCode).collect(Collectors.joining(","));
+                final List<Map<String, Object>> mapList = singleObejectParam(projectId, classCodes);
+                data.put(systemEquipmentType.getClassCode(), mapList);
+            }
+        }
+        return data;
+    }
+
+    public List<Map<String, Object>> singleObejectParam(String projectId, String classCodes) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        Map<String, String> params = new HashMap<>();
+        params.put("jdProjectId", projectId);
+        params.put("tenantId", "1");
+        params.put("objType", "equipment");
+        params.put("classCode", classCodes);
+        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        if (!jsonPageResult.getSuccess()) {
+            log.error("调用中台接口结果为空");
+            return list;
+        }
+        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
+        if (CollectionUtils.isEmpty(dataList)) {
+            log.error("调用中台接口结果为空");
+            return list;
+        }
+        for (Map<String, String> data : dataList) {
+            Map<String, Object> map = new HashMap<>();
+            final String id = data.get("id");
+            final String classCode = data.get("classCode");
+            String key = prefix + projectId + "." + id;
+            InfoPointDto infoPointDtoParam = new InfoPointDto();
+            infoPointDtoParam.setClassCode(classCode);
+            infoPointDtoParam.setProjectId(projectId);
+            infoPointDtoParam.setDmp("1");
+            final List<String> codes = infoPointService.listCodeByInfoPointDto(infoPointDtoParam);
+            map.put(key, codes);
+            list.add(map);
+        }
+        return list;
     }
 
     /**

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.Map;
 
 /**
  * @author 孙率众
@@ -44,5 +45,9 @@ public class SystemEquipmentTypeController extends BaseController<SystemEquipmen
         return systemEquipmentTypeService.getOverview(projectId);
     }
 
+    @RequestMapping({"/getIotParam"})
+    public Map<String, Object> getIotParam(@RequestParam String projectId) throws Exception {
+        return systemEquipmentTypeService.multipleObjectParam(projectId);
+    }
 }
 
