@@ -138,14 +138,14 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
             if (!CollectionUtils.isEmpty(equipmentTypes)) {
                 //设备信息开始
                 String classCodes = equipmentTypes.stream().map(SystemEquipmentType::getClassCode).collect(Collectors.joining(","));
-                final List<Map<String, Object>> mapList = singleObejectParam(projectId, classCodes);
+                final List<Map<String, Object>> mapList = singleObjectParam(projectId, classCodes);
                 data.put(systemEquipmentType.getClassCode(), mapList);
             }
         }
         return data;
     }
-
-    public List<Map<String, Object>> singleObejectParam(String projectId, String classCodes) {
+    
+    public List<Map<String, Object>> singleObjectParam(String projectId, String classCodes) {
         List<Map<String, Object>> list = new ArrayList<>();
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
