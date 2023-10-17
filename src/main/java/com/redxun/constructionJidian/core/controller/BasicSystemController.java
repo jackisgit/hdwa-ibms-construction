@@ -218,6 +218,18 @@ public class BasicSystemController extends BaseController<BasicSystem> {
         return basicSystemService.getByIds(ids);
     }
 
+    /**
+     * 根据项目id查询
+     *
+     * @param projectId
+     * @return
+     * @throws Exception
+     */
+    @GetMapping({"/queryByProjectId"})
+    public JsonResult queryByProjectId(@RequestParam String projectId) {
+        final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        return JsonResult.Success("成功").setData(basicSystems);
+    }
 
 }
 

@@ -358,7 +358,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 if ("1".equals(infoPoint.getType()) && !ObjectUtils.isEmpty(infoPoint.getDataSource())) {
                     List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(infoPoint.getDataSource(), DataSourceDto.class);
                     for (DataSourceDto dataSourceDto : dataSourceDtos) {
-                        if (basicObjectParam.getOutParamId().equals(dataSourceDto.getCode())) {
+                        if (dataSourceDto.getCode().equals(basicObjectParam.getOutParamId())) {
                             basicObjectParamVo.setReading(dataSourceDto.getName());
                         }
                     }

@@ -11,13 +11,18 @@ import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
+import com.redxun.constructionJidian.core.feign.IbmsMonitorFeignClient;
 import com.redxun.constructionJidian.core.mapper.SystemEquipmentTypeMapper;
 import com.redxun.constructionJidian.core.vo.OverviewVo;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -40,14 +45,8 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     private ObjectClient objectClient;
     @Resource
     private SpaceClient spaceClient;
-
-    public static void main(String[] args) {
-        List<String> list = new ArrayList<>();
-        list.add("1");
-        list.add("2");
-        String collect = list.stream().map(String::valueOf).collect(Collectors.joining(","));
-        System.out.println(collect);
-    }
+    @Resource
+    private IbmsMonitorFeignClient ibmsMonitorFeignClient;
 
     @Override
     public BaseDao<SystemEquipmentType> getRepository() {
@@ -80,6 +79,12 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
             return result;
         }
+        final JsonResult jsonResult = ibmsMonitorFeignClient.queryDmpData(projectId);
+        Map<String, Integer> map = new HashMap<>();
+        if (jsonResult.getSuccess() && !ObjectUtils.isEmpty(jsonResult.getData())) {
+            map = (Map<String, Integer>) jsonResult.getData();
+        }
+
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             OverviewVo overviewVo = new OverviewVo();
             overviewVo.setName(systemEquipmentType.getName());
@@ -113,8 +118,9 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                 infoPointDtoParam.setDmp("1");
                 int dmpAll = infoPointService.countByInfoPointDto(infoPointDtoParam);
                 overviewVo.setDmpAll(dmpAll * equipmentAll);
-                // todo 查询是dmp但是没有采集到数据的点位
-                overviewVo.setDmpNotNull(new Random().nextInt(20));
+                //DMP数据开始
+                final Integer count = map.get(systemEquipmentType.getClassCode());
+                overviewVo.setDmpNotNull(count == null ? 0 : count);
                 //DMP数据结束
             }
             data.add(overviewVo);

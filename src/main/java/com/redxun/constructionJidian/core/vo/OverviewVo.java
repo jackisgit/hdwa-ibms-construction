@@ -18,30 +18,30 @@ public class OverviewVo {
     /**
      * 已描点设备数量
      */
-    private int equipmentDotted;
+    private Integer equipmentDotted;
 
     /**
      * 设备总数
      */
-    private int equipmentAll;
+    private Integer equipmentAll;
 
     /**
      * 已绑点点位数量
      */
-    private int infoPointTied;
+    private Integer infoPointTied;
 
     /**
      * 点位总数
      */
-    private int infoPointAll;
+    private Integer infoPointAll;
 
     /**
      * 非空值DMP点位（采集到数据）
      */
-    private int dmpNotNull;
+    private Integer dmpNotNull;
 
     /**
      * DMP点位总数
      */
-    private int dmpAll;
+    private Integer dmpAll;
 }
