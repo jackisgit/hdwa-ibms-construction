@@ -17,8 +17,4 @@ public class ObjectDto {
      * 类型
      */
     private String objType;
-    /**
-     * 项目id
-     */
-    private String projectId;
 }

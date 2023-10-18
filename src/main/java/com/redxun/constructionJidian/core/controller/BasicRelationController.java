@@ -1,6 +1,5 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.api.feign.SpaceClient;
@@ -16,7 +15,7 @@ import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.IdGenerator;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.constructionJidian.constants.RelationModel;
+import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.RelationDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
@@ -52,6 +51,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 关系维护
@@ -76,13 +76,13 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     static List<String> listTo = new ArrayList<>();
 
     static {
-        listObject.add(RelationModel.EQ2BD.getRelCode());
-        listObject.add(RelationModel.EQ2FL.getRelCode());
-        listObject.add(RelationModel.EQ2SP.getRelCode());
-        listTo.add(RelationModel.BD2FL.getRelCode());
-        listTo.add(RelationModel.BD2SP.getRelCode());
-        listTo.add(RelationModel.FL2SP.getRelCode());
-        listTo.add(RelationModel.SY2EQ.getRelCode());
+        listObject.add(RelationModelEnum.EQ2BD.getRelCode());
+        listObject.add(RelationModelEnum.EQ2FL.getRelCode());
+        listObject.add(RelationModelEnum.EQ2SP.getRelCode());
+        listTo.add(RelationModelEnum.BD2FL.getRelCode());
+        listTo.add(RelationModelEnum.BD2SP.getRelCode());
+        listTo.add(RelationModelEnum.FL2SP.getRelCode());
+        listTo.add(RelationModelEnum.SY2EQ.getRelCode());
     }
 
     @Resource
@@ -122,11 +122,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         long start = System.currentTimeMillis();
         final Map<String, String> params = queryData.getParams();
         final String projectId = params.get("projectId");
-        final String relCode = params.get("relCode");
+        String relCode = params.get("relCode");
         final String objFrom = params.get("objFrom");
         final String objTo = params.get("objTo");
         //根据relCode判断查询中台还是机电
-        final RelationModel relation = RelationModel.getRelation(relCode);
+        final RelationModelEnum relation = RelationModelEnum.getRelation(relCode);
         if (ObjectUtils.isEmpty(relation)) {
             return JsonPageResult.getFail("关系类型有误");
         }
@@ -147,7 +147,19 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             QueryData queryDataMp = new QueryData();
             queryDataMp.setPageNo(queryData.getPageNo());
             queryDataMp.setPageSize(queryData.getPageSize());
-            final Map<String, String> spaceParams = queryData.getParams();
+            final Map<String, String> spaceParams = new HashMap<>();
+            if (relCode.contains("Sp")) {
+                final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                        .select(ConstructionMapping::getSpaceCode).groupBy(ConstructionMapping::getSpaceCode));
+                if (!CollectionUtils.isEmpty(constructionMappings)) {
+                    final List<String> spaceCodes = constructionMappings.stream().map(ConstructionMapping::getSpaceCode).collect(Collectors.toList());
+                    String newRelCode = "";
+                    for (String spaceCode : spaceCodes) {
+                        newRelCode += relCode.replace("Sp", spaceCode) + ",";
+                    }
+                    relCode = newRelCode.substring(0, newRelCode.length() - 1);
+                }
+            }
             spaceParams.put("type", relCode);
             spaceParams.put("jdProjectId", projectId);
             spaceParams.put("objFrom", objFrom);
@@ -205,11 +217,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         String fieldInfo;
         try {
             //判断主对象是否有效
-            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjFrom()))) {
+            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjFrom(), false))) {
                 return JsonResult.Fail("主对象不存在");
             }
             //判断从对象是否有效
-            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo()))) {
+            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo(), false))) {
                 return JsonResult.Fail("从对象不存在");
             }
             if (listObject.contains(entity.getRelCode())) {
@@ -406,14 +418,22 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             log.error("调用中台接口结果为空");
             return result.setMessage("调用中台接口结果为空").setData(data);
         }
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
+                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getSpaceCode));
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         for (Map<String, String> relation : dataList) {
             RelationDto relationDto = new RelationDto();
             relationDto.setId(relation.get("id"));
-            relationDto.setProjectId(relation.get("projectId"));
-            relationDto.setRelCode(relation.get("type"));
+             String type = relation.get("type");
+            for (ConstructionMapping constructionMapping : constructionMappings) {
+                if (type.contains(constructionMapping.getSpaceCode())) {
+                    type = type.replace(constructionMapping.getSpaceCode(), "Sp");
+                }
+            }
+            relationDto.setRelCode(type);
             relationDto.setObjFrom(relation.get("objFrom"));
             relationDto.setObjTo(relation.get("objTo"));
+            relationDto.setProjectId(relation.get("projectId"));
             data.add(relationDto);
         }
         return JsonResult.Success().setData(data);

@@ -152,7 +152,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
                 if (ObjectUtils.isEmpty(infoPoint)) {
                     JsonResult.Fail("信息点不存在");
                 }
-                infoPoint.setId(entity.getObjectId() + "-" + infoPoint.getGnh());
+                entity.setId(entity.getObjectId() + "-" + infoPoint.getGnh());
                 basicObjectParamService.insert(entity);
                 LogContext.put("PK", entity.getPkId());
                 LogContext.put("action", "ADD");

@@ -10,11 +10,9 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.common.tool.IdGenerator;
-import com.redxun.constructionJidian.constants.RelationModel;
+import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.DataSourceDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
-import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.ParamDto;
 import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
@@ -102,7 +100,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicObjectParam.getObjectId()));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
             final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
-                    .eq(BasicRelation::getRelCode, RelationModel.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId())
+                    .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId())
                     .eq(BasicRelation::getStatus, 0));
             if (CollectionUtils.isEmpty(basicRelations)) {
                 return null;
@@ -147,10 +145,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             }
             basicObjectParam.setCollectorCode(collectorCode);
             if (StringUtils.isEmpty(basicObjectParam.getId())) {
-                basicObjectParam.setId(IdGenerator.getIdStr());
+                basicObjectParam.setId(basicObjectParamVo.getInfoPointId() + "-" + basicObjectParamVo.getInfoPointGnh());
             }
-            final ObjectDto objectDto = mpObjectService.buildObjectDto(basicObjectParam.getObjectId());
-            basicObjectParam.setProjectId(objectDto.getProjectId());
+            basicObjectParam.setProjectId(projectId);
             try {
                 saveOrUpdate(basicObjectParam);
                 successIndex++;
@@ -460,16 +457,15 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return;
         }
         paramDto.setParamId(Integer.valueOf(infoPoint.getGnh()));
-        final ObjectDto objectDto = mpObjectService.buildObjectDto(basicObjectParam.getObjectId());
         if (delFlag) {
-            topic = objectDto.getProjectId() + "_iepc_del";
+            topic = basicObjectParam.getProjectId() + "_iepc_del";
         } else {
             paramDto.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
             paramDto.setValue(basicObjectParam.getReading());
             paramDto.setOpratorControlString(basicObjectParam.getOperatorControl());
             paramDto.setOpratorStatusString(basicObjectParam.getOperatorStatus());
             paramDto.setParamName(infoPoint.getCode());
-            topic = objectDto.getProjectId() + "_iepc_sync";
+            topic = basicObjectParam.getProjectId() + "_iepc_sync";
         }
         value = JSONObject.toJSONString(paramDto);
         iepcKafkaTemplate.send(topic, value);

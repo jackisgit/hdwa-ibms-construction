@@ -11,6 +11,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
@@ -161,7 +162,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     public List<RelationDetailVo> basicRelation2RelationDetailVo(List<BasicRelation> list) {
         List<RelationDetailVo> data = new ArrayList<>();
         for (BasicRelation basicRelation : list) {
-            data.add(getRelationDetailVo(basicRelation, null));
+            data.add(getRelationDetailVo(basicRelation));
         }
         return data;
     }
@@ -176,11 +177,11 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         List<RelationDetailVo> data = new ArrayList<>();
         for (Map<String, Object> map : list) {
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
-            String relCode = null;
             if (ObjectUtils.isNotEmpty(map.get("type"))) {
-                relCode = String.valueOf(map.get("type"));
+                String relCode = String.valueOf(map.get("type"));
+                basicRelation.setRelCode(relCode);
             }
-            data.add(getRelationDetailVo(basicRelation, relCode));
+            data.add(getRelationDetailVo(basicRelation));
         }
         return data;
     }
@@ -189,28 +190,32 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * 构建getRelationDetailVo
      *
      * @param basicRelation
-     * @param relCode
      * @return
      */
-    private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation, String relCode) {
+    private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation) {
         final String objFrom = basicRelation.getObjFrom();
         final String objTo = basicRelation.getObjTo();
-        String fromName = null, fromType = null, toName = null, toType = null;
-        ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom);
+        String fromName = null, toName = null;
+        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelation(basicRelation.getRelCode());
+        String fromType = null;
+        String toType = null;
+        if (ObjectUtils.isNotEmpty(relationModelEnum)) {
+             fromType = relationModelEnum.getObjFromType();
+             toType = relationModelEnum.getObjToType();
+        }
+        ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom, true);
         if (ObjectUtils.isNotEmpty(objFromDto)) {
             fromName = objFromDto.getLocalName();
             fromType = objFromDto.getObjType();
         }
-        ObjectDto objToDto = mpObjectService.buildObjectDto(objTo);
+        ObjectDto objToDto = mpObjectService.buildObjectDto(objTo, true);
         if (ObjectUtils.isNotEmpty(objToDto)) {
             toName = objToDto.getLocalName();
             toType = objToDto.getObjType();
         }
         RelationDetailVo relationDetailVo = RelationDetailVo
                 .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
-        if (StringUtils.isNotBlank(relCode)) {
-            relationDetailVo.setRelCode(relCode);
-        }
+        relationDetailVo.setRelCode(basicRelation.getRelCode());
         return relationDetailVo;
     }
 

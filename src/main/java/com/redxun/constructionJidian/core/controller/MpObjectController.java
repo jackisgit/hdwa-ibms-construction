@@ -10,6 +10,8 @@ import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.feign.IbmsMonitorFeignClient;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
+import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +22,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,17 +54,22 @@ public class MpObjectController {
 
     @RequestMapping("/test")
     public JsonResult test(String projectId) {
-//        ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
-//        projectDeviceDto.setProjectId(projectId);
-//        List<ProjectPointDto> data = new ArrayList<>();
-//        ProjectPointDto projectPointDto = new ProjectPointDto();
-//        projectPointDto.setObjectId(objectId);
-//        projectPointDto.setInfoCode(outParamId);
-//        data.add(projectPointDto);
-//        projectDeviceDto.setData(data);
-//        log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
-//        final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
         return ibmsMonitorFeignClient.queryDmpData(projectId);
+    }
+
+    @RequestMapping("/test2")
+    public JsonResult test2(String projectId, String objectId, String outParamId) {
+        ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
+        projectDeviceDto.setProjectId(projectId);
+        List<ProjectPointDto> data = new ArrayList<>();
+        ProjectPointDto projectPointDto = new ProjectPointDto();
+        projectPointDto.setObjectId(objectId);
+        projectPointDto.setInfoCode(outParamId);
+        data.add(projectPointDto);
+        projectDeviceDto.setData(data);
+        log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
+        final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
+        return JsonResult.Success("成功").setData(projectPointDtos);
     }
 
     /**

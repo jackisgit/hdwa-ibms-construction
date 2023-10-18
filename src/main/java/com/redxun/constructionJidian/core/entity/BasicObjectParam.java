@@ -37,14 +37,14 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     /**
      * 主键
      */
-    @Excel(name = "对象点位id", orderNum = "6", width = 25)
+    @Excel(name = "已绑定对象点位id", orderNum = "4", width = 25)
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
     /**
      * 信息点id
      */
     @TableField(value = "INFO_POINT_ID_")
-    @Excel(name = "点位id", orderNum = "6", width = 25)
+    @Excel(name = "点位id", orderNum = "3", width = 25)
     @NotBlank(message = "请选择点位")
     private String infoPointId;
     /**

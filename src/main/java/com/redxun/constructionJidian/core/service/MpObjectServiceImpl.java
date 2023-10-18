@@ -528,23 +528,26 @@ public class MpObjectServiceImpl {
      * 构建buildObjectDto
      * 如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
      *
-     * @param objectId
+     * @param objectId 对象id
+     * @param flag     是否构建完成参数
      * @return
      */
-    public ObjectDto buildObjectDto(String objectId) {
+    public ObjectDto buildObjectDto(String objectId, boolean flag) {
+        String objType=null;
         ObjectDto objectDto;
-        if (objectId.startsWith("Sy")) {
+        if (objectId.contains("Sy")) {
             final BasicSystem basicSystem = basicSystemService.getById(objectId);
             if (ObjectUtils.isEmpty(basicSystem)) {
                 return null;
             }
             objectDto = new ObjectDto();
+            if (!flag) {
+                return objectDto;
+            }
             objectDto.setLocalName(basicSystem.getLocalName());
             String classCode = basicSystem.getClassCode();
             final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
-            String objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
-            objectDto.setObjType(objType);
-            objectDto.setProjectId(basicSystem.getProjectId());
+            objType = CollectionUtils.isEmpty(systemEquipmentTypes) ? classCode : systemEquipmentTypes.get(0).getName();
         } else {
             final JsonResult jsonResult = spaceClient.getByIds(objectId);
             if (!jsonResult.getSuccess()) {
@@ -557,13 +560,28 @@ public class MpObjectServiceImpl {
             }
             List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
             objectDto = new ObjectDto();
+            if (!flag) {
+                return objectDto;
+            }
             objectDto.setLocalName(mapList.get(0).get("localName"));
-            String classCode = mapList.get(0).get("classCode");
-            final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
-            String objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
-            objectDto.setObjType(objType);
-            objectDto.setProjectId(mapList.get(0).get("jdProjectId"));
+            if (objectId.contains("Eq")) {
+                String classCode = mapList.get(0).get("classCode");
+                final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
+                objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
+            } else if (objectId.contains("Sp")) {
+                String classCode = mapList.get(0).get("classCode");
+                final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                objType = CollectionUtils.isEmpty(constructionMappings) ? objType : constructionMappings.get(0).getName();
+            }else if (objectId.contains("Fl")){
+                objType="楼层";
+            }else if (objectId.contains("Bd")){
+                objType="建筑";
+            }else if (objectId.contains("Pj")){
+                objType="项目";
+            }
         }
+        objectDto.setObjType(objType);
         return objectDto;
     }
 
