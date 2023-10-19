@@ -424,7 +424,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         for (Map<String, String> relation : dataList) {
             RelationDto relationDto = new RelationDto();
             relationDto.setId(relation.get("id"));
-             String type = relation.get("type");
+            String type = relation.get("type");
             for (ConstructionMapping constructionMapping : constructionMappings) {
                 if (type.contains(constructionMapping.getSpaceCode())) {
                     type = type.replace(constructionMapping.getSpaceCode(), "Sp");

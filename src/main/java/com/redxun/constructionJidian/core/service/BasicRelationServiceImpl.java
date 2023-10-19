@@ -200,8 +200,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         String fromType = null;
         String toType = null;
         if (ObjectUtils.isNotEmpty(relationModelEnum)) {
-             fromType = relationModelEnum.getObjFromType();
-             toType = relationModelEnum.getObjToType();
+            fromType = relationModelEnum.getObjFromType();
+            toType = relationModelEnum.getObjToType();
         }
         ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom, true);
         if (ObjectUtils.isNotEmpty(objFromDto)) {

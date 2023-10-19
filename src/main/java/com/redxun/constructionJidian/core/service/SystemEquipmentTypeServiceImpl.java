@@ -144,7 +144,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         }
         return data;
     }
-    
+
     public List<Map<String, Object>> singleObjectParam(String projectId, String classCodes) {
         List<Map<String, Object>> list = new ArrayList<>();
         Map<String, String> params = new HashMap<>();

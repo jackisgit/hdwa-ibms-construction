@@ -533,7 +533,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public ObjectDto buildObjectDto(String objectId, boolean flag) {
-        String objType=null;
+        String objType = null;
         ObjectDto objectDto;
         if (objectId.contains("Sy")) {
             final BasicSystem basicSystem = basicSystemService.getById(objectId);
@@ -573,12 +573,12 @@ public class MpObjectServiceImpl {
                 final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
                 objType = CollectionUtils.isEmpty(constructionMappings) ? objType : constructionMappings.get(0).getName();
-            }else if (objectId.contains("Fl")){
-                objType="楼层";
-            }else if (objectId.contains("Bd")){
-                objType="建筑";
-            }else if (objectId.contains("Pj")){
-                objType="项目";
+            } else if (objectId.contains("Fl")) {
+                objType = "楼层";
+            } else if (objectId.contains("Bd")) {
+                objType = "建筑";
+            } else if (objectId.contains("Pj")) {
+                objType = "项目";
             }
         }
         objectDto.setObjType(objType);

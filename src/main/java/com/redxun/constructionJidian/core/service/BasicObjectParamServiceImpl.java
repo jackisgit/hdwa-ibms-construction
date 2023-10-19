@@ -71,9 +71,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     private ConstructionMappingServiceImpl constructionMappingService;
 
     @Resource
-    private MpObjectServiceImpl mpObjectService;
-
-    @Resource
     private BasicRelationServiceImpl basicRelationService;
 
     @Resource

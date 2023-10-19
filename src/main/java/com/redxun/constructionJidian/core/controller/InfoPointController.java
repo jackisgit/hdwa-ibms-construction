@@ -61,7 +61,6 @@ public class InfoPointController extends BaseController<InfoPoint> {
         InfoPointDto infoPointDto = new InfoPointDto();
         infoPointDto.setClassCode(classCode);
         infoPointDto.setProjectId(projectId);
-        infoPointDto.setHuiyunShow("1");
         List<InfoPoint> infoPoints = infoPointService.listByInfoPointDto(infoPointDto);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(infoPoints);

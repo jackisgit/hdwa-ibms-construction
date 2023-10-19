@@ -1,7 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.redxun.api.feign.ObjectClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
@@ -42,9 +41,6 @@ public class MpObjectController {
 
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
-
-    @Resource
-    private ObjectClient objectClient;
 
     @Resource
     private DatacenterFeignClient datacenterFeignClient;
