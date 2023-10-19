@@ -4,6 +4,7 @@
 
     <resultMap id="SubsystemOverview" type="com.redxun.constructionJidian.core.entity.SubsystemOverview">
         <id property="id" column="ID_" jdbcType="VARCHAR"/>
+        <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
         <result property="className" column="CLASS_NAME_" jdbcType="VARCHAR"/>
         <result property="color" column="COLOR_" jdbcType="VARCHAR"/>
         <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
@@ -33,7 +34,7 @@
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.SubsystemOverview"
             parameterType="java.util.Map">
         select
-        CLASS_NAME_,COLOR_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DISPLAY_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SHOW_,SORT_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        CLASS_CODE_,CLASS_NAME_,COLOR_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DISPLAY_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SHOW_,SORT_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_subsystem_overview
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

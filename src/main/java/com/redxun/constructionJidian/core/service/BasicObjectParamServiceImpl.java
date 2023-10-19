@@ -141,11 +141,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 continue;
             }
             basicObjectParam.setCollectorCode(collectorCode);
-            if (StringUtils.isEmpty(basicObjectParam.getId())) {
-                basicObjectParam.setId(basicObjectParamVo.getInfoPointId() + "-" + basicObjectParamVo.getInfoPointGnh());
-            }
-            basicObjectParam.setProjectId(projectId);
             try {
+                if (StringUtils.isEmpty(basicObjectParamVo.getId())) {
+                    final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
+                    basicObjectParam.setId(basicObjectParamVo.getObjectId() + "-" + infoPoint.getGnh());
+                }
+                basicObjectParam.setProjectId(projectId);
                 saveOrUpdate(basicObjectParam);
                 successIndex++;
             } catch (Exception e) {
