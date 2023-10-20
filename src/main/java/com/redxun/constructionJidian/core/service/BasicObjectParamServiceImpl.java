@@ -92,30 +92,33 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (StringUtils.isNotBlank(basicObjectParam.getCollectorCode())) {
             return basicObjectParam.getCollectorCode();
         }
-        final JsonResult jsonResult = spaceClient.getByIds(basicObjectParam.getObjectId());
-        if (!jsonResult.getSuccess()) {
-            log.error("调用中台接口失败");
-            return null;
+        String systemId = basicObjectParam.getObjectId();
+        if (!basicObjectParam.getObjectId().startsWith("Sy")) {
+            final JsonResult jsonResult = spaceClient.getByIds(basicObjectParam.getObjectId());
+            if (!jsonResult.getSuccess()) {
+                log.error("调用中台接口失败");
+                return null;
+            }
+            if (ObjectUtils.isEmpty(jsonResult.getData())) {
+                log.error("调用中台接口结果为空");
+                return null;
+            }
+            List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
+            String classCode = mapList.get(0).get("classCode");
+            final String equipmentCollectorCode = getCollectorCodeByClassCodeAndSystemId(classCode, basicObjectParam.getObjectId());
+            if (!StringUtils.isEmpty(equipmentCollectorCode)) {
+                return equipmentCollectorCode;
+            }
+            final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
+                    .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId())
+                    .eq(BasicRelation::getStatus, 0));
+            //如果系统下设备为空则返回
+            if (CollectionUtils.isEmpty(basicRelations)) {
+                return null;
+            }
+            //获取系统id然后获取系统采集器
+            systemId = basicRelations.get(0).getObjFrom();
         }
-        if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return null;
-        }
-        List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
-        String classCode = mapList.get(0).get("classCode");
-        final String equipmentCollectorCode = getCollectorCodeByClassCodeAndSystemId(classCode, basicObjectParam.getObjectId());
-        if (!StringUtils.isEmpty(equipmentCollectorCode)) {
-            return equipmentCollectorCode;
-        }
-        final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
-                .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId())
-                .eq(BasicRelation::getStatus, 0));
-        //如果系统下设备为空则返回
-        if (CollectionUtils.isEmpty(basicRelations)) {
-            return null;
-        }
-        //向上层获取系统采集器
-        final String systemId = basicRelations.get(0).getObjFrom();
         final BasicSystem basicSystem = basicSystemService.getById(systemId);
         final String systemCollectorCode = getCollectorCodeByClassCodeAndSystemId(basicSystem.getClassCode(), systemId);
         return systemCollectorCode;
@@ -166,15 +169,17 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         for (BasicObjectParamVo basicObjectParamVo : list) {
             BasicObjectParam basicObjectParam = new BasicObjectParam();
             BeanUtils.copyProperties(basicObjectParamVo, basicObjectParam);
-            final String collectorCode = getCollectorCodeLayer(basicObjectParam);
-            if (StringUtils.isBlank(collectorCode)) {
-                continue;
-            }
-            basicObjectParam.setCollectorCode(collectorCode);
             try {
                 final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
                 if (ObjectUtils.isEmpty(infoPoint)) {
                     continue;
+                }
+                if ("2".equals(infoPoint.getType())) {
+                    final String collectorCode = getCollectorCodeLayer(basicObjectParam);
+                    if (StringUtils.isBlank(collectorCode)) {
+                        continue;
+                    }
+                    basicObjectParam.setCollectorCode(collectorCode);
                 }
                 if (StringUtils.isEmpty(basicObjectParamVo.getId())) {
                     basicObjectParam.setId(basicObjectParamVo.getObjectId() + "-" + infoPoint.getGnh());
@@ -277,7 +282,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         infoPointDto.setProjectId(projectId);
         infoPointDto.setConstructionShow("1");
         //对象静态信息开始
-        //查询infoPoint中的信息点
         infoPointDto.setType("1");
         objectVoInfoPointVo.put("static", buildBasicObjectParamVo(infoPointDto, objectId, localName, null));
         //对象静态信息结束

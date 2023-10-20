@@ -72,7 +72,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         } else {
             final List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().eq(InfoPoint::getClassCode, classCode));
             for (InfoPoint infoPoint : infoPoints) {
-                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, infoPoint.getId(), infoPoint.getClassCode(), infoPoint.getName());
+                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, infoPoint.getId(), infoPoint.getCode(), infoPoint.getName());
             }
         }
         return JsonResult.Success().setData(subsystemOverviewModuleDtos);

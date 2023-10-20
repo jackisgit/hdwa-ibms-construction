@@ -188,6 +188,18 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     }
 
     /**
+     * 查询列表
+     *
+     * @param queryData
+     * @return
+     * @throws Exception
+     */
+    @PostMapping({"/queryNoParam"})
+    public JsonPageResult queryNoParam(@RequestBody QueryData queryData) throws Exception {
+        return basicSystemService.list(queryData, false);
+    }
+
+    /**
      * 统计数量
      *
      * @param projectId
