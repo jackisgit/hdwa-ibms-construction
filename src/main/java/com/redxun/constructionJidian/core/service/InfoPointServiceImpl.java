@@ -3,7 +3,9 @@ package com.redxun.constructionJidian.core.service;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
+import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.mapper.InfoPointMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -72,5 +74,9 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
 
     public List<String> listCodeByInfoPointDto(InfoPointDto infoPointDto) {
         return infoPointMapper.queryCodeByInfoPointDto(infoPointDto);
+    }
+
+    public List<BasicObjectParamDto> getBasicObjectParamDto(InfoPointObjectParamDto infoPointObjectParamDto) {
+        return infoPointMapper.getBasicObjectParamDto(infoPointObjectParamDto);
     }
 }

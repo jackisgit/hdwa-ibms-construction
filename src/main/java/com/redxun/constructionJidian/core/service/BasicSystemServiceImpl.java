@@ -10,11 +10,12 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
+import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.mapper.BasicSystemMapper;
-import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +47,9 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
 
     @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
+
+    @Resource
+    private InfoPointServiceImpl infoPointService;
 
     @Override
     public BaseDao<BasicSystem> getRepository() {
@@ -138,12 +142,21 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 infoPointDto.setCode(infoPointCode);
                 infoPointDto.setName(infoPointName);
                 infoPointDto.setConstructionShow("1");
-                final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
-                        infoPointDto, basicSystem.getId(), basicSystem.getLocalName(), collectorCode);
-                if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
+
+                InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
+                infoPointObjectParamDto.setClassCode(basicSystem.getClassCode());
+                infoPointObjectParamDto.setProjectId(basicSystem.getProjectId());
+                infoPointObjectParamDto.setConstructionShow("1");
+                infoPointObjectParamDto.setCode(infoPointCode);
+                infoPointObjectParamDto.setName(infoPointName);
+                infoPointObjectParamDto.setObjectId(basicSystem.getId());
+                infoPointObjectParamDto.setLocalName(basicSystem.getLocalName());
+
+                final List<BasicObjectParamDto> basicObjectParamDtoList = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
+                if (CollectionUtils.isEmpty(basicObjectParamDtoList)) {
                     continue;
                 }
-                for (BasicObjectParamVo infoPoint : basicObjectParamVoList) {
+                for (BasicObjectParamDto infoPoint : basicObjectParamDtoList) {
                     ObjectInfoPointVo objectInfoPointVo = ObjectInfoPointVo.basicSystem2ObjectInfoPointVo(basicSystem);
                     objectInfoPointVo.setClassName(className);
                     objectInfoPointVo.setInfoPoint(infoPoint);

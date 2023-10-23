@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.vo;
 
+import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
 import lombok.Data;
 
 import java.util.List;
@@ -66,6 +67,6 @@ public class ObjectInfoPointListVo {
     /**
      * 信息点
      */
-    private Map<String, List<BasicObjectParamVo>> infoPoint;
+    private Map<String, List<BasicObjectParamDto>> infoPoint;
 
 }

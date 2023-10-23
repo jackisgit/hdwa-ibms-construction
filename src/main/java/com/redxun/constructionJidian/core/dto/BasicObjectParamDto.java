@@ -1,4 +1,4 @@
-package com.redxun.constructionJidian.core.vo;
+package com.redxun.constructionJidian.core.dto;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
@@ -11,7 +11,7 @@ import lombok.Data;
  * @author 孙率众
  */
 @Data
-public class BasicObjectParamVo extends BasicObjectParam {
+public class BasicObjectParamDto extends BasicObjectParam {
     /**
      * 点位名称(空间、系统、设备名称)
      */
@@ -50,16 +50,16 @@ public class BasicObjectParamVo extends BasicObjectParam {
      * @param infoPoint
      * @return
      */
-    public static BasicObjectParamVo infoPoint2BasicObjectParamVo(InfoPoint infoPoint) {
-        BasicObjectParamVo basicObjectParamVo = new BasicObjectParamVo();
-        basicObjectParamVo.setInfoPointId(infoPoint.getId());
-        basicObjectParamVo.setInfoPointCode(infoPoint.getCode());
-        basicObjectParamVo.setInfoPointName(infoPoint.getName());
-        basicObjectParamVo.setInfoPointGnh(infoPoint.getGnh());
-        basicObjectParamVo.setInfoPointType(infoPoint.getType());
-        basicObjectParamVo.setUnit(infoPoint.getUnit());
-        basicObjectParamVo.setDataSource(infoPoint.getDataSource());
-        return basicObjectParamVo;
+    public static BasicObjectParamDto infoPoint2BasicObjectParamVo(InfoPoint infoPoint) {
+        BasicObjectParamDto basicObjectParamDto = new BasicObjectParamDto();
+        basicObjectParamDto.setInfoPointId(infoPoint.getId());
+        basicObjectParamDto.setInfoPointCode(infoPoint.getCode());
+        basicObjectParamDto.setInfoPointName(infoPoint.getName());
+        basicObjectParamDto.setInfoPointGnh(infoPoint.getGnh());
+        basicObjectParamDto.setInfoPointType(infoPoint.getType());
+        basicObjectParamDto.setUnit(infoPoint.getUnit());
+        basicObjectParamDto.setDataSource(infoPoint.getDataSource());
+        return basicObjectParamDto;
     }
 
 }

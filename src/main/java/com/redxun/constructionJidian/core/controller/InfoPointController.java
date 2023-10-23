@@ -5,11 +5,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
+import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
-import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
@@ -77,7 +78,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
      */
     @RequestMapping({"/listByParams"})
     public JsonResult<InfoPoint> listByParams(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
-        Map<String, List<BasicObjectParamVo>> map = basicObjectParamService.buildParamOrInfoPoint(
+        Map<String, List<BasicObjectParamDto>> map = basicObjectParamService.buildParamOrInfoPoint(
                 projectId, null, null, classCode, false);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(map);
@@ -131,10 +132,20 @@ public class InfoPointController extends BaseController<InfoPoint> {
             infoPoint1.setCreateDepId("");
             infoPointService.insert(infoPoint1);
         }
-        System.out.println("数据长度为" + list.size());
-        System.out.println(JSONObject.toJSONString(list));
+        log.info("数据长度为" + list.size());
+        log.info(JSONObject.toJSONString(list));
     }
 
-
+    @RequestMapping({"/test"})
+    public void test() throws Exception {
+        InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
+        infoPointObjectParamDto.setObjectId("Sy210211021016989375341486448641111111111111");
+        infoPointObjectParamDto.setClassCode("ACCC");
+        infoPointObjectParamDto.setCollectorCode("BA");
+        infoPointObjectParamDto.setLocalName("冷源");
+        List<BasicObjectParamDto> list = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
+        log.info(JSONObject.toJSONString(list));
+        log.info("数量为：{}", list.size());
+    }
 }
 

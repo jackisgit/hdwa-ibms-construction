@@ -35,6 +35,17 @@
         <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
     </resultMap>
 
+    <resultMap id="BasicObjectParamDto" type="com.redxun.constructionJidian.core.dto.BasicObjectParamDto"
+               extends="InfoPoint">
+        <result property="localName" column="localName" jdbcType="VARCHAR"/>
+        <result property="infoPointCode" column="infoPointCode" jdbcType="VARCHAR"/>
+        <result property="infoPointName" column="infoPointName" jdbcType="VARCHAR"/>
+        <result property="infoPointGnh" column="infoPointGnh" jdbcType="VARCHAR"/>
+        <result property="infoPointType" column="infoPointType" jdbcType="VARCHAR"/>
+        <result property="unit" column="unit" jdbcType="VARCHAR"/>
+        <result property="dataSource" column="dataSource" jdbcType="VARCHAR"/>
+    </resultMap>
+
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.InfoPoint" parameterType="java.util.Map">
         select
@@ -55,14 +66,14 @@
 
     <select id="queryByInfoPointDto" resultMap="InfoPoint"
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
-        SELECT t.*
-        FROM w_info_point t
-        RIGHT JOIN (SELECT ID_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        SELECT t1.*
+        FROM w_info_point t1
+        INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
         FROM w_info_point where 1=1
         <if test="projectId !=null and projectId !=''">
             AND PROJECT_ID_ IN ('0', #{projectId})
         </if>
-        <if test="classCode !=null and classCode  !=''">
+        <if test="classCode !=null and classCode !=''">
             AND CLASS_CODE_ = #{classCode}
         </if>
         <if test="code !=null and code !=''">
@@ -92,20 +103,21 @@
                 #{classCode}
             </foreach>
         </if>
-        GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
-        ORDER BY t.SORT_+0 ASC
+        GROUP BY CLASS_CODE_,CODE_) t2 ON t1.CLASS_CODE_ = t2.CLASS_CODE_ AND t1.CODE_ = t2.CODE_ AND t1.PROJECT_ID_ =
+        t2.PROJECT_ID_
+        ORDER BY t1.SORT_+0 ASC
     </select>
 
     <select id="queryIdByInfoPointDto" resultType="java.lang.String"
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
-        SELECT t.ID_ id
-        FROM w_info_point t
-        RIGHT JOIN (SELECT ID_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        SELECT t1.ID_ id
+        FROM w_info_point t1
+        INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
         FROM w_info_point where 1=1
         <if test="projectId !=null and projectId !=''">
             AND PROJECT_ID_ IN ('0', #{projectId})
         </if>
-        <if test="classCode !=null and classCode  !=''">
+        <if test="classCode !=null and classCode !=''">
             AND CLASS_CODE_ = #{classCode}
         </if>
         <if test="code !=null and code !=''">
@@ -135,20 +147,21 @@
                 #{item}
             </foreach>
         </if>
-        GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
+        GROUP BY CLASS_CODE_,CODE_) t2 ON t1.CLASS_CODE_ = t2.CLASS_CODE_ AND t1.CODE_ = t2.CODE_ AND t1.PROJECT_ID_ =
+        t2.PROJECT_ID_
     </select>
 
 
     <select id="queryCodeByInfoPointDto" resultType="java.lang.String"
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
-        SELECT t.CODE_ code
-        FROM w_info_point t
-        RIGHT JOIN (SELECT ID_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        SELECT t1.CODE_ code
+        FROM w_info_point t1
+        INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
         FROM w_info_point where 1=1
         <if test="projectId !=null and projectId !=''">
             AND PROJECT_ID_ IN ('0', #{projectId})
         </if>
-        <if test="classCode !=null and classCode  !=''">
+        <if test="classCode !=null and classCode !=''">
             AND CLASS_CODE_ = #{classCode}
         </if>
         <if test="code !=null and code !=''">
@@ -178,19 +191,20 @@
                 #{item}
             </foreach>
         </if>
-        GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
+        GROUP BY CLASS_CODE_,CODE_) t2 ON t1.CLASS_CODE_ = t2.CLASS_CODE_ AND t1.CODE_ = t2.CODE_ AND t1.PROJECT_ID_ =
+        t2.PROJECT_ID_
     </select>
 
     <select id="countByInfoPointDto" resultType="int"
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
         SELECT count(*)
-        FROM w_info_point t
-        RIGHT JOIN (SELECT ID_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        FROM w_info_point t1
+        INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
         FROM w_info_point where 1=1
         <if test="projectId !=null and projectId !=''">
             AND PROJECT_ID_ IN ('0', #{projectId})
         </if>
-        <if test="classCode !=null and classCode  !=''">
+        <if test="classCode !=null and classCode !=''">
             AND CLASS_CODE_ = #{classCode}
         </if>
         <if test="code !=null and code !=''">
@@ -220,7 +234,74 @@
                 #{item}
             </foreach>
         </if>
-        GROUP BY CODE_) t2 ON t.ID_ = t2.ID_
+        GROUP BY CLASS_CODE_,CODE_) t2 ON t1.CLASS_CODE_ = t2.CLASS_CODE_ AND t1.CODE_ = t2.CODE_ AND t1.PROJECT_ID_ =
+        t2.PROJECT_ID_
+    </select>
+
+
+    <select id="getBasicObjectParamDto" resultMap="BasicObjectParamDto"
+            parameterType="com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto">
+        SELECT
+        t5.*,
+        #{localName} AS localName,
+        t4.CODE_ infoPointCode,
+        t4.NAME_ infoPointName,
+        t4.GNH_ infoPointGnh,
+        t4.TYPE_ infoPointType,
+        t4.UNIT_ unit,
+        t4.DATA_SOURCE_ dataSource
+        FROM (
+        SELECT t1.*
+        FROM w_info_point t1
+        INNER JOIN (SELECT CLASS_CODE_, CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
+        FROM w_info_point
+        WHERE 1 = 1
+        <if test="projectId !=null and projectId !=''">
+            AND PROJECT_ID_ IN ('0', #{projectId})
+        </if>
+        <if test="classCode !=null and classCode !=''">
+            AND CLASS_CODE_ = #{classCode}
+        </if>
+        <if test="code !=null and code !=''">
+            AND CODE_ = #{code}
+        </if>
+        <if test="name !=null and name !=''">
+            AND NAME_ like "%"#{name}"%"
+        </if>
+        <if test="type !=null and type !=''">
+            AND TYPE_ = #{type}
+        </if>
+        <if test="constructionShow !=null and constructionShow !=''">
+            AND CONSTRUCTION_SHOW_ = #{constructionShow}
+        </if>
+        <if test="dmp !=null and dmp !=''">
+            AND DMP_ = #{dmp}
+        </if>
+        <if test="huiyunShow !=null and huiyunShow !=''">
+            AND HUIYUN_SHOW_ = #{huiyunShow}
+        </if>
+        <if test="huiyunBatchControlShow !=null and huiyunBatchControlShow !=''">
+            AND HUIYUN_BATCH_CONTROL_SHOW_ = #{huiyunBatchControlShow}
+        </if>
+        <if test="classCodes !=null and classCodes !=''">
+            AND CLASS_CODE_ in
+            <foreach item="item" index="index" collection="classCodes.split(',')" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY CLASS_CODE_, CODE_) t2 ON t1.CLASS_CODE_ = t2.CLASS_CODE_
+        AND t1.CODE_ = t2.CODE_
+        AND t1.PROJECT_ID_ = t2.PROJECT_ID_
+        ) t4
+        LEFT JOIN w_basic_object_param t5 ON t4.ID_ = t5.INFO_POINT_ID_
+        WHERE 1 = 1
+        <if test="objectId !=null and objectId !=''">
+            AND t5.OBJECT_ID_ = #{objectId}
+        </if>
+        <if test="collectorCode !=null and collectorCode !=''">
+            AND t5.COLLECTOR_CODE_ = #{collectorCode}
+        </if>
+        ORDER BY t4.SORT_+0 ASC;
     </select>
 
 </mapper>

@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.vo;
 
+import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
@@ -15,7 +16,7 @@ public class ObjectInfoPointVo {
     /**
      * 信息点
      */
-    BasicObjectParamVo infoPoint;
+    BasicObjectParamDto infoPoint;
     /**
      * 机电id
      */

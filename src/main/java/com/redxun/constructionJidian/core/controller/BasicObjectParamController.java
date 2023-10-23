@@ -10,12 +10,12 @@ import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.util.FileUtil;
-import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.RelationDetailVo;
 import com.redxun.log.annotation.AuditLog;
 import com.redxun.log.model.LogContext;
@@ -88,7 +88,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     @RequestMapping({"/exportModel"})
     public void exportModel(HttpServletResponse res) {
         String fileName = "对象点位模板";
-        FileUtil.exportExcel(new ArrayList<>(), fileName, fileName, BasicObjectParamVo.class, fileName + ".xlsx", res);
+        FileUtil.exportExcel(new ArrayList<>(), fileName, fileName, BasicObjectParamDto.class, fileName + ".xlsx", res);
     }
 
     @RequestMapping({"/syncMultiple"})

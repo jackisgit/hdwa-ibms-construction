@@ -11,12 +11,8 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.constructionJidian.core.dto.InfoPointDto;
-import com.redxun.constructionJidian.core.dto.MessageModelDto;
-import com.redxun.constructionJidian.core.dto.ObjectDto;
-import com.redxun.constructionJidian.core.dto.SystemDto;
+import com.redxun.constructionJidian.core.dto.*;
 import com.redxun.constructionJidian.core.entity.*;
-import com.redxun.constructionJidian.core.vo.BasicObjectParamVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
@@ -287,9 +283,9 @@ public class MpObjectServiceImpl {
 //        if (countAllPoint == 0) {
 //            return jsonPageResultReturn;
 //        }
-//        final List<BasicObjectParamVo> basicObjectParamVos = infoPointService.queryByInfoPointDto(allInfoPointDto);
+//        final List<BasicObjectParamDto> basicObjectParamVos = infoPointService.queryByInfoPointDto(allInfoPointDto);
 //        List<ObjectInfoPointVo> list = new ArrayList<>();
-//        for (BasicObjectParamVo infoPoint : basicObjectParamVos) {
+//        for (BasicObjectParamDto infoPoint : basicObjectParamVos) {
 //            ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
 //            objectInfoPointVo.setBuildingName("buildingName");
 //            objectInfoPointVo.setId("objectId");
@@ -339,12 +335,12 @@ public class MpObjectServiceImpl {
 //            infoPointEntity.setCode(infoPointCode);
 //            infoPointEntity.setName(infoPointName);
 //            infoPointEntity.setConstructionShow(1);
-//            final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
+//            final List<BasicObjectParamDto> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
 //                    infoPointEntity, objectId, localName, collectorCode);
 //            if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
 //                continue;
 //            }
-//            for (BasicObjectParamVo infoPoint : basicObjectParamVoList) {
+//            for (BasicObjectParamDto infoPoint : basicObjectParamVoList) {
 //                ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
 //                objectInfoPointVo.setBuildingName(buildingName);
 //                objectInfoPointVo.setId(objectId);
@@ -449,18 +445,21 @@ public class MpObjectServiceImpl {
                 classCode = constructionMappingList.get(0).getClassCode();
                 className = constructionMappingList.get(0).getName();
             }
-            InfoPointDto infoPointDto = new InfoPointDto();
-            infoPointDto.setClassCode(classCode);
-            infoPointDto.setProjectId(projectId);
-            infoPointDto.setCode(infoPointCode);
-            infoPointDto.setName(infoPointName);
-            infoPointDto.setConstructionShow("1");
-            final List<BasicObjectParamVo> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
-                    infoPointDto, objectId, localName, collectorCode);
-            if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
+
+            InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
+            infoPointObjectParamDto.setClassCode(classCode);
+            infoPointObjectParamDto.setProjectId(projectId);
+            infoPointObjectParamDto.setCode(infoPointCode);
+            infoPointObjectParamDto.setName(infoPointName);
+            infoPointObjectParamDto.setConstructionShow("1");
+            infoPointObjectParamDto.setObjectId(objectId);
+            infoPointObjectParamDto.setLocalName(localName);
+
+            final List<BasicObjectParamDto> basicObjectParamDtoList = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
+            if (CollectionUtils.isEmpty(basicObjectParamDtoList)) {
                 continue;
             }
-            for (BasicObjectParamVo basicObjectParamVo : basicObjectParamVoList) {
+            for (BasicObjectParamDto basicObjectParamDto : basicObjectParamDtoList) {
                 ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
                 objectInfoPointVo.setBuildingName(buildingName);
                 objectInfoPointVo.setId(objectId);
@@ -468,10 +467,10 @@ public class MpObjectServiceImpl {
                 objectInfoPointVo.setFloorName(floorName);
                 objectInfoPointVo.setLocalName(localName);
                 objectInfoPointVo.setProjectId(projectId);
-                objectInfoPointVo.setInfoPoint(basicObjectParamVo);
+                objectInfoPointVo.setInfoPoint(basicObjectParamDto);
                 objectInfoPointVo.setClassCode(classCode);
                 objectInfoPointVo.setClassName(className);
-                objectInfoPointVo.setReading(basicObjectParamVo.getReading());
+                objectInfoPointVo.setReading(basicObjectParamDto.getReading());
                 list.add(objectInfoPointVo);
             }
         }
@@ -600,17 +599,20 @@ public class MpObjectServiceImpl {
         String projectId = jsonObject.getString("jdProjectId");
         //主对象的从对象infos
         JSONObject infos = (JSONObject) JSON.toJSON(jsonObject.get("infos"));
+        String id = jsonObject.getString("id");
+        String localId = jsonObject.getString("localId");
+        String classCode = jsonObject.getString("classCode");
+        String objType = jsonObject.getString("objType");
         //对象基础信息开始
         ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
         objectInfoPointListVo.setBuildingName(infos.getString("buildingName"));
-        objectInfoPointListVo.setId(jsonObject.getString("id"));
-        objectInfoPointListVo.setLocalId(jsonObject.getString("localId"));
+        objectInfoPointListVo.setId(id);
+        objectInfoPointListVo.setLocalId(localId);
         objectInfoPointListVo.setFloorName(infos.getString("floorName"));
         objectInfoPointListVo.setLocalName(jsonObject.getString("localName"));
-        String classCode = jsonObject.getString("classCode");
         objectInfoPointListVo.setProjectId(projectId);
         objectInfoPointListVo.setClassCode(classCode);
-        if (!StringUtils.isEmpty(classCode)) {
+        if (!StringUtils.isEmpty(classCode) && !"equipment".equals(objType)) {
             List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                     new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
             if (CollectionUtils.isEmpty(constructionMappingList)) {
@@ -623,9 +625,11 @@ public class MpObjectServiceImpl {
                 objectInfoPointListVo.setClassName(constructionMappingList.get(0).getName());
             }
         }
-        SystemDto systemDto = basicRelationService.getSystemDtoByObjectId(jsonObject.getString("id"));
-        if (ObjectUtils.isNotEmpty(systemDto)) {
-            objectInfoPointListVo.setSystemName(systemDto.getLocalName());
+        if ("equipment".equals(objType)) {
+            SystemDto systemDto = basicRelationService.getSystemDtoByObjectId(id);
+            if (ObjectUtils.isNotEmpty(systemDto)) {
+                objectInfoPointListVo.setSystemName(systemDto.getLocalName());
+            }
         }
         //对象基础信息结束
         objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(projectId,
