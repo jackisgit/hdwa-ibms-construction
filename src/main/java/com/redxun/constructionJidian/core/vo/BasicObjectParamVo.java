@@ -36,6 +36,10 @@ public class BasicObjectParamVo extends BasicObjectParam {
      */
     private String infoPointType;
     /**
+     * 类型
+     */
+    private String unit;
+    /**
      * 下拉框选项（信息点表）
      */
     private String dataSource;
@@ -53,6 +57,7 @@ public class BasicObjectParamVo extends BasicObjectParam {
         basicObjectParamVo.setInfoPointName(infoPoint.getName());
         basicObjectParamVo.setInfoPointGnh(infoPoint.getGnh());
         basicObjectParamVo.setInfoPointType(infoPoint.getType());
+        basicObjectParamVo.setUnit(infoPoint.getUnit());
         basicObjectParamVo.setDataSource(infoPoint.getDataSource());
         return basicObjectParamVo;
     }

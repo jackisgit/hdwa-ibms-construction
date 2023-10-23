@@ -85,8 +85,9 @@ public class InfoPointController extends BaseController<InfoPoint> {
     }
 
     /**
-     * 为每一种设备类型新增点位
+     * 手动为每一种设备类型新增点位
      * 如：批量新增采集器
+     * 不需要给前端进行调用
      *
      * @param code
      * @param name

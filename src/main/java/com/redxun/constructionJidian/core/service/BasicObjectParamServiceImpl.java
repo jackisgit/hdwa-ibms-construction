@@ -290,7 +290,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         infoPointDto.setType("2");
         List<BasicObjectParamVo> dynamicBasicObjectParamVos = buildBasicObjectParamVo(infoPointDto, objectId, localName, null);
         //对象动态信息结束
-        //开始组装reading
+        //查询实时数据并赋值reading
         if (flag) {
             buildReading(projectId, objectId, dynamicBasicObjectParamVos);
         }

@@ -396,6 +396,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
+        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
         final Map<String, String> queryDataParams = queryData.getParams();
         String jdProjectIdParam = queryDataParams.get("jdProjectId");
         String objTypeParam = queryDataParams.get("objType");
@@ -476,6 +477,9 @@ public class MpObjectServiceImpl {
         }
         // 一共多少条记录
         int totalRecord = list.size();
+        if (totalRecord == 0) {
+            return jsonPageResultReturn;
+        }
         // 一共多少页
         int totalPage = totalRecord % pageSize;
         if (totalPage > 0) {
@@ -490,7 +494,6 @@ public class MpObjectServiceImpl {
         // 结束索引
         int toIndex = pageSize * currentPage > totalRecord ? totalRecord : pageSize * currentPage;
         List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
-        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
         JsonPage jsonPage = new JsonPage(
                 Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
         jsonPageResultReturn.setResult(jsonPage);
