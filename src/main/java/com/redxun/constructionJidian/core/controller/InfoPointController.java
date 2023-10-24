@@ -1,11 +1,10 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
-import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
+import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -78,63 +76,11 @@ public class InfoPointController extends BaseController<InfoPoint> {
      */
     @RequestMapping({"/listByParams"})
     public JsonResult<InfoPoint> listByParams(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
-        Map<String, List<BasicObjectParamDto>> map = basicObjectParamService.buildParamOrInfoPoint(
+        Map<String, List<InfoPointBasicObjectParamDto>> map = basicObjectParamService.buildParamOrInfoPoint(
                 projectId, null, null, classCode, false);
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(map);
         return jsonResult;
-    }
-
-    /**
-     * 手动为每一种设备类型新增点位
-     * 如：批量新增采集器
-     * 不需要给前端进行调用
-     *
-     * @param code
-     * @param name
-     * @param type
-     * @param dataType
-     * @param dataSource
-     * @throws Exception
-     */
-    @RequestMapping({"/addInfoPoint"})
-    public void addInfoPoint(String code, String name, String type, String dataType, String dataSource) throws Exception {
-        List<InfoPoint> list = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().groupBy(InfoPoint::getClassCode));
-        // todo 批量
-        for (InfoPoint infoPoint : list) {
-            InfoPoint infoPoint1 = new InfoPoint();
-            infoPoint1.setClassCode(infoPoint.getClassCode());
-            infoPoint1.setCode(code);
-            infoPoint1.setConstructionShow("1");
-            infoPoint1.setDataSource(dataSource);
-            infoPoint1.setDataType(dataType);
-            infoPoint1.setDmp("0");
-            infoPoint1.setGnh("0");
-            infoPoint1.setHuiyunBatchControlShow("0");
-            infoPoint1.setHuiyunShow("0");
-            infoPoint1.setInstId("");
-            infoPoint1.setInstStatus("");
-            infoPoint1.setName(name);
-            infoPoint1.setParentId("");
-            infoPoint1.setProjectId("0");
-            infoPoint1.setRefId("");
-            infoPoint1.setSort("0");
-            infoPoint1.setSystem("");
-            infoPoint1.setType(type);
-            infoPoint1.setUnit("");
-            infoPoint1.setUpdateByName("");
-            infoPoint1.setUpdateVersion(0L);
-            infoPoint1.setTenantId("");
-            infoPoint1.setCompanyId("");
-            infoPoint1.setCreateTime(new Date());
-            infoPoint1.setUpdateTime(new Date());
-            infoPoint1.setCreateBy("");
-            infoPoint1.setUpdateBy("");
-            infoPoint1.setCreateDepId("");
-            infoPointService.insert(infoPoint1);
-        }
-        log.info("数据长度为" + list.size());
-        log.info(JSONObject.toJSONString(list));
     }
 
     @RequestMapping({"/test"})
@@ -144,7 +90,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
         infoPointObjectParamDto.setClassCode("ACCC");
         infoPointObjectParamDto.setCollectorCode("BA");
         infoPointObjectParamDto.setLocalName("冷源");
-        List<BasicObjectParamDto> list = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
+        List<InfoPointBasicObjectParamDto> list = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
         log.info(JSONObject.toJSONString(list));
         log.info("数量为：{}", list.size());
     }

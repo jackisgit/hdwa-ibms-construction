@@ -3,7 +3,8 @@ package com.redxun.constructionJidian.core.service;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
+import com.redxun.constructionJidian.core.dto.BasicObjectParamInfoPointDto;
+import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
@@ -76,7 +77,11 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
         return infoPointMapper.queryCodeByInfoPointDto(infoPointDto);
     }
 
-    public List<BasicObjectParamDto> getBasicObjectParamDto(InfoPointObjectParamDto infoPointObjectParamDto) {
-        return infoPointMapper.getBasicObjectParamDto(infoPointObjectParamDto);
+    public List<InfoPointBasicObjectParamDto> getInfoPointBasicObjectParamDto(InfoPointObjectParamDto infoPointObjectParamDto) {
+        return infoPointMapper.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
+    }
+
+    public List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(String objectId) {
+        return infoPointMapper.getBasicObjectParamInfoPointDto(objectId);
     }
 }

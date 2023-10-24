@@ -1,11 +1,13 @@
 package com.redxun.constructionJidian.core.mapper;
 
 import com.redxun.common.base.db.BaseDao;
-import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
+import com.redxun.constructionJidian.core.dto.BasicObjectParamInfoPointDto;
+import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -50,10 +52,18 @@ public interface InfoPointMapper extends BaseDao<InfoPoint> {
     List<String> queryCodeByInfoPointDto(InfoPointDto allInfoPointDto);
 
     /**
-     * 获取BasicObjectParamDto
+     * 获取InfoPointBasicObjectParamDto
      *
      * @param infoPointObjectParamDto
      * @return
      */
-    List<BasicObjectParamDto> getBasicObjectParamDto(InfoPointObjectParamDto infoPointObjectParamDto);
+    List<InfoPointBasicObjectParamDto> getInfoPointBasicObjectParamDto(InfoPointObjectParamDto infoPointObjectParamDto);
+
+    /**
+     * 获取BasicObjectParamInfoPointDto
+     *
+     * @param objectId
+     * @return
+     */
+    List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(@Param("objectId") String objectId);
 }

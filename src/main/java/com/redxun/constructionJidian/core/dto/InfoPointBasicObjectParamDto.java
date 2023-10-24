@@ -10,7 +10,7 @@ import lombok.Data;
  * @author 孙率众
  */
 @Data
-public class BasicObjectParamDto extends BasicObjectParam {
+public class InfoPointBasicObjectParamDto extends BasicObjectParam {
     /**
      * 点位名称(空间、系统、设备名称)
      */

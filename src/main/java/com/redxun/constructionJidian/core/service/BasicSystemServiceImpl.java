@@ -10,7 +10,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
+import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
@@ -154,11 +154,11 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 infoPointObjectParamDto.setObjectId(basicSystem.getId());
                 infoPointObjectParamDto.setLocalName(basicSystem.getLocalName());
                 infoPointObjectParamDto.setCollectorCode(collectorCode);
-                final List<BasicObjectParamDto> basicObjectParamDtoList = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
-                if (CollectionUtils.isEmpty(basicObjectParamDtoList)) {
+                final List<InfoPointBasicObjectParamDto> infoPointBasicObjectParamDtoList = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
+                if (CollectionUtils.isEmpty(infoPointBasicObjectParamDtoList)) {
                     continue;
                 }
-                for (BasicObjectParamDto infoPoint : basicObjectParamDtoList) {
+                for (InfoPointBasicObjectParamDto infoPoint : infoPointBasicObjectParamDtoList) {
                     ObjectInfoPointVo objectInfoPointVo = ObjectInfoPointVo.basicSystem2ObjectInfoPointVo(basicSystem);
                     objectInfoPointVo.setClassName(className);
                     objectInfoPointVo.setInfoPoint(infoPoint);

@@ -12,7 +12,9 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.dto.*;
-import com.redxun.constructionJidian.core.entity.*;
+import com.redxun.constructionJidian.core.entity.BasicSystem;
+import com.redxun.constructionJidian.core.entity.ConstructionMapping;
+import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
@@ -115,7 +117,6 @@ public class MpObjectServiceImpl {
      * @param list
      */
     private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, Object>> list) {
-        // todo 批量
         for (Map<String, Object> data : dataList) {
             final Map<String, Object> infos = (Map<String, Object>) data.get("infos");
             Object objType = data.get("objType");
@@ -132,16 +133,12 @@ public class MpObjectServiceImpl {
             }
             Map<String, Object> map = new HashMap<>();
             if (!CollectionUtils.isEmpty(infos)) {
-                for (Map.Entry<String, Object> entry : infos.entrySet()) {
-                    map.put(entry.getKey(), entry.getValue());
-                }
+                continue;
+            }
+            for (Map.Entry<String, Object> entry : infos.entrySet()) {
+                map.put(entry.getKey(), entry.getValue());
             }
             buildBasicObject(map, data.get("id"), data.get("jdProjectId"), classCode, objType, data.get("localId"), data.get("localName"));
-            final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
-                    new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, data.get("id")));
-            if (!CollectionUtils.isEmpty(basicObjectParams)) {
-                buildBasicObjectParam(basicObjectParams, map, String.valueOf(data.get("id")));
-            }
             list.add(map);
 
         }
@@ -157,31 +154,14 @@ public class MpObjectServiceImpl {
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
                 .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0)
         );
-        // todo 批量
         for (BasicSystem basicSystem : basicSystems) {
             Map<String, Object> map = new HashMap<>();
             buildBasicObject(map, basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(),
                     "system", basicSystem.getLocalId(), basicSystem.getLocalName());
-            final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(
-                    new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, basicSystem.getId()));
-            if (!CollectionUtils.isEmpty(basicObjectParams)) {
-                buildBasicObjectParam(basicObjectParams, map, basicSystem.getId());
-            }
             list.add(map);
         }
     }
 
-    private void buildBasicObjectParam(List<BasicObjectParam> basicObjectParams, Map<String, Object> map, String objectId) {
-        // todo 批量
-        for (BasicObjectParam basicObjectParam : basicObjectParams) {
-            final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
-            if ("1".equals(infoPoint.getType())) {
-                map.put(infoPoint.getCode(), basicObjectParam.getOutParamId());
-            } else {
-                map.put(infoPoint.getCode(), objectId + "-" + infoPoint.getGnh());
-            }
-        }
-    }
 
     /**
      * 构建对象基础信息
@@ -202,6 +182,19 @@ public class MpObjectServiceImpl {
         map.put("objType", objectType);
         map.put("localId", localId);
         map.put("localName", localName);
+        String objectId = String.valueOf(id);
+        List<BasicObjectParamInfoPointDto> basicObjectParamInfoPointDtos = infoPointService.getBasicObjectParamInfoPointDto(objectId);
+        if (CollectionUtils.isEmpty(basicObjectParamInfoPointDtos)) {
+            return;
+        }
+        for (BasicObjectParamInfoPointDto basicObjectParamInfoPointDto : basicObjectParamInfoPointDtos) {
+            if ("1".equals(basicObjectParamInfoPointDto.getType())) {
+                map.put(basicObjectParamInfoPointDto.getCode(), basicObjectParamInfoPointDto.getOutParamId());
+            } else if ("2".equals(basicObjectParamInfoPointDto.getType())) {
+                map.put(basicObjectParamInfoPointDto.getCode(), objectId + "-" + basicObjectParamInfoPointDto.getGnh());
+            }
+        }
+
     }
 
     /**
@@ -286,9 +279,9 @@ public class MpObjectServiceImpl {
 //        if (countAllPoint == 0) {
 //            return jsonPageResultReturn;
 //        }
-//        final List<BasicObjectParamDto> basicObjectParamVos = infoPointService.queryByInfoPointDto(allInfoPointDto);
+//        final List<InfoPointBasicObjectParamDto> basicObjectParamVos = infoPointService.queryByInfoPointDto(allInfoPointDto);
 //        List<ObjectInfoPointVo> list = new ArrayList<>();
-//        for (BasicObjectParamDto infoPoint : basicObjectParamVos) {
+//        for (InfoPointBasicObjectParamDto infoPoint : basicObjectParamVos) {
 //            ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
 //            objectInfoPointVo.setBuildingName("buildingName");
 //            objectInfoPointVo.setId("objectId");
@@ -338,12 +331,12 @@ public class MpObjectServiceImpl {
 //            infoPointEntity.setCode(infoPointCode);
 //            infoPointEntity.setName(infoPointName);
 //            infoPointEntity.setConstructionShow(1);
-//            final List<BasicObjectParamDto> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
+//            final List<InfoPointBasicObjectParamDto> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
 //                    infoPointEntity, objectId, localName, collectorCode);
 //            if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
 //                continue;
 //            }
-//            for (BasicObjectParamDto infoPoint : basicObjectParamVoList) {
+//            for (InfoPointBasicObjectParamDto infoPoint : basicObjectParamVoList) {
 //                ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
 //                objectInfoPointVo.setBuildingName(buildingName);
 //                objectInfoPointVo.setId(objectId);
@@ -461,11 +454,11 @@ public class MpObjectServiceImpl {
             infoPointObjectParamDto.setObjectId(objectId);
             infoPointObjectParamDto.setLocalName(localName);
             infoPointObjectParamDto.setCollectorCode(collectorCode);
-            final List<BasicObjectParamDto> basicObjectParamDtoList = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
-            if (CollectionUtils.isEmpty(basicObjectParamDtoList)) {
+            final List<InfoPointBasicObjectParamDto> infoPointBasicObjectParamDtoList = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
+            if (CollectionUtils.isEmpty(infoPointBasicObjectParamDtoList)) {
                 continue;
             }
-            for (BasicObjectParamDto basicObjectParamDto : basicObjectParamDtoList) {
+            for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : infoPointBasicObjectParamDtoList) {
                 ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
                 objectInfoPointVo.setBuildingName(buildingName);
                 objectInfoPointVo.setId(objectId);
@@ -473,10 +466,10 @@ public class MpObjectServiceImpl {
                 objectInfoPointVo.setFloorName(floorName);
                 objectInfoPointVo.setLocalName(localName);
                 objectInfoPointVo.setProjectId(projectId);
-                objectInfoPointVo.setInfoPoint(basicObjectParamDto);
+                objectInfoPointVo.setInfoPoint(infoPointBasicObjectParamDto);
                 objectInfoPointVo.setClassCode(classCode);
                 objectInfoPointVo.setClassName(className);
-                objectInfoPointVo.setReading(basicObjectParamDto.getReading());
+                objectInfoPointVo.setReading(infoPointBasicObjectParamDto.getReading());
                 list.add(objectInfoPointVo);
             }
         }
