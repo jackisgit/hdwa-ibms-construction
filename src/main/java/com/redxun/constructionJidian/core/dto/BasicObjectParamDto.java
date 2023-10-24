@@ -2,7 +2,6 @@ package com.redxun.constructionJidian.core.dto;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
-import com.redxun.constructionJidian.core.entity.InfoPoint;
 import lombok.Data;
 
 /**
@@ -43,23 +42,5 @@ public class BasicObjectParamDto extends BasicObjectParam {
      * 下拉框选项（信息点表）
      */
     private String dataSource;
-
-    /**
-     * 通过infoPoint组装BasicObjectParamVo
-     *
-     * @param infoPoint
-     * @return
-     */
-    public static BasicObjectParamDto infoPoint2BasicObjectParamVo(InfoPoint infoPoint) {
-        BasicObjectParamDto basicObjectParamDto = new BasicObjectParamDto();
-        basicObjectParamDto.setInfoPointId(infoPoint.getId());
-        basicObjectParamDto.setInfoPointCode(infoPoint.getCode());
-        basicObjectParamDto.setInfoPointName(infoPoint.getName());
-        basicObjectParamDto.setInfoPointGnh(infoPoint.getGnh());
-        basicObjectParamDto.setInfoPointType(infoPoint.getType());
-        basicObjectParamDto.setUnit(infoPoint.getUnit());
-        basicObjectParamDto.setDataSource(infoPoint.getDataSource());
-        return basicObjectParamDto;
-    }
 
 }

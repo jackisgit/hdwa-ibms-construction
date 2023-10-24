@@ -100,6 +100,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
     @RequestMapping({"/addInfoPoint"})
     public void addInfoPoint(String code, String name, String type, String dataType, String dataSource) throws Exception {
         List<InfoPoint> list = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().groupBy(InfoPoint::getClassCode));
+        // todo 批量
         for (InfoPoint infoPoint : list) {
             InfoPoint infoPoint1 = new InfoPoint();
             infoPoint1.setClassCode(infoPoint.getClassCode());

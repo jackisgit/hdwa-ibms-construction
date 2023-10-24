@@ -115,12 +115,13 @@ public class MpObjectServiceImpl {
      * @param list
      */
     private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, Object>> list) {
+        // todo 批量
         for (Map<String, Object> data : dataList) {
             final Map<String, Object> infos = (Map<String, Object>) data.get("infos");
             Object objType = data.get("objType");
             Object classCode = data.get("classCode");
             //如果classCode不为空，则根据对应关系表转换classCode
-            if (ObjectUtils.isNotEmpty(classCode)) {
+            if (ObjectUtils.isNotEmpty(classCode) && !"equipment".equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
@@ -156,6 +157,7 @@ public class MpObjectServiceImpl {
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
                 .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0)
         );
+        // todo 批量
         for (BasicSystem basicSystem : basicSystems) {
             Map<String, Object> map = new HashMap<>();
             buildBasicObject(map, basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(),
@@ -170,6 +172,7 @@ public class MpObjectServiceImpl {
     }
 
     private void buildBasicObjectParam(List<BasicObjectParam> basicObjectParams, Map<String, Object> map, String objectId) {
+        // todo 批量
         for (BasicObjectParam basicObjectParam : basicObjectParams) {
             final InfoPoint infoPoint = infoPointService.getById(basicObjectParam.getInfoPointId());
             if ("1".equals(infoPoint.getType())) {
@@ -420,6 +423,7 @@ public class MpObjectServiceImpl {
             return jsonPageResult;
         }
         List<ObjectInfoPointVo> list = new ArrayList<>();
+        // todo 批量
         for (Object obj : dataList) {
             JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
             final String objectId = jsonObject.getString("id");
@@ -432,20 +436,22 @@ public class MpObjectServiceImpl {
             //对象基础信息开始
             final String buildingName = infos.getString("buildingName");
             final String floorName = infos.getString("floorName");
-            List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                    new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+            final String objType = infos.getString("objType");
             String className = null;
-            if (CollectionUtils.isEmpty(constructionMappingList)) {
+            if (!"equipment".equals(objType)) {
+                List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                if (!CollectionUtils.isEmpty(constructionMappingList)) {
+                    classCode = constructionMappingList.get(0).getClassCode();
+                    className = constructionMappingList.get(0).getName();
+                }
+            } else {
                 List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
                         .eq(SystemEquipmentType::getClassCode, classCode));
                 if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
                     className = systemEquipmentTypes.get(0).getName();
                 }
-            } else {
-                classCode = constructionMappingList.get(0).getClassCode();
-                className = constructionMappingList.get(0).getName();
             }
-
             InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
             infoPointObjectParamDto.setClassCode(classCode);
             infoPointObjectParamDto.setProjectId(projectId);
@@ -454,7 +460,7 @@ public class MpObjectServiceImpl {
             infoPointObjectParamDto.setConstructionShow("1");
             infoPointObjectParamDto.setObjectId(objectId);
             infoPointObjectParamDto.setLocalName(localName);
-
+            infoPointObjectParamDto.setCollectorCode(collectorCode);
             final List<BasicObjectParamDto> basicObjectParamDtoList = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
             if (CollectionUtils.isEmpty(basicObjectParamDtoList)) {
                 continue;

@@ -15,6 +15,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * [子系统概览]业务服务类
@@ -51,11 +52,9 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
         if (CollectionUtils.isEmpty(list)) {
             return;
         }
-        for (SubsystemOverview subsystemOverview : list) {
-            this.removeById(subsystemOverview.getId());
-            subsystemOverviewModuleService.remove(
-                    new LambdaQueryWrapper<SubsystemOverviewModule>().eq(SubsystemOverviewModule::getSubsystemOverviewId, subsystemOverview.getId()));
-        }
+        List<String> subsystemOverviewIds = list.stream().map(SubsystemOverview::getId).collect(Collectors.toList());
+        this.removeByIds(subsystemOverviewIds);
+        subsystemOverviewModuleService.remove(new LambdaQueryWrapper<SubsystemOverviewModule>().in(SubsystemOverviewModule::getSubsystemOverviewId, subsystemOverviewIds));
     }
 
     /**

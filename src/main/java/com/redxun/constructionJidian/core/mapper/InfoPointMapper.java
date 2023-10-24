@@ -51,6 +51,7 @@ public interface InfoPointMapper extends BaseDao<InfoPoint> {
 
     /**
      * 获取BasicObjectParamDto
+     *
      * @param infoPointObjectParamDto
      * @return
      */

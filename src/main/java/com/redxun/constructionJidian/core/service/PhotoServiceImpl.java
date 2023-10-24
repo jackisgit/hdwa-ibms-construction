@@ -69,6 +69,7 @@ public class PhotoServiceImpl extends SuperServiceImpl<PhotoMapper, Photo> imple
             page = this.page(page, lambdaQueryWrapper);
             final List<Photo> listPhoto = page.getRecords();
             List<Photo> listPhotoVo = new ArrayList<>();
+            // todo 批量
             for (Photo photo : listPhoto) {
                 final List<SystemEquipmentType> systemEquipmentTypeList = systemEquipmentTypeService.getByClassCode(photo.getClassCode());
                 final PhotoVo photoVo = PhotoVo.photoToPhotoVo(

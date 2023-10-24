@@ -38,6 +38,7 @@
     <resultMap id="BasicObjectParamDto" type="com.redxun.constructionJidian.core.dto.BasicObjectParamDto"
                extends="InfoPoint">
         <result property="localName" column="localName" jdbcType="VARCHAR"/>
+        <result property="infoPointId" column="infoPointId" jdbcType="VARCHAR"/>
         <result property="infoPointCode" column="infoPointCode" jdbcType="VARCHAR"/>
         <result property="infoPointName" column="infoPointName" jdbcType="VARCHAR"/>
         <result property="infoPointGnh" column="infoPointGnh" jdbcType="VARCHAR"/>
@@ -243,7 +244,9 @@
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto">
         SELECT
         t5.*,
+        #{objectId} AS objectId,
         #{localName} AS localName,
+        t4.ID_ infoPointId,
         t4.CODE_ infoPointCode,
         t4.NAME_ infoPointName,
         t4.GNH_ infoPointGnh,
@@ -293,11 +296,8 @@
         AND t1.CODE_ = t2.CODE_
         AND t1.PROJECT_ID_ = t2.PROJECT_ID_
         ) t4
-        LEFT JOIN w_basic_object_param t5 ON t4.ID_ = t5.INFO_POINT_ID_
+        LEFT JOIN w_basic_object_param t5 ON t4.ID_ = t5.INFO_POINT_ID_ AND t5.OBJECT_ID_ = #{objectId}
         WHERE 1 = 1
-        <if test="objectId !=null and objectId !=''">
-            AND t5.OBJECT_ID_ = #{objectId}
-        </if>
         <if test="collectorCode !=null and collectorCode !=''">
             AND t5.COLLECTOR_CODE_ = #{collectorCode}
         </if>

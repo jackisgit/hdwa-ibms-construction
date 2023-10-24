@@ -81,6 +81,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             BasicSystemParams.setStatus(0);
             page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams));
             List<ObjectInfoPointListVo> list = new ArrayList<>();
+            // todo 批量
             for (BasicSystem basicSystem : page.getRecords()) {
                 ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
                 if (showInfoPoint) {
@@ -129,6 +130,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 return JsonPageResult.getFail("查询接口为空");
             }
             List<ObjectInfoPointVo> list = new ArrayList<>();
+            // todo 批量
             for (BasicSystem basicSystem : data) {
                 String className = null;
                 List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(
@@ -151,7 +153,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
                 infoPointObjectParamDto.setName(infoPointName);
                 infoPointObjectParamDto.setObjectId(basicSystem.getId());
                 infoPointObjectParamDto.setLocalName(basicSystem.getLocalName());
-
+                infoPointObjectParamDto.setCollectorCode(collectorCode);
                 final List<BasicObjectParamDto> basicObjectParamDtoList = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
                 if (CollectionUtils.isEmpty(basicObjectParamDtoList)) {
                     continue;
@@ -209,6 +211,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             List<String> listId = Arrays.asList(ids.split(","));
             List<BasicSystem> basicSystems = listByIds(listId);
             List<ObjectInfoPointListVo> list = new ArrayList<>();
+            // todo 批量
             for (BasicSystem basicSystem : basicSystems) {
                 ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem);
                 list.add(objectInfoPointListVo);

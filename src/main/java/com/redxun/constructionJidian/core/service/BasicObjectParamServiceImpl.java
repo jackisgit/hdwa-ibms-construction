@@ -11,7 +11,10 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
-import com.redxun.constructionJidian.core.dto.*;
+import com.redxun.constructionJidian.core.dto.BasicObjectParamDto;
+import com.redxun.constructionJidian.core.dto.DataSourceDto;
+import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
+import com.redxun.constructionJidian.core.dto.ParamDto;
 import com.redxun.constructionJidian.core.entity.*;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
@@ -215,13 +218,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     public void exportExcelByParam(QueryData queryData, String collectorCode, String code, String name, HttpServletResponse res) {
         List<BasicObjectParamDto> data = new ArrayList<>();
         final String objTypeParam = queryData.getParams().get("objType");
-        final String projectIdParam = queryData.getParams().get("jdProjectId");
         final String classCodeParam = queryData.getParams().get("classCode");
+        final String projectIdParam;
         final JsonPageResult jsonPageResult;
         if ("system".equals(objTypeParam)) {
-            queryData.getParams().put("projectId", projectIdParam);
+            projectIdParam = queryData.getParams().get("projectId");
             jsonPageResult = basicSystemService.list(queryData, false);
         } else {
+            projectIdParam = queryData.getParams().get("jdProjectId");
             jsonPageResult = spaceClient.getSpacePage(queryData);
         }
         if (!jsonPageResult.getSuccess()) {
@@ -238,7 +242,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
                 String id = jsonObject.getString("id");
                 String localName = jsonObject.getString("localName");
-                String projectId = jsonObject.getString("jdProjectId");
+                String projectId = StringUtils.isNotBlank(jsonObject.getString("jdProjectId"))
+                        ? jsonObject.getString("jdProjectId") : jsonObject.getString("projectId");
                 String classCode = jsonObject.getString("classCode");
                 if (StringUtils.isNotBlank(classCode)) {
                     List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
@@ -254,7 +259,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 infoPointObjectParamDto.setCode(code);
                 infoPointObjectParamDto.setName(name);
                 infoPointObjectParamDto.setObjectId(id);
-                infoPointObjectParamDto.setObjectId(localName);
+                infoPointObjectParamDto.setLocalName(localName);
                 infoPointObjectParamDto.setCollectorCode(collectorCode);
                 final List<BasicObjectParamDto> basicObjectParamDtoList = infoPointService.getBasicObjectParamDto(infoPointObjectParamDto);
                 data.addAll(basicObjectParamDtoList);
@@ -283,7 +288,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         infoPointObjectParamDto.setConstructionShow("1");
         infoPointObjectParamDto.setObjectId(objectId);
         infoPointObjectParamDto.setLocalName(localName);
-        objectVoInfoPointVo.put("static",  infoPointService.getBasicObjectParamDto(infoPointObjectParamDto));
+        infoPointObjectParamDto.setType("1");
+        objectVoInfoPointVo.put("static", infoPointService.getBasicObjectParamDto(infoPointObjectParamDto));
         //对象静态信息结束
 
         //对象动态态信息开始
@@ -328,16 +334,18 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                         continue;
                     }
                     String data = String.valueOf(projectPointDto.getData());
-                    if (objectId.equals(projectPointDto.getObjectId()) && basicObjectParamDto.getInfoPointCode().equals(projectPointDto.getInfoCode())) {
-                        basicObjectParamDto.setReading(data);
-                        final String dataSource = basicObjectParamDto.getDataSource();
-                        if (!StringUtils.isEmpty(dataSource)) {
-                            List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(dataSource, DataSourceDto.class);
-                            for (DataSourceDto dataSourceDto : dataSourceDtos) {
-                                if (data.replace(".0", "").equals(dataSourceDto.getCode())) {
-                                    basicObjectParamDto.setReading(dataSourceDto.getName());
-                                }
-                            }
+                    if (!objectId.equals(projectPointDto.getObjectId()) || !basicObjectParamDto.getInfoPointCode().equals(projectPointDto.getInfoCode())) {
+                        continue;
+                    }
+                    basicObjectParamDto.setReading(data);
+                    final String dataSource = basicObjectParamDto.getDataSource();
+                    if (!StringUtils.isEmpty(dataSource)) {
+                        continue;
+                    }
+                    List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(dataSource, DataSourceDto.class);
+                    for (DataSourceDto dataSourceDto : dataSourceDtos) {
+                        if (data.replace(".0", "").equals(dataSourceDto.getCode())) {
+                            basicObjectParamDto.setReading(dataSourceDto.getName());
                         }
                     }
                 }
