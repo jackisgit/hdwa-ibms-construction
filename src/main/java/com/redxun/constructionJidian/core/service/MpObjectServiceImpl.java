@@ -132,7 +132,7 @@ public class MpObjectServiceImpl {
                 }
             }
             Map<String, Object> map = new HashMap<>();
-            if (!CollectionUtils.isEmpty(infos)) {
+            if (CollectionUtils.isEmpty(infos)) {
                 continue;
             }
             for (Map.Entry<String, Object> entry : infos.entrySet()) {
@@ -183,7 +183,8 @@ public class MpObjectServiceImpl {
         map.put("localId", localId);
         map.put("localName", localName);
         String objectId = String.valueOf(id);
-        List<BasicObjectParamInfoPointDto> basicObjectParamInfoPointDtos = infoPointService.getBasicObjectParamInfoPointDto(objectId);
+        List<BasicObjectParamInfoPointDto> basicObjectParamInfoPointDtos =
+                infoPointService.getBasicObjectParamInfoPointDto(String.valueOf(projectId), objectId);
         if (CollectionUtils.isEmpty(basicObjectParamInfoPointDtos)) {
             return;
         }
@@ -226,161 +227,6 @@ public class MpObjectServiceImpl {
         jsonPageResult.getResult().setData(list);
         return jsonPageResult;
     }
-
-//    /**
-//     * 分页获取数据
-//     *
-//     * @return
-//     */
-//    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
-//        final Map<String, String> queryDataParams = queryData.getParams();
-//        String jdProjectId = queryDataParams.get("jdProjectId");
-//        String objectType = queryDataParams.get("objType");
-//        String classCode = queryDataParams.get("classCode");
-//        String localId = queryDataParams.get("localId");
-//        String localName = queryDataParams.get("localName");
-//        Map<String, String> params = new HashMap<>();
-//        params.put("jdProjectId", jdProjectId);
-//        params.put("tenantId", "1");
-//        params.put("objType", objectType);
-//        params.put("classCode", classCode);
-//        params.put("localId", localId);
-//        params.put("localName", localName);
-//        //模拟请求中台全部数据
-//        JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-//        log.info("调用中台列表接口返回：{}", JSONObject.toJSONString(jsonPageResult));
-//        if (!jsonPageResult.getSuccess()) {
-//            log.error("调用接口失败");
-//            return jsonPageResult;
-//        }
-//        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
-//        if (CollectionUtils.isEmpty(dataList)) {
-//            log.error("接口返回列表为空");
-//            return jsonPageResult;
-//        }
-//        List<String> idList = new ArrayList<>();
-//        for (Object obj : dataList) {
-//            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-//            idList.add(jsonObject.getString("id"));
-//        }
-//        final Integer pageNo = queryData.getPageNo();
-//        final Integer pageSize = queryData.getPageSize();
-//        InfoPointDto allInfoPointDto = new InfoPointDto();
-//        allInfoPointDto.setPageNo((pageNo - 1) * pageSize);
-//        allInfoPointDto.setPageSize(pageSize);
-//        allInfoPointDto.setProjectId(jdProjectId);
-//        allInfoPointDto.setCollectorCode(collectorCode);
-//        allInfoPointDto.setClassCode(classCode);
-//        allInfoPointDto.setIdList(idList);
-//        allInfoPointDto.setInfoPointCode(infoPointCode);
-//        allInfoPointDto.setInfoPointName(infoPointName);
-//        final Integer countAllPoint = infoPointService.countAllPoint(allInfoPointDto);
-//        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
-//        if (countAllPoint == 0) {
-//            return jsonPageResultReturn;
-//        }
-//        final List<InfoPointBasicObjectParamDto> basicObjectParamVos = infoPointService.queryByInfoPointDto(allInfoPointDto);
-//        List<ObjectInfoPointVo> list = new ArrayList<>();
-//        for (InfoPointBasicObjectParamDto infoPoint : basicObjectParamVos) {
-//            ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
-//            objectInfoPointVo.setBuildingName("buildingName");
-//            objectInfoPointVo.setId("objectId");
-//            objectInfoPointVo.setLocalId("localId");
-//            objectInfoPointVo.setFloorName("floorName");
-//            objectInfoPointVo.setLocalName("localName");
-//            objectInfoPointVo.setProjectId("projectId");
-//            objectInfoPointVo.setClassCode("classCode");
-//            objectInfoPointVo.setClassName("className");
-//            objectInfoPointVo.setInfoPoint(infoPoint);
-//            list.add(objectInfoPointVo);
-//        }
-//        JsonPage jsonPage = new JsonPage(
-//                Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(countAllPoint), Long.valueOf(countAllPoint/pageSize), list);
-//        jsonPageResultReturn.setResult(jsonPage);
-//        return jsonPageResultReturn;
-
-//        List<ObjectInfoPointVo> list = new ArrayList<>();
-//        for (Object obj : dataList) {
-//            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-//            final String objectId = jsonObject.getString("id");
-//            final String projectId = jsonObject.getString("jdProjectId");
-//            final String localId = jsonObject.getString("localId");
-//            final String localName = jsonObject.getString("localName");
-//            String classCode = jsonObject.getString("classCode");
-//            //主对象的从对象infos
-//            JSONObject infos = (JSONObject) JSON.toJSON(jsonObject.get("infos"));
-//            //对象基础信息开始
-//            final String buildingName = infos.getString("buildingName");
-//            final String floorName = infos.getString("floorName");
-//            List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-//                    new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
-//            String className = null;
-//            if (CollectionUtils.isEmpty(constructionMappingList)) {
-//                List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
-//                        .eq(SystemEquipmentType::getClassCode, classCode));
-//                if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
-//                    className = systemEquipmentTypes.get(0).getName();
-//                }
-//            } else {
-//                classCode = constructionMappingList.get(0).getClassCode();
-//                className = constructionMappingList.get(0).getName();
-//            }
-//            InfoPoint infoPointEntity = new InfoPoint();
-//            infoPointEntity.setClassCode(classCode);
-//            infoPointEntity.setProjectId(projectId);
-//            infoPointEntity.setCode(infoPointCode);
-//            infoPointEntity.setName(infoPointName);
-//            infoPointEntity.setConstructionShow(1);
-//            final List<InfoPointBasicObjectParamDto> basicObjectParamVoList = basicObjectParamService.buildBasicObjectParamVo(
-//                    infoPointEntity, objectId, localName, collectorCode);
-//            if (CollectionUtils.isEmpty(basicObjectParamVoList)) {
-//                continue;
-//            }
-//            for (InfoPointBasicObjectParamDto infoPoint : basicObjectParamVoList) {
-//                ObjectInfoPointVo objectInfoPointVo = new ObjectInfoPointVo();
-//                objectInfoPointVo.setBuildingName(buildingName);
-//                objectInfoPointVo.setId(objectId);
-//                objectInfoPointVo.setLocalId(localId);
-//                objectInfoPointVo.setFloorName(floorName);
-//                objectInfoPointVo.setLocalName(localName);
-//                objectInfoPointVo.setProjectId(projectId);
-//                objectInfoPointVo.setInfoPoint(infoPoint);
-//                objectInfoPointVo.setClassCode(classCode);
-//                objectInfoPointVo.setClassName(className);
-//                list.add(objectInfoPointVo);
-//            }
-//        }
-//        final Integer pageNo = queryData.getPageNo();
-//        final Integer pageSize = queryData.getPageSize();
-//        // 记录总数
-//        Integer count = list.size();
-//        // 页数
-//        Integer pageCount;
-//        if (count % pageSize == 0) {
-//            pageCount = count / pageSize;
-//        } else {
-//            pageCount = count / pageSize + 1;
-//        }
-//        int fromIndex; // 开始索引
-//        int toIndex; // 结束索引
-//        if (!pageCount.equals(pageNo + 1)) {
-//            fromIndex = pageNo * pageSize;
-//            toIndex = fromIndex + pageSize;
-//            if (toIndex > count) {
-//                fromIndex = (pageNo - 1) * pageSize;
-//                toIndex = count;
-//            }
-//        } else {
-//            fromIndex = pageNo * pageSize;
-//            toIndex = count;
-//        }
-//        List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
-//        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
-//        JsonPage jsonPage = new JsonPage(
-//                Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(count), Long.valueOf(pageCount), pageList);
-//        jsonPageResultReturn.setResult(jsonPage);
-//        return jsonPageResultReturn;
-//    }
 
     /**
      * 分页获取数据
@@ -637,7 +483,7 @@ public class MpObjectServiceImpl {
     }
 
     /**
-     * 获取项目列表
+     * 同步设备台账到大数据中心
      */
     public void syncEquipmentLedger() {
         final JsonResult jsonResult = spaceClient.getJdProjectList("JD");

@@ -325,7 +325,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 list.add(projectPointDto);
             }
             projectDeviceDto.setData(list);
-            log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
             final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
 
             for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : dynamicInfoPointBasicObjectParamDtos) {
@@ -339,7 +338,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                     }
                     infoPointBasicObjectParamDto.setReading(data);
                     final String dataSource = infoPointBasicObjectParamDto.getDataSource();
-                    if (!StringUtils.isEmpty(dataSource)) {
+                    if (StringUtils.isEmpty(dataSource)) {
                         continue;
                     }
                     List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(dataSource, DataSourceDto.class);

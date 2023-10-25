@@ -81,7 +81,7 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
         return infoPointMapper.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
     }
 
-    public List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(String objectId) {
-        return infoPointMapper.getBasicObjectParamInfoPointDto(objectId);
+    public List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(String projectId,String objectId) {
+        return infoPointMapper.getBasicObjectParamInfoPointDto(projectId,objectId);
     }
 }

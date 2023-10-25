@@ -63,7 +63,6 @@ public class MpObjectController {
         projectPointDto.setInfoCode(outParamId);
         data.add(projectPointDto);
         projectDeviceDto.setData(data);
-        log.info("获取实时数据参数为：{}", JSONObject.toJSONString(projectDeviceDto));
         final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
         return JsonResult.Success("成功").setData(projectPointDtos);
     }
@@ -174,6 +173,9 @@ public class MpObjectController {
         return JsonResult.Success("同步成功");
     }
 
+    /**
+     * 同步设备台账到大数据中心
+     */
     @RequestMapping({"/syncEquipmentLedger"})
     public void syncEquipmentLedger() {
         basicObjectService.syncEquipmentLedger();
