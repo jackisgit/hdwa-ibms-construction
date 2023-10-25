@@ -298,13 +298,13 @@
         AND t1.PROJECT_ID_ = t2.PROJECT_ID_
         ) t4
         LEFT JOIN w_basic_object_param t5 ON t4.ID_ = t5.INFO_POINT_ID_
-        WHERE 1 = 1
         <if test="projectId !=null and projectId !=''">
             AND t5.PROJECT_ID_ = #{projectId}
         </if>
         <if test="objectId !=null and objectId !=''">
             AND t5.OBJECT_ID_ = #{objectId}
         </if>
+        WHERE 1 = 1
         <if test="collectorCode !=null and collectorCode !=''">
             AND t5.COLLECTOR_CODE_ = #{collectorCode}
         </if>
