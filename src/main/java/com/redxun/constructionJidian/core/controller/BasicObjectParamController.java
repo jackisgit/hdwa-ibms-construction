@@ -26,7 +26,6 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.validation.annotation.Validated;
@@ -54,12 +53,6 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     BasicObjectParamServiceImpl basicObjectParamService;
     @Resource
     InfoPointServiceImpl infoPointService;
-
-    @Resource(name = "xkzxdmpKafkaTemplate")
-    private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
-
-    @Resource(name = "iepcKafkaTemplate")
-    private KafkaTemplate<String, String> iepcKafkaTemplate;
 
     @Override
     public BaseService getBaseService() {
@@ -235,53 +228,5 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         LogContext.put("detail", detail);
         return result;
     }
-
-//    @RequestMapping({"/singleObjectParam"})
-//    public void singleObjectParam() throws Exception {
-//        iepcKafkaTemplate.send("iepc", "iepc");
-//        xkzxdmpKafkaTemplate.send("dmp", "dmp");
-//    }
-//
-//    @RequestMapping({"/test2"})
-//    public void test2(String msg) throws Exception {
-//        iepcKafkaTemplate.send("Pj1101050001_iepc_sync", msg);
-//    }
-//
-//    /**
-//     * 测试消费者
-//     * 这里要消费哪一个kafka消息，containerFactory就需要配成上面相对应的消费者监听容器工厂
-//     *
-//     * @param record 消息
-//     */
-//    @KafkaListener(
-//            containerFactory = "iepcKafkaListenerContainerFactory",
-//            topics = {"iepc"},
-//            groupId = "iepc-consumer")
-//    public void testConsumer(ConsumerRecord<?, ?> record) {
-//        String value = record.value() + "";
-//        log.info("第一收到:{}", value);
-//    }
-//
-//    @KafkaListener(topics = "iepc")
-//    public void testConsumer1(ConsumerRecord<?, ?> record) {
-//        String value = record.value() + "";
-//        log.info("111第一收到:{}", value);
-//    }
-//
-//    /**
-//     * 测试消费者
-//     * 这里要消费哪一个kafka消息，containerFactory就需要配成上面相对应的消费者监听容器工厂
-//     *
-//     * @param record 消息
-//     */
-//    @KafkaListener(
-//            containerFactory = "xkzxdmpKafkaListenerContainerFactory",
-//            topics = "dmp",
-//            groupId = "xkzxdmp-consumer")
-//    public void testConsumer2(ConsumerRecord<?, ?> record) {
-//        String value = record.value() + "";
-//        log.info("第二收到:{}", value);
-//    }
-
 }
 
