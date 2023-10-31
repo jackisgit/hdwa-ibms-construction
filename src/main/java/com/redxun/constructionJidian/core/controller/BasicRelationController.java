@@ -191,11 +191,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
      * @return
      * @throws Exception
      */
-    @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(
-            title = "实体数据JSON",
-            varName = "entity"
-    )}
-    )
+    @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(title = "实体数据JSON", varName = "entity")})
     @ApiOperation(value = "保存数据", notes = "根据提交的业务JSON数据保存业务数据记录")
     @AuditLog(operation = "保存数据")
     @Override
@@ -295,12 +291,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
      * @param ids 1,2
      * @return
      */
-    @MethodDefine(title = "删除记录", path = "/del", method = HttpMethodConstants.POST,
-            params = {@ParamDefine(
-                    title = "实体主键ID",
-                    varName = "ids"
-            )}
-    )
+    @MethodDefine(title = "删除记录", path = "/del", method = HttpMethodConstants.POST, params = {@ParamDefine(title = "实体主键ID", varName = "ids")})
     @ApiOperation(value = "ID删除记录", notes = "根据主键ID删除记录,parameters is {ids:'1,2'}")
     @AuditLog(operation = "删除记录")
     @Override

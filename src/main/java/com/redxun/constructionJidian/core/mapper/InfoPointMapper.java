@@ -66,5 +66,5 @@ public interface InfoPointMapper extends BaseDao<InfoPoint> {
      * @param objectId
      * @return
      */
-    List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(@Param("projectId")String projectId,@Param("objectId") String objectId);
+    List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(@Param("projectId") String projectId, @Param("objectId") String objectId);
 }

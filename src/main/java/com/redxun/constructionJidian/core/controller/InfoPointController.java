@@ -1,23 +1,34 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.annotation.MethodDefine;
+import com.redxun.common.annotation.ParamDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.constant.HttpMethodConstants;
+import com.redxun.common.tool.BeanUtil;
+import com.redxun.common.tool.IdGenerator;
+import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
-import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
+import com.redxun.log.annotation.AuditLog;
+import com.redxun.log.model.LogContext;
+import com.redxun.log.util.EntityUtil;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 
@@ -83,16 +94,77 @@ public class InfoPointController extends BaseController<InfoPoint> {
         return jsonResult;
     }
 
-    @RequestMapping({"/test"})
-    public void test() throws Exception {
-        InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
-        infoPointObjectParamDto.setObjectId("Sy210211021016989375341486448641111111111111");
-        infoPointObjectParamDto.setClassCode("ACCC");
-        infoPointObjectParamDto.setCollectorCode("BA");
-        infoPointObjectParamDto.setLocalName("冷源");
-        List<InfoPointBasicObjectParamDto> list = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
-        log.info(JSONObject.toJSONString(list));
-        log.info("数量为：{}", list.size());
+    /**
+     * 保存
+     *
+     * @param entity
+     * @param validResult
+     * @return
+     * @throws Exception
+     */
+    @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(title = "实体数据JSON", varName = "entity")})
+    @ApiOperation(value = "保存数据", notes = "根据提交的业务JSON数据保存业务数据记录")
+    @AuditLog(operation = "保存数据")
+    @PostMapping({"/saveOrUpdate"})
+    public JsonResult saveOrUpdate(@Validated @ApiParam @RequestBody InfoPoint entity, BindingResult validResult, String projectId) throws Exception {
+        if (validResult.hasErrors()) {
+            final List<ObjectError> objectErrors = validResult.getAllErrors();
+            String msg = "";
+            for (int i = 0; i < objectErrors.size(); i++) {
+                msg += objectErrors.get(i).getDefaultMessage() + ";";
+            }
+            return JsonResult.Fail(msg);
+        }
+        JsonResult result;
+        Serializable pkId = entity.getPkId();
+        String str = "";
+        String operation = "";
+
+        String fieldInfo;
+        try {
+            if (BeanUtil.isEmpty(pkId)) {
+                fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                entity.setId(IdGenerator.getIdStr());
+                entity.setParentId("0");
+                this.getBaseService().save(entity);
+                LogContext.put("PK", entity.getPkId());
+                LogContext.put("action", "ADD");
+                LogContext.put("detail", fieldInfo);
+                str = "添加" + this.getComment() + "成功";
+                operation = "添加" + this.getComment();
+                LogContext.put("operation", operation);
+            } else {
+                InfoPoint oldEnt = (InfoPoint) this.getBaseService().get(pkId);
+                fieldInfo = EntityUtil.getUpdInfo(oldEnt, entity);
+                LogContext.put("action", "UPD");
+                LogContext.put("PK", pkId);
+                LogContext.put("detail", "更新" + this.getComment() + ":" + fieldInfo);
+                if ("0".equals(entity.getProjectId())) {
+                    infoPointService.updateInfoPointAndObjectParam(entity, projectId);
+                } else {
+                    this.getBaseService().update(entity);
+                }
+                str = "更新" + this.getComment() + "成功";
+                operation = "更新" + this.getComment();
+                LogContext.put("operation", operation);
+            }
+            result = JsonResult.getSuccessResult(str);
+            result.setData(entity);
+        } catch (Exception e) {
+            fieldInfo = ExceptionUtil.getExceptionMessage(e);
+            if (BeanUtil.isEmpty(pkId)) {
+                str = "添加" + this.getComment() + "失败!";
+            } else {
+                str = "更新" + this.getComment() + "失败!";
+            }
+            LogContext.put("operation", operation);
+            LogContext.put("detail", fieldInfo);
+            result = JsonResult.getFailResult(str);
+            result.setData(fieldInfo);
+        }
+
+        return result;
     }
+
 }
 

@@ -179,7 +179,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
             if (ObjectUtils.isNotEmpty(map.get("type"))) {
                 String relCode = String.valueOf(map.get("type"));
-                basicRelation.setRelCode(relCode);
+                RelationModelEnum relation = RelationModelEnum.getRelation(relCode);
+                basicRelation.setRelCode(relation == null ? relCode : relation.getRelName());
             }
             data.add(getRelationDetailVo(basicRelation));
         }
