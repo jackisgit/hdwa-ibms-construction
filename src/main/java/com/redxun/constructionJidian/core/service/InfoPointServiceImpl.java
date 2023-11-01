@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
@@ -15,9 +16,11 @@ import com.redxun.constructionJidian.core.mapper.InfoPointMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * [信息点定义表]业务服务类
@@ -44,13 +47,22 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
         //新infoPoint表id
         String idStr = IdGenerator.getIdStr();
         //编辑已经绑定点位的数据，为新的infoPointId
+        List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
+                .eq(BasicObjectParam::getProjectId, projectId).eq(BasicObjectParam::getInfoPointId, infoPoint.getId()));
+        if(CollectionUtils.isEmpty(basicObjectParams)){
+            return;
+        }
+        List<String> ids = basicObjectParams.stream().map(BasicObjectParam::getId).collect(Collectors.toList());
         LambdaUpdateChainWrapper<BasicObjectParam> lambdaUpdateWrapper = basicObjectParamService.lambdaUpdate();
-        lambdaUpdateWrapper.set(BasicObjectParam::getInfoPointId, idStr).eq(BasicObjectParam::getInfoPointId, infoPoint.getId())
-                .eq(BasicObjectParam::getProjectId, projectId).update();
+        lambdaUpdateWrapper.set(BasicObjectParam::getInfoPointId, idStr).in(BasicObjectParam::getId, ids).update();
         infoPoint.setId(idStr);
         infoPoint.setProjectId(projectId);
         //保存infoPoint
         this.save(infoPoint);
+//        //同步点位，暂时用不到，redis中存储的数据不含infoPoint的更改项
+//        for (BasicObjectParam basicObjectParam : basicObjectParams) {
+//            basicObjectParamService.buildParamDtoAndSend(basicObjectParam, false);
+//        }
     }
 
     /**
