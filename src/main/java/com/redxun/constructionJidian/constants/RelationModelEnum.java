@@ -18,7 +18,7 @@ public enum RelationModelEnum {
     EQ2FL("Eq2Fl", "设备所在楼层", 0, "equipment", "楼层"),
     EQNORMAL("EqNormal", "照明配电箱供电照明控制模块", 1, "equipment", "equipment"),
     SY2EQ("Sy2Eq", "系统下的设备", 1, "system", "equipment"),
-    EQ2CAMERA("Eq2Eq", "设备关联设备", 1, "equipment", "equipment");
+    EQ2EQ("Eq2Eq", "设备关联设备", 1, "equipment", "equipment");
     /**
      * 关系编码
      */
