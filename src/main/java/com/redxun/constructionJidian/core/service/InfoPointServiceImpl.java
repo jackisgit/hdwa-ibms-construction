@@ -49,7 +49,7 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
         //编辑已经绑定点位的数据，为新的infoPointId
         List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
                 .eq(BasicObjectParam::getProjectId, projectId).eq(BasicObjectParam::getInfoPointId, infoPoint.getId()));
-        if(CollectionUtils.isEmpty(basicObjectParams)){
+        if (CollectionUtils.isEmpty(basicObjectParams)) {
             return;
         }
         List<String> ids = basicObjectParams.stream().map(BasicObjectParam::getId).collect(Collectors.toList());
@@ -120,9 +120,10 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
      *
      * @param projectId
      * @param objectId
+     * @param code
      * @return
      */
-    public List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(String projectId, String objectId) {
-        return infoPointMapper.getBasicObjectParamInfoPointDto(projectId, objectId);
+    public List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(String projectId, String objectId, String code) {
+        return infoPointMapper.getBasicObjectParamInfoPointDto(projectId, objectId, code);
     }
 }

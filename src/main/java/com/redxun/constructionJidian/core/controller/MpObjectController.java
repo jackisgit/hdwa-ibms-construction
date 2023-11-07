@@ -1,12 +1,12 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.redxun.api.feign.SystemClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.constructionJidian.core.feign.IbmsMonitorFeignClient;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.core.entity.ProjectDeviceDto;
@@ -46,11 +46,11 @@ public class MpObjectController {
     private DatacenterFeignClient datacenterFeignClient;
 
     @Resource
-    private IbmsMonitorFeignClient ibmsMonitorFeignClient;
+    private SystemClient systemClient;
 
     @RequestMapping("/test")
-    public JsonResult test(String projectId) {
-        return ibmsMonitorFeignClient.queryDmpData(projectId);
+    public JsonResult test(String name) {
+        return systemClient.getSysDicFourthConcatFifth(name);
     }
 
     @RequestMapping("/test2")

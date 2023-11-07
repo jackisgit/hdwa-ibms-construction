@@ -9,6 +9,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
+import com.redxun.constructionJidian.core.dto.XkzxClassCodeDto;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.feign.IbmsMonitorFeignClient;
@@ -201,5 +202,14 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         return (Integer) jsonResult.getData();
     }
 
+    /**
+     * 查询XkzxClassCodeDto
+     *
+     * @param classCode
+     * @return
+     */
+    List<XkzxClassCodeDto> queryXkzxClassCodeDto(String classCode) {
+        return systemEquipmentTypeMapper.queryXkzxClassCodeDto(classCode);
+    }
 
 }

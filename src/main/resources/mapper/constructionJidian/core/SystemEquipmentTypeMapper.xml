@@ -45,6 +45,21 @@
         </if>
     </select>
 
+    <select id="queryXkzxClassCodeDto" resultType="com.redxun.constructionJidian.core.dto.XkzxClassCodeDto"
+            parameterType="string">
+        SELECT
+        t1.XKZX_CODE_ AS eqClassCode,
+        t2.XKZX_CODE_ AS syClassCode
+        FROM
+        w_system_equipment_type t1
+        LEFT JOIN ( SELECT * FROM w_system_equipment_type WHERE TYPE_ = 'system' ) t2 ON t1.PARENT_ID_ = t2.CLASS_CODE_
+        WHERE
+        t1.TYPE_ = 'equipment'
+        <if test="classCode !=null and classCode !=''">
+            AND t1.CLASS_CODE_ = #{classCode}
+        </if>
+    </select>
+
 </mapper>
 
 

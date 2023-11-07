@@ -317,8 +317,8 @@
         SELECT t4.TYPE_ as type,
         t4.CODE_ as code,
         t4.GNH_ as gnh,
-        t1.OUT_PARAM_ID_ as outParamId
-        FROM w_basic_object_param t1
+        t3.OUT_PARAM_ID_ as outParamId
+        FROM w_basic_object_param t3
         LEFT JOIN (
         SELECT t1.*
         FROM w_info_point t1
@@ -331,13 +331,16 @@
         GROUP BY CLASS_CODE_, CODE_) t2 ON t1.CLASS_CODE_ = t2.CLASS_CODE_
         AND t1.CODE_ = t2.CODE_
         AND t1.PROJECT_ID_ = t2.PROJECT_ID_
-        ) t4 ON t1.INFO_POINT_ID_ = t4.ID_
+        ) t4 ON t3.INFO_POINT_ID_ = t4.ID_
         WHERE 1 = 1
         <if test="projectId !=null and projectId !=''">
-            AND t1.PROJECT_ID_ = #{projectId}
+            AND t3.PROJECT_ID_ = #{projectId}
         </if>
         <if test="objectId !=null and objectId !=''">
-            AND t1.OBJECT_ID_ = #{objectId}
+            AND t3.OBJECT_ID_ = #{objectId}
+        </if>
+        <if test="code !=null and code !=''">
+            AND t4.CODE_ = #{code}
         </if>
     </select>
 </mapper>

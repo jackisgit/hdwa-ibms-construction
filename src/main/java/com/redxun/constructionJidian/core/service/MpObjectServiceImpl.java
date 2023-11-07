@@ -184,7 +184,7 @@ public class MpObjectServiceImpl {
         map.put("localName", localName);
         String objectId = String.valueOf(id);
         List<BasicObjectParamInfoPointDto> basicObjectParamInfoPointDtos =
-                infoPointService.getBasicObjectParamInfoPointDto(String.valueOf(projectId), objectId);
+                infoPointService.getBasicObjectParamInfoPointDto(String.valueOf(projectId), objectId, "");
         if (CollectionUtils.isEmpty(basicObjectParamInfoPointDtos)) {
             return;
         }
@@ -250,7 +250,7 @@ public class MpObjectServiceImpl {
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
         params.put("localName", localNameParam);
-        //模拟请求中台全部数据
+        //请求中台全部数据
         JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
@@ -262,7 +262,6 @@ public class MpObjectServiceImpl {
             return jsonPageResult;
         }
         List<ObjectInfoPointVo> list = new ArrayList<>();
-        // todo 批量
         for (Object obj : dataList) {
             JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
             final String objectId = jsonObject.getString("id");
@@ -496,7 +495,10 @@ public class MpObjectServiceImpl {
             return;
         }
         for (Map<String, String> obj : dataList) {
-            syncEquipmentLedgerByProjectId(obj.get("jdProjectId"));
+            //同步设备台账
+            syncEquipmentLedgerByProjectId(obj.get("jdProjectId"), obj.get("leaseProjectId"));
+            //同步系统级设备台账
+            syncSystemLedgerByProjectId(obj.get("jdProjectId"), obj.get("leaseProjectId"));
         }
 
     }
@@ -506,12 +508,12 @@ public class MpObjectServiceImpl {
      *
      * @param projectId
      */
-    public void syncEquipmentLedgerByProjectId(String projectId) {
+    public void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", "1");
         params.put("objType", "equipment");
-        //模拟请求中台全部数据
+        //请求中台全部设备数据
         JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
@@ -522,23 +524,58 @@ public class MpObjectServiceImpl {
             log.error("调用中台接口结果为空");
             return;
         }
+        //遍历发送设备数据
         for (Map<String, String> obj : dataList) {
-            // todo 拼接参数
-            final MessageModelDto messageModelDto = fromModel(obj.get("localName"), obj.get("jdProjectId"), obj.get("classCode"),
-                    obj.get("classCode"), buildBatchNo(obj.get("jdProjectId")), obj.get("id"), obj.get("name"));
-//            final String objectId = jsonObject.getString("id");
-//            final String projectId = jsonObject.getString("jdProjectId");
-//            final String localId = jsonObject.getString("localId");
-//            final String localName = jsonObject.getString("localName");
-//            String classCode = jsonObject.getString("classCode");
-//            //主对象的从对象infos
-//            JSONObject infos = (JSONObject) JSON.toJSON(jsonObject.get("infos"));
-//            //对象基础信息开始
-//            final String buildingName = infos.getString("buildingName");
-//            final String floorName = infos.getString("floorName");
-            xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", JSONObject.toJSONString(messageModelDto));
-            break;
+            senMeg(projectId, leaseProjectId, obj.get("classCode"), obj.get("id"), obj.get("localName"));
         }
+    }
+
+    /**
+     * 根据广场id同步设备台账
+     *
+     * @param projectId
+     */
+    public void syncSystemLedgerByProjectId(String projectId, String leaseProjectId) {
+        //获取系统数据
+        BasicSystem basicSystemParam = new BasicSystem();
+        basicSystemParam.setProjectId(projectId);
+        basicSystemParam.setStatus(0);
+        List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>().setEntity(basicSystemParam));
+        if (CollectionUtils.isEmpty(basicSystems)) {
+            return;
+        }
+        //遍历发送系统数据
+        for (BasicSystem basicSystem : basicSystems) {
+            senMeg(projectId, leaseProjectId, basicSystem.getClassCode(), basicSystem.getId(), basicSystem.getLocalName());
+        }
+    }
+
+    /**
+     * 发送kafka
+     *
+     * @param projectId
+     * @param leaseProjectId
+     * @param classCode
+     * @param objectId
+     * @param localName
+     */
+    private void senMeg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
+        List<XkzxClassCodeDto> xkzxClassCodeDtos = systemEquipmentTypeService.queryXkzxClassCodeDto(classCode);
+        if (CollectionUtils.isEmpty(xkzxClassCodeDtos)) {
+            log.error("同步数据失败，系统设备类型为空。对象id为：{}", objectId);
+            return;
+        }
+
+        List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
+                .getBasicObjectParamInfoPointDto(projectId, objectId, "huiyunzongbumingcheng");
+        if (CollectionUtils.isEmpty(objectParamInfoPointDtos) || StringUtils.isEmpty(objectParamInfoPointDtos.get(0).getOutParamId())) {
+            log.error("同步数据失败，慧云总部名称为空。对象id为：{}", objectId);
+            return;
+        }
+        final MessageModelDto messageModelDto = fromModel(objectParamInfoPointDtos.get(0).getOutParamId(), leaseProjectId, xkzxClassCodeDtos.get(0).getSyClassCode(),
+                xkzxClassCodeDtos.get(0).getEqClassCode(), buildBatchNo(projectId), objectId, localName);
+        log.info("同步数据为：{}" + JSONObject.toJSONString(messageModelDto));
+        xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", JSONObject.toJSONString(messageModelDto));
     }
 
     /**
