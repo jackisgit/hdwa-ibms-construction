@@ -19,8 +19,9 @@ public enum RelationModelEnum {
     EQNORMAL("EqNormal", "照明配电箱供电照明控制模块", 1, "equipment", "equipment"),
     SY2EQ("Sy2Eq", "系统下的设备", 1, "system", "equipment"),
     EQ2CA("Eq2Ca", "设备关联摄像头", 1, "equipment", "equipment"),
-    SY2CA("Sy2Ca", "系统关联设备", 1, "equipment", "equipment"),
-    SP2CA("Sp2Ca", "空间关联设备", 1, "equipment", "equipment");
+    SY2CA("Sy2Ca", "系统关联摄像头", 1, "equipment", "equipment"),
+    SP2CA("Sp2Ca", "空间关联摄像头", 1, "equipment", "equipment"),
+    SWS2SWP("Sws2Swp", "集水井关联污水泵", 1, "equipment", "equipment");
     /**
      * 关系编码
      */

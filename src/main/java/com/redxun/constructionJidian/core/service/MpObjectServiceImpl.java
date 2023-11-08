@@ -4,6 +4,8 @@ import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.alibaba.fastjson.util.TypeUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.entity.JsonPage;
@@ -21,9 +23,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.util.concurrent.ListenableFuture;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -505,8 +509,8 @@ public class MpObjectServiceImpl {
 
     /**
      * 根据广场id同步设备台账
-     *
      * @param projectId
+     * @param leaseProjectId
      */
     public void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
         Map<String, String> params = new HashMap<>();
@@ -526,14 +530,14 @@ public class MpObjectServiceImpl {
         }
         //遍历发送设备数据
         for (Map<String, String> obj : dataList) {
-            senMeg(projectId, leaseProjectId, obj.get("classCode"), obj.get("id"), obj.get("localName"));
+            senMsg(projectId, leaseProjectId, obj.get("classCode"), obj.get("id"), obj.get("localName"));
         }
     }
 
     /**
-     * 根据广场id同步设备台账
-     *
+     * 根据广场id同步系统台账
      * @param projectId
+     * @param leaseProjectId
      */
     public void syncSystemLedgerByProjectId(String projectId, String leaseProjectId) {
         //获取系统数据
@@ -546,7 +550,7 @@ public class MpObjectServiceImpl {
         }
         //遍历发送系统数据
         for (BasicSystem basicSystem : basicSystems) {
-            senMeg(projectId, leaseProjectId, basicSystem.getClassCode(), basicSystem.getId(), basicSystem.getLocalName());
+            senMsg(projectId, leaseProjectId, basicSystem.getClassCode(), basicSystem.getId(), basicSystem.getLocalName());
         }
     }
 
@@ -559,7 +563,7 @@ public class MpObjectServiceImpl {
      * @param objectId
      * @param localName
      */
-    private void senMeg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
+    private void senMsg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
         List<XkzxClassCodeDto> xkzxClassCodeDtos = systemEquipmentTypeService.queryXkzxClassCodeDto(classCode);
         if (CollectionUtils.isEmpty(xkzxClassCodeDtos)) {
             log.error("同步数据失败，系统设备类型为空。对象id为：{}", objectId);
@@ -574,8 +578,14 @@ public class MpObjectServiceImpl {
         }
         final MessageModelDto messageModelDto = fromModel(objectParamInfoPointDtos.get(0).getOutParamId(), leaseProjectId, xkzxClassCodeDtos.get(0).getSyClassCode(),
                 xkzxClassCodeDtos.get(0).getEqClassCode(), buildBatchNo(projectId), objectId, localName);
-        log.info("同步数据为：{}" + JSONObject.toJSONString(messageModelDto));
-        xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", JSONObject.toJSONString(messageModelDto));
+        TypeUtils.compatibleWithJavaBean = true;
+        String str = JSONObject.toJSONStringWithDateFormat(messageModelDto, "yyyy-MM-dd HH:mm:ss", SerializerFeature.WriteMapNullValue);
+        log.info("同步设备台账数据到集团大数据中心数据为：{}", str);
+        // 消息消费响应信息返回到响应队列，等待进一步处理
+        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", str);
+        // 异步回调，确认响应信息生产是否成功
+        future.addCallback(okResult -> log.info("同步设备台账数据到集团大数据中心成功，offset:{} ", okResult.getRecordMetadata().offset()),
+                failResult -> log.error("同步设备台账数据到集团大数据中心失败:{} ", failResult.getMessage()));
     }
 
     /**
