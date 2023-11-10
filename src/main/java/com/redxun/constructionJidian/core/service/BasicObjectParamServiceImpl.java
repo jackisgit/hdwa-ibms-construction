@@ -450,14 +450,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         paramDto.setCollectCode(basicObjectParam.getCollectorCode());
         paramDto.setParamId(Integer.valueOf(infoPoint.getGnh()));
         if (delFlag) {
-            topic = basicObjectParam.getProjectId() + "_iepc_del";
+            topic = basicObjectParam.getProjectId() + "iepc_sync_del";
         } else {
             paramDto.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
             paramDto.setValue(basicObjectParam.getReading());
             paramDto.setOpratorControlString(basicObjectParam.getOperatorControl());
             paramDto.setOpratorStatusString(basicObjectParam.getOperatorStatus());
             paramDto.setParamName(infoPoint.getCode());
-            topic = basicObjectParam.getProjectId() + "_iepc_sync";
+            topic = basicObjectParam.getProjectId() + "_iepc_sync_add";
         }
         value = JSONObject.toJSONString(paramDto);
         iepcKafkaTemplate.send(topic, value);
