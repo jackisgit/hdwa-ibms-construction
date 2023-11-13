@@ -12,7 +12,9 @@ import com.redxun.common.base.entity.JsonPage;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.model.JPaasUser;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.common.utils.SysUserUtil;
 import com.redxun.constructionJidian.core.dto.*;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
@@ -99,7 +101,14 @@ public class MpObjectServiceImpl {
     public void getSpaceList(List<Map<String, Object>> list, String projectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        params.put("tenantId", "1");
+        String tenantId = "1";
+        try {
+            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
+            tenantId = jPaasUser.getTenantId();
+        } catch (Exception e) {
+            log.error("获取用户信息失败", e);
+        }
+        params.put("tenantId", tenantId);
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口结果为空");
@@ -249,7 +258,14 @@ public class MpObjectServiceImpl {
         final Integer pageSize = queryData.getPageSize();
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", jdProjectIdParam);
-        params.put("tenantId", "1");
+        String tenantId = "1";
+        try {
+            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
+            tenantId = jPaasUser.getTenantId();
+        } catch (Exception e) {
+            log.error("获取用户信息失败", e);
+        }
+        params.put("tenantId", tenantId);
         params.put("objType", objTypeParam);
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
@@ -509,13 +525,21 @@ public class MpObjectServiceImpl {
 
     /**
      * 根据广场id同步设备台账
+     *
      * @param projectId
      * @param leaseProjectId
      */
     public void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        params.put("tenantId", "1");
+        String tenantId = "1";
+        try {
+            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
+            tenantId = jPaasUser.getTenantId();
+        } catch (Exception e) {
+            log.error("获取用户信息失败", e);
+        }
+        params.put("tenantId", tenantId);
         params.put("objType", "equipment");
         //请求中台全部设备数据
         JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
@@ -536,6 +560,7 @@ public class MpObjectServiceImpl {
 
     /**
      * 根据广场id同步系统台账
+     *
      * @param projectId
      * @param leaseProjectId
      */

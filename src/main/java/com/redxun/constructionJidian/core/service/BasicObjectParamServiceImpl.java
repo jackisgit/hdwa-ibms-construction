@@ -9,7 +9,9 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.model.JPaasUser;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.common.utils.SysUserUtil;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.DataSourceDto;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
@@ -362,7 +364,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     public void syncObjectParam(String projectId, String classCode) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        params.put("tenantId", "1");
+        String tenantId = "1";
+        try {
+            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
+            tenantId = jPaasUser.getTenantId();
+        } catch (Exception e) {
+            log.error("获取用户信息失败", e);
+        }
+        params.put("tenantId", tenantId);
         if (StringUtils.isNotBlank(classCode)) {
             params.put("classCode", classCode);
         }

@@ -207,7 +207,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         if (StringUtils.isEmpty(ids)) {
             return new JsonResult(false, "参数不能为空");
         }
-        List<String> list = Arrays.asList(ids.split(","));
+        String[] list = ids.split(",");
         JsonResult result = JsonResult.getSuccessResult("删除" + this.getComment() + "成功!");
         LogContext.put("operation", "删除" + this.getComment());
         String detail = "";

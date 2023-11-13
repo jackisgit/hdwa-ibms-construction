@@ -38,13 +38,10 @@ public class MpObjectController {
 
     @Resource
     MpObjectServiceImpl basicObjectService;
-
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
-
     @Resource
     private DatacenterFeignClient datacenterFeignClient;
-
     @Resource
     private SystemClient systemClient;
 

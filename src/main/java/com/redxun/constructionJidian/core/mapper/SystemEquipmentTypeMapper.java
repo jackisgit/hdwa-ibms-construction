@@ -16,6 +16,7 @@ public interface SystemEquipmentTypeMapper extends BaseDao<SystemEquipmentType> 
 
     /**
      * 查询XkzxClassCodeDto
+     *
      * @param classCode
      * @return
      */

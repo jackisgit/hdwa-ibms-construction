@@ -7,7 +7,9 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.model.JPaasUser;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.common.utils.SysUserUtil;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.XkzxClassCodeDto;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
@@ -150,7 +152,14 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         List<Map<String, Object>> list = new ArrayList<>();
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        params.put("tenantId", "1");
+        String tenantId = "1";
+        try {
+            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
+            tenantId = jPaasUser.getTenantId();
+        } catch (Exception e) {
+            log.error("获取用户信息失败", e);
+        }
+        params.put("tenantId", tenantId);
         params.put("objType", "equipment");
         params.put("classCode", classCodes);
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
