@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.api.feign.SpaceClient;
@@ -165,6 +166,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             spaceParams.put("objFrom", objFrom);
             spaceParams.put("objTo", objTo);
             queryDataMp.setParams(spaceParams);
+            log.info("调用中台接口参数:{}", JSONObject.toJSONString(queryDataMp));
             jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryDataMp);
             if (!jsonPageResult.getSuccess()) {
                 log.error("调用中台接口失败");
@@ -330,6 +332,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     public JsonResult groupByRelCode(@RequestParam String projectId) {
         final JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationCountVo> relationCountVos = basicRelationService.groupByRelCode(projectId);
+        log.info("调用中台接口参数:{}", projectId);
         JsonResult jsonResult = spaceClient.getRelationNum(projectId);
         if (!jsonResult.getSuccess()) {
             return result.setData(relationCountVos).setMessage("调用中台接口失败");
@@ -400,6 +403,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         }
         Map<String, String> map = new HashMap<>();
         map.put("jdProjectId", projectId);
+        log.info("调用中台接口参数:{}", JSONObject.toJSONString(map));
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");

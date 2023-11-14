@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.ObjectClient;
 import com.redxun.api.feign.SpaceClient;
@@ -15,6 +16,7 @@ import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.feign.IbmsMonitorFeignClient;
 import com.redxun.constructionJidian.core.mapper.SystemEquipmentTypeMapper;
 import com.redxun.constructionJidian.core.vo.OverviewVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -31,6 +33,7 @@ import java.util.stream.Collectors;
  * [系统与设备类型]业务服务类
  */
 @Service
+@Slf4j
 public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquipmentTypeMapper, SystemEquipmentType> implements BaseService<SystemEquipmentType> {
 
     /**
@@ -156,9 +159,10 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         params.put("tenantId", tenantId);
         params.put("objType", "equipment");
         params.put("classCode", classCodes);
+        log.info("调用中台接口参数:{}", JSONObject.toJSONString(params));
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口结果为空");
+            log.error("调用中台接口失败");
             return list;
         }
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
@@ -197,6 +201,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         param.put("objType", objectType);
         param.put("classCode", classCode);
         param.put("tracingPointStatus", tracingPointStatus);
+        log.info("调用中台接口参数:{}", JSONObject.toJSONString(param));
         final JsonResult jsonResult = objectClient.queryObjectNum(param);
         if (!jsonResult.getSuccess()) {
             log.error("调用中台接口失败");

@@ -105,9 +105,10 @@ public class MpObjectServiceImpl {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", tenantId);
+        log.info("调用中台接口参数:{}", JSONObject.toJSONString(params));
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口结果为空");
+            log.error("调用中台接口结果失败");
             return;
         }
         List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
@@ -213,6 +214,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonPageResult list(QueryData queryData) {
+        log.info("调用中台接口参数:{}", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
         if (!jsonPageResult.getSuccess()) {
             log.info("调用中台接口失败");
@@ -266,6 +268,7 @@ public class MpObjectServiceImpl {
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
         params.put("localName", localNameParam);
+        log.info("调用中台接口参数:{}", JSONObject.toJSONString(params));
         //请求中台全部数据
         JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
@@ -366,6 +369,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public List<ObjectInfoPointListVo> getByIds(String id) {
+        log.info("调用中台接口参数:{}", id);
         JsonResult jsonResult = spaceClient.getByIds(id);
         if (!jsonResult.getSuccess()) {
             log.error("调用中台接口失败");
@@ -411,6 +415,7 @@ public class MpObjectServiceImpl {
             final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
             objType = CollectionUtils.isEmpty(systemEquipmentTypes) ? classCode : systemEquipmentTypes.get(0).getName();
         } else {
+            log.info("调用中台接口参数:{}", objectId);
             final JsonResult jsonResult = spaceClient.getByIds(objectId);
             if (!jsonResult.getSuccess()) {
                 log.error("调用中台接口失败");
@@ -501,6 +506,7 @@ public class MpObjectServiceImpl {
      * 同步设备台账到大数据中心
      */
     public void syncEquipmentLedger() {
+        log.info("调用中台接口参数:{}", "JD");
         final JsonResult jsonResult = spaceClient.getJdProjectList("JD");
         if (!jsonResult.getSuccess()) {
             log.error("调用中台接口失败");
@@ -530,6 +536,7 @@ public class MpObjectServiceImpl {
         params.put("jdProjectId", projectId);
         params.put("tenantId", tenantId);
         params.put("objType", "equipment");
+        log.info("调用中台接口参数:{}", JSONObject.toJSONString(params));
         //请求中台全部设备数据
         JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
