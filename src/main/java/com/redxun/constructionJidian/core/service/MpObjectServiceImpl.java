@@ -23,6 +23,7 @@ import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -45,6 +46,8 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class MpObjectServiceImpl {
 
+    @Value("${tenant-id}")
+    String tenantId;
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
     @Resource
@@ -101,13 +104,6 @@ public class MpObjectServiceImpl {
     public void getSpaceList(List<Map<String, Object>> list, String projectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        String tenantId = "1";
-        try {
-            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
-            tenantId = jPaasUser.getTenantId();
-        } catch (Exception e) {
-            log.error("获取用户信息失败", e);
-        }
         params.put("tenantId", tenantId);
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         if (!jsonPageResult.getSuccess()) {
@@ -532,13 +528,6 @@ public class MpObjectServiceImpl {
     public void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        String tenantId = "1";
-        try {
-            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
-            tenantId = jPaasUser.getTenantId();
-        } catch (Exception e) {
-            log.error("获取用户信息失败", e);
-        }
         params.put("tenantId", tenantId);
         params.put("objType", "equipment");
         //请求中台全部设备数据

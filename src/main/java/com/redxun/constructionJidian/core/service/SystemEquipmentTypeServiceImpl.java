@@ -7,9 +7,7 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
-import com.redxun.common.model.JPaasUser;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.common.utils.SysUserUtil;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.XkzxClassCodeDto;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
@@ -17,6 +15,7 @@ import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.feign.IbmsMonitorFeignClient;
 import com.redxun.constructionJidian.core.mapper.SystemEquipmentTypeMapper;
 import com.redxun.constructionJidian.core.vo.OverviewVo;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
@@ -38,6 +37,8 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
      * 返回给数据中心的前缀
      */
     private static final String prefix = "root.wanda.";
+    @Value("${tenant-id}")
+    String tenantId;
     @Resource
     private SystemEquipmentTypeMapper systemEquipmentTypeMapper;
     @Resource
@@ -152,13 +153,6 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         List<Map<String, Object>> list = new ArrayList<>();
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        String tenantId = "1";
-        try {
-            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
-            tenantId = jPaasUser.getTenantId();
-        } catch (Exception e) {
-            log.error("获取用户信息失败", e);
-        }
         params.put("tenantId", tenantId);
         params.put("objType", "equipment");
         params.put("classCode", classCodes);

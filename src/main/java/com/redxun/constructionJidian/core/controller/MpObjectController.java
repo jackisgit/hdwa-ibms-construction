@@ -1,7 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.redxun.api.feign.SystemClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
@@ -14,6 +13,7 @@ import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -38,16 +38,16 @@ public class MpObjectController {
 
     @Resource
     MpObjectServiceImpl basicObjectService;
+    @Value("${tenant-id}")
+    String tenantId;
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
     @Resource
     private DatacenterFeignClient datacenterFeignClient;
-    @Resource
-    private SystemClient systemClient;
 
     @RequestMapping("/test")
-    public JsonResult test(String name) {
-        return systemClient.getSysDicFourthConcatFifth(name);
+    public JsonResult test() {
+        return JsonResult.Success("成功").setData(tenantId);
     }
 
     @RequestMapping("/test2")

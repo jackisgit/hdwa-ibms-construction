@@ -9,9 +9,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.model.JPaasUser;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.common.utils.SysUserUtil;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.DataSourceDto;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
@@ -26,6 +24,7 @@ import com.redxun.core.feign.DatacenterFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -48,18 +47,14 @@ import java.util.Map;
 @Service
 public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectParamMapper, BasicObjectParam> implements BaseService<BasicObjectParam> {
 
+    @Value("${tenant-id}")
+    String tenantId;
     @Resource
     private BasicObjectParamMapper basicObjectParamMapper;
-
     @Resource
     private InfoPointServiceImpl infoPointService;
-
     @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
-
-    @Resource
-    private CollectorServiceImpl collectorService;
-
     @Resource
     private BasicSystemServiceImpl basicSystemService;
 
@@ -364,13 +359,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     public void syncObjectParam(String projectId, String classCode) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
-        String tenantId = "1";
-        try {
-            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
-            tenantId = jPaasUser.getTenantId();
-        } catch (Exception e) {
-            log.error("获取用户信息失败", e);
-        }
         params.put("tenantId", tenantId);
         if (StringUtils.isNotBlank(classCode)) {
             params.put("classCode", classCode);
