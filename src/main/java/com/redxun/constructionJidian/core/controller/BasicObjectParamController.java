@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
+import cn.hutool.core.codec.Base64;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.annotation.ParamDefine;
@@ -33,10 +34,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.crypto.Cipher;
 import javax.servlet.http.HttpServletResponse;
 import java.io.Serializable;
+import java.security.KeyFactory;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -53,6 +57,24 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     BasicObjectParamServiceImpl basicObjectParamService;
     @Resource
     InfoPointServiceImpl infoPointService;
+
+    public static void main(String[] args) {
+        try {
+            String publicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDGXqiyqpWhrEIX76gzRXh92FiEnvLRyCBlXAJPNwnkG+7GM+jq56MXZdvJBmWsjY0KlzCox7MQWWfc74Sbh1QE1kR7g65ei+ks9VOOBFYBphjXZTDUoxP3b1DTRZfrL6CUGEVyy/7tibuwcxc+e+czAqsvsj/l4ZhYm1RV4SNlnwIDAQAB";
+            byte[] decoded = Base64.decode(publicKey);
+            RSAPublicKey pubKey =
+                    (RSAPublicKey)
+                            KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(decoded));
+            // RSA加密
+            Cipher cipher = Cipher.getInstance("RSA");
+            cipher.init(Cipher.ENCRYPT_MODE, pubKey);
+            //**此处Base64编码，开发者可以使用自己的库**
+            String outStr = new String(Base64.encode(cipher.doFinal("dahua2021".getBytes("UTF-8"))));
+            System.out.println(outStr);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @Override
     public BaseService getBaseService() {

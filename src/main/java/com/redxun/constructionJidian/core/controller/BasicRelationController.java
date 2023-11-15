@@ -51,7 +51,10 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -149,19 +152,28 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             queryDataMp.setPageNo(queryData.getPageNo());
             queryDataMp.setPageSize(queryData.getPageSize());
             final Map<String, String> spaceParams = new HashMap<>();
+            String classCode = "";
             if (relCode.contains("Sp")) {
                 final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
-                        .select(ConstructionMapping::getSpaceCode).groupBy(ConstructionMapping::getSpaceCode));
+                        .select(ConstructionMapping::getSpaceCode, ConstructionMapping::getConstructionCode).groupBy(ConstructionMapping::getSpaceCode));
                 if (!CollectionUtils.isEmpty(constructionMappings)) {
+                    //组装relCode,由w_construction_mapping表的SPACE_CODE_拼接
                     final List<String> spaceCodes = constructionMappings.stream().map(ConstructionMapping::getSpaceCode).collect(Collectors.toList());
                     String newRelCode = "";
                     for (String spaceCode : spaceCodes) {
                         newRelCode += relCode.replace("Sp", spaceCode) + ",";
                     }
                     relCode = newRelCode.substring(0, newRelCode.length() - 1);
+                    //组装classCode,由w_construction_mapping表的CONSTRUCTION_CODE_拼接
+                    final List<String> constructionCodes = constructionMappings.stream().map(ConstructionMapping::getConstructionCode).collect(Collectors.toList());
+                    for (String constructionCode : constructionCodes) {
+                        classCode += constructionCode + ",";
+                    }
+                    classCode = classCode.substring(0, classCode.length() - 1);
                 }
             }
             spaceParams.put("type", relCode);
+            spaceParams.put("classCode", classCode);
             spaceParams.put("jdProjectId", projectId);
             spaceParams.put("objFrom", objFrom);
             spaceParams.put("objTo", objTo);

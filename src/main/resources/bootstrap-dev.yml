@@ -1,6 +1,6 @@
 #nacos配置根据环境修改
 nacos:
-  address: 10.199.87.109:8848
+  address: 10.199.209.134:8848
   namespace: local
   password: hdwadevnacos
 #租户id
@@ -12,7 +12,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        register-enabled: true
+        register-enabled: false
 
 #  生产
 #nacos:
