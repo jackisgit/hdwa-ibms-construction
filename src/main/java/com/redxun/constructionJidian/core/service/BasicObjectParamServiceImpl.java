@@ -246,7 +246,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 String classCode = jsonObject.getString("classCode");
                 if (StringUtils.isNotBlank(classCode)) {
                     List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                            new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                            new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                     if (!CollectionUtils.isEmpty(constructionMappingList)) {
                         classCode = constructionMappingList.get(0).getClassCode();
                     }

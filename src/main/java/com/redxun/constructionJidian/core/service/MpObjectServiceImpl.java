@@ -12,9 +12,7 @@ import com.redxun.common.base.entity.JsonPage;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.model.JPaasUser;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.common.utils.SysUserUtil;
 import com.redxun.constructionJidian.core.dto.*;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
@@ -134,7 +132,7 @@ public class MpObjectServiceImpl {
             //如果classCode不为空，则根据对应关系表转换classCode
             if (ObjectUtils.isNotEmpty(classCode) && !"equipment".equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
                     final ConstructionMapping constructionMapping = constructionMappingList.get(0);
                     objType = "space";
@@ -256,13 +254,6 @@ public class MpObjectServiceImpl {
         final Integer pageSize = queryData.getPageSize();
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", jdProjectIdParam);
-        String tenantId = "1";
-        try {
-            JPaasUser jPaasUser = SysUserUtil.getLoginUser();
-            tenantId = jPaasUser.getTenantId();
-        } catch (Exception e) {
-            log.error("获取用户信息失败", e);
-        }
         params.put("tenantId", tenantId);
         params.put("objType", objTypeParam);
         params.put("classCode", classCodeParam);
@@ -297,7 +288,7 @@ public class MpObjectServiceImpl {
             String className = null;
             if (!"equipment".equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
                     classCode = constructionMappingList.get(0).getClassCode();
                     className = constructionMappingList.get(0).getName();
@@ -438,7 +429,7 @@ public class MpObjectServiceImpl {
             } else if (objectId.contains("Sp")) {
                 String classCode = mapList.get(0).get("classCode");
                 final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
-                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 objType = CollectionUtils.isEmpty(constructionMappings) ? objType : constructionMappings.get(0).getName();
             } else if (objectId.contains("Fl")) {
                 objType = "楼层";
@@ -479,7 +470,7 @@ public class MpObjectServiceImpl {
         objectInfoPointListVo.setClassCode(classCode);
         if (!StringUtils.isEmpty(classCode) && !"equipment".equals(objType)) {
             List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                    new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionCode, classCode));
+                    new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
             if (CollectionUtils.isEmpty(constructionMappingList)) {
                 List<SystemEquipmentType> list = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getClassCode, classCode));
                 if (!CollectionUtils.isEmpty(list)) {

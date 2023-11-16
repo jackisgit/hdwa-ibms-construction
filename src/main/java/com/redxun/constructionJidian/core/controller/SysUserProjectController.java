@@ -1,6 +1,7 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
@@ -27,6 +28,9 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
     @Resource
     SysUserProjectServiceImpl sysUserProjectService;
 
+    @Resource
+    SpaceClient spaceClient;
+
 
     @Override
     public BaseService getBaseService() {
@@ -44,6 +48,16 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
         List<String> projectIds = list.stream().map(SysUserProject::getProjectId).collect(Collectors.toList());
         return JsonResult.Success("成功").setData(projectIds);
+    }
+
+    @RequestMapping("/getProjectsByUserId")
+    public JsonResult getProjectsByUserId(@RequestParam String userId) {
+        List<SysUserProject> list = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
+                .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
+        List<String> projectIds = list.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList());
+        log.info("调用中台接口参数:{}", projectIds);
+        JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
+        return jsonResult;
     }
 }
 

@@ -15,6 +15,7 @@ import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
+import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationCountVo;
@@ -28,10 +29,8 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * [w_basic_relation]业务服务类
@@ -48,6 +47,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
     @Resource
     private MpObjectServiceImpl mpObjectService;
+
+    @Resource
+    private ConstructionMappingServiceImpl constructionMappingService;
 
     @Override
     public BaseDao<BasicRelation> getRepository() {
@@ -87,6 +89,31 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         }
         Map<String, String> map = new HashMap<>();
         map.put("jdProjectId", projectId);
+        String classCode = "";
+        String[] splitRelCode = relCode.split("2");
+        Set<String> oneSet = new HashSet<>();
+        Set<String> twoSet = new HashSet<>();
+        if (splitRelCode.length == 2) {
+            classCode = buildClassCodeAndConstructionTypeSet(splitRelCode[0], classCode, oneSet);
+            classCode = buildClassCodeAndConstructionTypeSet(splitRelCode[1], classCode, twoSet);
+            if (!com.redxun.common.tool.StringUtils.isEmpty(classCode)) {
+                if (classCode.endsWith(",")) {
+                    classCode = classCode.substring(0, classCode.length() - 1);
+                }
+                map.put("classCode", classCode);
+            }
+            Iterator<String> oneIterator = oneSet.iterator();
+            Iterator<String> twoIterator = twoSet.iterator();
+            String newRelCode = "";
+            while (oneIterator.hasNext()) {
+                String one = oneIterator.next();
+                while (twoIterator.hasNext()) {
+                    String two = twoIterator.next();
+                    newRelCode += one + "2" + two + ",";
+                }
+            }
+            relCode = newRelCode.substring(0, newRelCode.length() - 1);
+        }
         map.put("type", relCode);
         log.info("调用中台接口参数:{}", JSONObject.toJSONString(map));
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
@@ -180,8 +207,25 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
             if (ObjectUtils.isNotEmpty(map.get("type"))) {
                 String relCode = String.valueOf(map.get("type"));
-                RelationModelEnum relation = RelationModelEnum.getRelation(relCode);
-                basicRelation.setRelCode(relation == null ? relCode : relation.getRelName());
+                String[] splitRelCode = relCode.split("2");
+                Set<String> oneSet = new HashSet<>();
+                Set<String> twoSet = new HashSet<>();
+                if (splitRelCode.length == 2) {
+                    buildTypeSet(splitRelCode[0], oneSet);
+                    buildTypeSet(splitRelCode[1], twoSet);
+                    Iterator<String> oneIterator = oneSet.iterator();
+                    Iterator<String> twoIterator = twoSet.iterator();
+                    String newRelCode = "";
+                    while (oneIterator.hasNext()) {
+                        String one = oneIterator.next();
+                        while (twoIterator.hasNext()) {
+                            String two = twoIterator.next();
+                            newRelCode += one + "2" + two + ",";
+                        }
+                    }
+                    relCode = newRelCode.substring(0, newRelCode.length() - 1);
+                }
+                basicRelation.setRelCode(relCode);
             }
             data.add(getRelationDetailVo(basicRelation));
         }
@@ -204,6 +248,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         if (ObjectUtils.isNotEmpty(relationModelEnum)) {
             fromType = relationModelEnum.getObjFromType();
             toType = relationModelEnum.getObjToType();
+            basicRelation.setRelCode(relationModelEnum.getRelName());
         }
         ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom, true);
         if (ObjectUtils.isNotEmpty(objFromDto)) {
@@ -217,7 +262,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         }
         RelationDetailVo relationDetailVo = RelationDetailVo
                 .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
-        relationDetailVo.setRelCode(basicRelation.getRelCode());
         return relationDetailVo;
     }
 
@@ -230,5 +274,53 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      */
     public SystemDto getSystemDtoByObjectId(String objectId) {
         return basicRelationMapper.getSystemDtoByObjectId(objectId);
+    }
+
+    /**
+     * 构建ClassCode和ConstructionTypeSet
+     *
+     * @param relCode
+     * @param classCode
+     * @param constructionTypeSet
+     * @return
+     */
+    public String buildClassCodeAndConstructionTypeSet(String relCode, String classCode, Set<String> constructionTypeSet) {
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                .select(ConstructionMapping::getConstructionClassCode, ConstructionMapping::getConstructionType)
+                .eq(ConstructionMapping::getType, relCode));
+        if (!CollectionUtils.isEmpty(constructionMappings)) {
+            final List<String> constructionTypes = constructionMappings.stream().distinct().map(ConstructionMapping::getConstructionType).collect(Collectors.toList());
+            for (String constructionType : constructionTypes) {
+                constructionTypeSet.add(constructionType);
+            }
+            final List<String> constructionClassCodes = constructionMappings.stream().distinct().map(ConstructionMapping::getConstructionClassCode).collect(Collectors.toList());
+            for (String constructionCode : constructionClassCodes) {
+                classCode += constructionCode + ",";
+            }
+        } else {
+            constructionTypeSet.add(relCode);
+        }
+        return classCode;
+    }
+
+    /**
+     * 构建TypeSet
+     *
+     * @param relCode
+     * @param constructionTypeSet
+     * @return
+     */
+    private void buildTypeSet(String relCode, Set<String> constructionTypeSet) {
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                .select(ConstructionMapping::getType)
+                .eq(ConstructionMapping::getConstructionType, relCode));
+        if (!CollectionUtils.isEmpty(constructionMappings)) {
+            final List<String> types = constructionMappings.stream().distinct().map(ConstructionMapping::getType).collect(Collectors.toList());
+            for (String type : types) {
+                constructionTypeSet.add(type);
+            }
+        } else {
+            constructionTypeSet.add(relCode);
+        }
     }
 }

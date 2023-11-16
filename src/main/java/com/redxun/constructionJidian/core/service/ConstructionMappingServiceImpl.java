@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 
 /**
- * [项目构建映射]业务服务类
+ * [项目构建-机电——项目构建字典映射]业务服务类
  */
 @Service
 public class ConstructionMappingServiceImpl extends SuperServiceImpl<ConstructionMappingMapper, ConstructionMapping> implements BaseService<ConstructionMapping> {

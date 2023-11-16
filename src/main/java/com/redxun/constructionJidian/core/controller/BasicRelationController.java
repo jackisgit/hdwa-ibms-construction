@@ -51,10 +51,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -126,7 +123,13 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         long start = System.currentTimeMillis();
         final Map<String, String> params = queryData.getParams();
         final String projectId = params.get("projectId");
+        if (StringUtils.isEmpty(projectId)) {
+            return JsonPageResult.getFail("请选择项目");
+        }
         String relCode = params.get("relCode");
+        if (StringUtils.isEmpty(relCode)) {
+            return JsonPageResult.getFail("请选择空间类型");
+        }
         final String objFrom = params.get("objFrom");
         final String objTo = params.get("objTo");
         //根据relCode判断查询中台还是机电
@@ -153,27 +156,32 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             queryDataMp.setPageSize(queryData.getPageSize());
             final Map<String, String> spaceParams = new HashMap<>();
             String classCode = "";
-            if (relCode.contains("Sp")) {
-                final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
-                        .select(ConstructionMapping::getSpaceCode, ConstructionMapping::getConstructionCode).groupBy(ConstructionMapping::getSpaceCode));
-                if (!CollectionUtils.isEmpty(constructionMappings)) {
-                    //组装relCode,由w_construction_mapping表的SPACE_CODE_拼接
-                    final List<String> spaceCodes = constructionMappings.stream().map(ConstructionMapping::getSpaceCode).collect(Collectors.toList());
-                    String newRelCode = "";
-                    for (String spaceCode : spaceCodes) {
-                        newRelCode += relCode.replace("Sp", spaceCode) + ",";
+            String[] splitRelCode = relCode.split("2");
+            Set<String> oneSet = new HashSet<>();
+            Set<String> twoSet = new HashSet<>();
+            if (splitRelCode.length == 2) {
+                classCode = basicRelationService.buildClassCodeAndConstructionTypeSet(splitRelCode[0], classCode, oneSet);
+                classCode = basicRelationService.buildClassCodeAndConstructionTypeSet(splitRelCode[1], classCode, twoSet);
+                if (!StringUtils.isEmpty(classCode)) {
+                    if (classCode.endsWith(",")) {
+                        classCode = classCode.substring(0, classCode.length() - 1);
                     }
-                    relCode = newRelCode.substring(0, newRelCode.length() - 1);
-                    //组装classCode,由w_construction_mapping表的CONSTRUCTION_CODE_拼接
-                    final List<String> constructionCodes = constructionMappings.stream().map(ConstructionMapping::getConstructionCode).collect(Collectors.toList());
-                    for (String constructionCode : constructionCodes) {
-                        classCode += constructionCode + ",";
-                    }
-                    classCode = classCode.substring(0, classCode.length() - 1);
+                    spaceParams.put("classCode", classCode);
                 }
+
+                Iterator<String> oneIterator = oneSet.iterator();
+                Iterator<String> twoIterator = twoSet.iterator();
+                String newRelCode = "";
+                while (oneIterator.hasNext()) {
+                    String one = oneIterator.next();
+                    while (twoIterator.hasNext()) {
+                        String two = twoIterator.next();
+                        newRelCode += one + "2" + two + ",";
+                    }
+                }
+                relCode = newRelCode.substring(0, newRelCode.length() - 1);
             }
             spaceParams.put("type", relCode);
-            spaceParams.put("classCode", classCode);
             spaceParams.put("jdProjectId", projectId);
             spaceParams.put("objFrom", objFrom);
             spaceParams.put("objTo", objTo);
@@ -353,14 +361,14 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             return result.setData(relationCountVos).setMessage("调用中台接口结果为空");
         }
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
-                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getSpaceCode));
+                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getConstructionType));
         List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
         for (Map<String, Object> map : list) {
             RelationCountVo relationCountVo = new RelationCountVo();
             String relCode = String.valueOf(map.get("relCode"));
             for (ConstructionMapping constructionMapping : constructionMappings) {
-                if (relCode.contains(constructionMapping.getSpaceCode())) {
-                    relCode = relCode.replace(constructionMapping.getSpaceCode(), "Sp");
+                if (relCode.contains(constructionMapping.getConstructionType())) {
+                    relCode = relCode.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
                 }
             }
             relationCountVo.setRelCode(relCode);
@@ -385,9 +393,6 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             @RequestParam @NotBlank(message = "请选择项目") String projectId, @RequestParam String relCode,
             String objFrom, String objTo, HttpServletResponse res) {
         List<RelationDetailVo> data = basicRelationService.listByProjectIdAndRelCode(projectId, relCode, objFrom, objTo);
-        if (CollectionUtils.isEmpty(data)) {
-            return;
-        }
         //导出的excel的名称
         String fileName = "关系";
         FileUtil.exportExcel(data, fileName, fileName, RelationDetailVo.class, fileName + relCode + ".xlsx", res);
@@ -426,15 +431,15 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             return result.setMessage("调用中台接口结果为空").setData(data);
         }
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
-                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getSpaceCode));
+                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getConstructionType));
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         for (Map<String, String> relation : dataList) {
             RelationDto relationDto = new RelationDto();
             relationDto.setId(relation.get("id"));
             String type = relation.get("type");
             for (ConstructionMapping constructionMapping : constructionMappings) {
-                if (type.contains(constructionMapping.getSpaceCode())) {
-                    type = type.replace(constructionMapping.getSpaceCode(), "Sp");
+                if (type.contains(constructionMapping.getConstructionType())) {
+                    type = type.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
                 }
             }
             relationDto.setRelCode(type);

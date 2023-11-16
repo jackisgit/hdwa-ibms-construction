@@ -5,7 +5,7 @@ import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 项目构建映射数据库访问层
+ * 项目构建-机电——项目构建字典映射数据库访问层
  */
 @Mapper
 public interface ConstructionMappingMapper extends BaseDao<ConstructionMapping> {

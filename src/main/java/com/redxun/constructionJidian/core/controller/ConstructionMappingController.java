@@ -15,14 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import java.util.List;
 
-/**
- * @author 孙率众
- */
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/constructionMapping")
-@Api(tags = "项目构建映射")
-@ClassDefine(title = "项目构建映射", alias = "ConstructionMappingController", path = "/constructionJidian/core/constructionMapping", packages = "core", packageName = "项目构建-机电")
+@Api(tags = "项目构建-机电——项目构建字典映射")
+@ClassDefine(title = "项目构建-机电——项目构建字典映射", alias = "ConstructionMappingController", path = "/constructionJidian/core/constructionMapping", packages = "core", packageName = "子系统名称")
 public class ConstructionMappingController extends BaseController<ConstructionMapping> {
 
     @Resource
@@ -36,7 +33,7 @@ public class ConstructionMappingController extends BaseController<ConstructionMa
 
     @Override
     public String getComment() {
-        return "项目构建映射";
+        return "项目构建-机电——项目构建字典映射";
     }
 
     @RequestMapping({"/getAllGroupByClassCode"})
@@ -46,6 +43,5 @@ public class ConstructionMappingController extends BaseController<ConstructionMa
         );
         return JsonResult.Success("成功").setData(constructionMappings).setShow(false);
     }
-
 }
 

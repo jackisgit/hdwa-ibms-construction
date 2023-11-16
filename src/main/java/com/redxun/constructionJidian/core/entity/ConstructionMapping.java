@@ -1,11 +1,11 @@
 /**
  * <pre>
  *
- * 描述：项目构建映射实体类定义
+ * 描述：项目构建-机电——项目构建字典映射实体类定义
  * 表:w_construction_mapping
  * 作者：孙率众
  * 邮箱:
- * 日期:2023-08-08 14:39:14
+ * 日期:2023-11-16 08:43:06
  * 版权：万达
  * </pre>
  */
@@ -25,54 +25,34 @@ import lombok.experimental.Accessors;
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_construction_mapping")
+@TableName(value = "w_construction_mapping1")
 public class ConstructionMapping extends BaseExtEntity<java.lang.String> {
-
-    @JsonCreator
-    public ConstructionMapping() {
-    }
 
     /**
      * 主键ID
      */
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     /**
-     * 空间编码
+     * 空间编码，例：ACCC
      */
     @TableField(value = "CLASS_CODE_")
     private String classCode;
     /**
-     * 空间名称
+     * 项目构建系统/设备类型编码，例：ACCC
      */
-    @TableField(value = "NAME_")
-    private String name;
+    @TableField(value = "CONSTRUCTION_CLASS_CODE_")
+    private String constructionClassCode;
     /**
-     * 项目构建编码
+     * 项目构建类型编码，例：Sp，Eq等
      */
-    @TableField(value = "CONSTRUCTION_CODE_")
-    private String constructionCode;
+    @TableField(value = "CONSTRUCTION_TYPE_")
+    private String constructionType;
     /**
-     * 项目构建编码
+     * 创建人名称
      */
-    @TableField(value = "SPACE_CODE_")
-    private String spaceCode;
-    /**
-     * 外键
-     */
-    @TableField(value = "REF_ID_")
-    private String refId;
-    /**
-     * 父ID
-     */
-    @TableField(value = "PARENT_ID_")
-    private String parentId;
-    /**
-     * 版本号
-     */
-    @TableField(value = "UPDATE_VERSION_")
-    private Long updateVersion;
+    @TableField(value = "CREATE_BY_NAME")
+    private String createByName;
     /**
      * 流程实例ID
      */
@@ -84,16 +64,39 @@ public class ConstructionMapping extends BaseExtEntity<java.lang.String> {
     @TableField(value = "INST_STATUS_")
     private String instStatus;
     /**
-     * 创建人名称
+     * 空间名称
      */
-    @TableField(value = "CREATE_BY_NAME")
-    private String createByName;
+    @TableField(value = "NAME_")
+    private String name;
+    /**
+     * 父ID
+     */
+    @TableField(value = "PARENT_ID_")
+    private String parentId;
+    /**
+     * 外键
+     */
+    @TableField(value = "REF_ID_")
+    private String refId;
+    /**
+     * 项目构建-机电类型，例：Sp，Eq等
+     */
+    @TableField(value = "TYPE_")
+    private String type;
     /**
      * 更新人名称
      */
     @TableField(value = "UPDATE_BY_NAME")
     private String updateByName;
+    /**
+     * 版本号
+     */
+    @TableField(value = "UPDATE_VERSION_")
+    private Long updateVersion;
 
+    @JsonCreator
+    public ConstructionMapping() {
+    }
 
     @Override
     public String getPkId() {
@@ -104,11 +107,6 @@ public class ConstructionMapping extends BaseExtEntity<java.lang.String> {
     public void setPkId(String pkId) {
         this.id = pkId;
     }
-
-
-    /**
-     生成子表属性的Array List
-     */
 
 }
 
