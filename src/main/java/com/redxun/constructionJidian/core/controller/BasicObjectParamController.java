@@ -58,24 +58,6 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     @Resource
     InfoPointServiceImpl infoPointService;
 
-    public static void main(String[] args) {
-        try {
-            String publicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDGXqiyqpWhrEIX76gzRXh92FiEnvLRyCBlXAJPNwnkG+7GM+jq56MXZdvJBmWsjY0KlzCox7MQWWfc74Sbh1QE1kR7g65ei+ks9VOOBFYBphjXZTDUoxP3b1DTRZfrL6CUGEVyy/7tibuwcxc+e+czAqsvsj/l4ZhYm1RV4SNlnwIDAQAB";
-            byte[] decoded = Base64.decode(publicKey);
-            RSAPublicKey pubKey =
-                    (RSAPublicKey)
-                            KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(decoded));
-            // RSA加密
-            Cipher cipher = Cipher.getInstance("RSA");
-            cipher.init(Cipher.ENCRYPT_MODE, pubKey);
-            //**此处Base64编码，开发者可以使用自己的库**
-            String outStr = new String(Base64.encode(cipher.doFinal("dahua2021".getBytes("UTF-8"))));
-            System.out.println(outStr);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
     @Override
     public BaseService getBaseService() {
         return basicObjectParamService;

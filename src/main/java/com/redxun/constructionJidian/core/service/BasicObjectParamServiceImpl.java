@@ -73,6 +73,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Resource
     private DatacenterFeignClient datacenterFeignClient;
 
+    @Resource
+    private CollectorServiceImpl collectorService;
+
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
         return basicObjectParamMapper;
@@ -288,7 +291,18 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         infoPointObjectParamDto.setObjectId(objectId);
         infoPointObjectParamDto.setLocalName(localName);
         infoPointObjectParamDto.setType("1");
-        objectVoInfoPointVo.put("static", infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto));
+        List<InfoPointBasicObjectParamDto> staticInfoPointBasicObjectParamDtos = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
+        if (!CollectionUtils.isEmpty(staticInfoPointBasicObjectParamDtos)) {
+            for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : staticInfoPointBasicObjectParamDtos) {
+                String infoPointCode = infoPointBasicObjectParamDto.getInfoPointCode();
+                if ("collectorCode".equals(infoPointCode)) {
+                    List<Collector> list = collectorService.list(new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, projectId));
+                    infoPointBasicObjectParamDto.setDataSource(JSONObject.toJSONString(list));
+                }
+
+            }
+        }
+        objectVoInfoPointVo.put("static", staticInfoPointBasicObjectParamDtos);
         //对象静态信息结束
 
         //对象动态态信息开始

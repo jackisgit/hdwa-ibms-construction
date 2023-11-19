@@ -1,6 +1,7 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.redxun.api.feign.SystemClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
@@ -44,10 +45,13 @@ public class MpObjectController {
     private KafkaTemplate iepcKafkaTemplate;
     @Resource
     private DatacenterFeignClient datacenterFeignClient;
+    @Resource
+    private SystemClient systemClient;
 
     @RequestMapping("/test")
-    public JsonResult test() {
-        return JsonResult.Success("成功").setData(tenantId);
+    public JsonResult test(String name,String code) {
+        JsonResult jsonResult = systemClient.getSysDicAllFourthFifth(name, code);
+        return JsonResult.Success("成功").setData(jsonResult);
     }
 
     @RequestMapping("/test2")

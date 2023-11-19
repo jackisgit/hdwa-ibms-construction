@@ -10,14 +10,16 @@ import com.redxun.constructionJidian.core.service.SysUserProjectServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.stream.Collectors;
-
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/sysUserProject")
@@ -59,5 +61,18 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
         return jsonResult;
     }
+
+    @RequestMapping("/save")
+    public JsonResult save(@RequestParam @NotBlank(message = "userId 不能为空") String userId,
+                           @RequestParam @NotBlank(message = "roleIds 不能为空") String roleIds,
+                           @RequestParam @NotBlank(message = "projectId 不能为空") String projectId,
+                           @RequestParam String orgId) {
+        try {
+            return sysUserProjectService.save(userId, roleIds, projectId, orgId);
+        } catch (RuntimeException e) {
+            return JsonResult.Fail(e.getMessage());
+        }
+    }
+
 }
 
