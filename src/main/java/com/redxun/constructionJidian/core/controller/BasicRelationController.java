@@ -188,6 +188,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             queryDataMp.setParams(spaceParams);
             log.info("调用中台接口参数:{}", JSONObject.toJSONString(queryDataMp));
             jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryDataMp);
+            log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
             if (!jsonPageResult.getSuccess()) {
                 log.error("调用中台接口失败");
                 return jsonPageResult;
@@ -354,14 +355,14 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         List<RelationCountVo> relationCountVos = basicRelationService.groupByRelCode(projectId);
         log.info("调用中台接口参数:{}", projectId);
         JsonResult jsonResult = spaceClient.getRelationNum(projectId);
+        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
             return result.setData(relationCountVos).setMessage("调用中台接口失败");
         }
         if (ObjectUtils.isEmpty(jsonResult.getData())) {
             return result.setData(relationCountVos).setMessage("调用中台接口结果为空");
         }
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
-                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getConstructionType));
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
         for (Map<String, Object> map : list) {
             RelationCountVo relationCountVo = new RelationCountVo();
@@ -420,7 +421,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         }
         Map<String, String> map = new HashMap<>();
         map.put("jdProjectId", projectId);
-        log.info("调用中台接口参数:{}", JSONObject.toJSONString(map));
+        log.info("" +
+                ":{}", JSONObject.toJSONString(map));
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
@@ -430,8 +432,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             log.error("调用中台接口结果为空");
             return result.setMessage("调用中台接口结果为空").setData(data);
         }
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
-                new LambdaQueryWrapper<ConstructionMapping>().select(ConstructionMapping::getConstructionType));
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         for (Map<String, String> relation : dataList) {
             RelationDto relationDto = new RelationDto();

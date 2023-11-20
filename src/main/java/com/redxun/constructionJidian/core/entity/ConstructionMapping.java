@@ -25,7 +25,7 @@ import lombok.experimental.Accessors;
 @Setter
 @Getter
 @Accessors(chain = true)
-@TableName(value = "w_construction_mapping1")
+@TableName(value = "w_construction_mapping")
 public class ConstructionMapping extends BaseExtEntity<java.lang.String> {
 
     /**

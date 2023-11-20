@@ -117,6 +117,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         map.put("type", relCode);
         log.info("调用中台接口参数:{}", JSONObject.toJSONString(map));
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
+        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
             return data;

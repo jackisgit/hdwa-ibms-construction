@@ -39,11 +39,13 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
 
     @GlobalTransactional(rollbackFor = Exception.class)
     public JsonResult save(String userId, String roleIds, String projectId, String orgId) {
-        SysUserProject sysUserProject = new SysUserProject();
-        sysUserProject.setProjectId(projectId);
-        sysUserProject.setId(IdGenerator.getIdStr());
-        sysUserProject.setUserId(userId);
-        this.save(sysUserProject);
+        if (!StringUtils.isEmpty(projectId)) {
+            SysUserProject sysUserProject = new SysUserProject();
+            sysUserProject.setProjectId(projectId);
+            sysUserProject.setId(IdGenerator.getIdStr());
+            sysUserProject.setUserId(userId);
+            this.save(sysUserProject);
+        }
         if (!StringUtils.isEmpty(orgId)) {
             SysUserOrg sysUserOrg = new SysUserOrg();
             sysUserOrg.setUserId(userId);

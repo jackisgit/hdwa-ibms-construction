@@ -96,6 +96,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (!basicObjectParam.getObjectId().startsWith("Sy")) {
             log.info("调用中台接口参数:{}", basicObjectParam.getObjectId());
             final JsonResult jsonResult = spaceClient.getByIds(basicObjectParam.getObjectId());
+            log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
             if (!jsonResult.getSuccess()) {
                 log.error("调用中台接口失败");
                 return null;
@@ -229,6 +230,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             projectIdParam = queryData.getParams().get("jdProjectId");
             log.info("调用中台接口参数:{}", JSONObject.toJSONString(queryData));
             jsonPageResult = spaceClient.getSpacePage(queryData);
+            log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
         }
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
@@ -381,6 +383,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         }
         log.info("调用中台接口参数:{}", JSONObject.toJSONString(params));
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
             return;

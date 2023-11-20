@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
@@ -59,6 +60,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         List<String> projectIds = list.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList());
         log.info("调用中台接口参数:{}", projectIds);
         JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
+        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
         return jsonResult;
     }
 
