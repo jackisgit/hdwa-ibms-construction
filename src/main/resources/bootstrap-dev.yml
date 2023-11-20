@@ -7,7 +7,7 @@ nacos:
 tenant-id: 1
 #是否打印sql
 redxun:
-  dblog: true
+  dblog: false
 spring:
   cloud:
     nacos:
