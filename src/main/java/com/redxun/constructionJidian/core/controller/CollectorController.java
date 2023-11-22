@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 /**
@@ -48,7 +49,7 @@ public class CollectorController extends BaseController<Collector> {
      * @throws Exception
      */
     @RequestMapping({"/queryByProjectId"})
-    public JsonResult queryByProjectId(@RequestParam String projectId) {
+    public JsonResult queryByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         JsonResult jsonResult = JsonPageResult.Success("成功");
         final List<Collector> list = collectorService.list(new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, projectId));
         jsonResult.setData(list);

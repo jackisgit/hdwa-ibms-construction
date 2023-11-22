@@ -4,12 +4,16 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.redxun.api.feign.JpaasUserClient;
+import com.redxun.api.feign.OrgPosClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
 import com.redxun.common.tool.StringUtils;
+import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.core.dto.UserPermissionDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
@@ -35,6 +39,8 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
     private SysUserOrgServiceImpl sysUserOrgService;
     @Resource
     private JpaasUserClient jpaasUserClient;
+    @Resource
+    private OrgPosClient orgPosClient;
 
     @Override
     public BaseDao<SysUserProject> getRepository() {
@@ -63,9 +69,9 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         Map<String, String> param = new HashMap<>();
         param.put("userIds", userPermissionDto.getUserIds());
         param.put("roleIds", userPermissionDto.getRoleId());
-        log.info("调用中台接口参数:{}", JSONObject.toJSONString(param));
+        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
         JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
+        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
             throw new RuntimeException(jsonResult.getMessage());
         }
@@ -92,12 +98,21 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         Map<String, String> param = new HashMap<>();
         param.put("userId", userPermissionDto.getUserIds());
         param.put("roleIds", userPermissionDto.getRoleId());
-        log.info("调用中台接口参数:{}", JSONObject.toJSONString(param));
+        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
         JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
+        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
             throw new RuntimeException(jsonResult.getMessage());
         }
         return jsonResult;
     }
+
+    public JsonPageResult getUserPage(QueryData queryData) {
+        String tenantId = ContextUtil.getCurrentTenantId();
+        queryData.getParams().put("tenantId", tenantId);
+        log.info("调用中台接口:{},参数:{}", "orgPosClient.getUserPageByJd", JSONObject.toJSONString(queryData));
+        JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(queryData);
+        return jsonPageResult;
+    }
+
 }

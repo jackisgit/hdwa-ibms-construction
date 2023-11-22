@@ -28,6 +28,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +37,7 @@ import java.util.UUID;
 /**
  * @author 孙率众
  */
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/basicSystem")
@@ -206,7 +208,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      * @throws Exception
      */
     @RequestMapping({"/count"})
-    public JsonResult count(String projectId) throws Exception {
+    public JsonResult count(@RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
         final int count = basicSystemService.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
         return JsonResult.Success("成功").setData(count).setShow(false);
     }
@@ -225,7 +227,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      * @throws Exception
      */
     @GetMapping({"/queryByIds"})
-    public JsonResult queryByIds(@RequestParam String ids) {
+    public JsonResult queryByIds(@RequestParam @NotBlank(message = "请选择系统") String ids) {
         return basicSystemService.getByIds(ids);
     }
 
@@ -237,7 +239,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      * @throws Exception
      */
     @GetMapping({"/queryByProjectId"})
-    public JsonResult queryByProjectId(@RequestParam String projectId) {
+    public JsonResult queryByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
         return JsonResult.Success("成功").setData(basicSystems);
     }

@@ -9,16 +9,19 @@ import com.redxun.constructionJidian.core.service.NestConfigServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 /**
  * @author 孙率众
  */
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/nestConfig")
@@ -41,7 +44,7 @@ public class NestConfigController extends BaseController<NestConfig> {
     }
 
     @RequestMapping("/listByProjectId")
-    public JsonPageResult listByProjectId(@RequestParam String projectId) {
+    public JsonPageResult listByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         List<NestConfig> data = nestConfigService.list(new LambdaQueryWrapper<NestConfig>().eq(NestConfig::getProjectId, projectId));
         JsonPageResult result = new JsonPageResult();
         result.setData(data);

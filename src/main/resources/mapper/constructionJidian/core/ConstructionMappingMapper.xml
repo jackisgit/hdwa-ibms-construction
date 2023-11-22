@@ -3,31 +3,34 @@
 <mapper namespace="com.redxun.constructionJidian.core.mapper.ConstructionMappingMapper">
 
     <resultMap id="ConstructionMapping" type="com.redxun.constructionJidian.core.entity.ConstructionMapping">
-                <id property="id" column="ID_" jdbcType="VARCHAR"/>
-                <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
-                <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
-                <result property="constructionClassCode" column="CONSTRUCTION_CLASS_CODE_" jdbcType="VARCHAR"/>
-                <result property="constructionType" column="CONSTRUCTION_TYPE_" jdbcType="VARCHAR"/>
-                <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
-                <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
-                <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
-                <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
-                <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
-                <result property="name" column="NAME_" jdbcType="VARCHAR"/>
-                <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
-                <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
-                <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
-                <result property="type" column="TYPE_" jdbcType="VARCHAR"/>
-                <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
-                <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
-                <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
-                <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
+        <id property="id" column="ID_" jdbcType="VARCHAR"/>
+        <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
+        <result property="companyId" column="COMPANY_ID_" jdbcType="VARCHAR"/>
+        <result property="constructionClassCode" column="CONSTRUCTION_CLASS_CODE_" jdbcType="VARCHAR"/>
+        <result property="constructionType" column="CONSTRUCTION_TYPE_" jdbcType="VARCHAR"/>
+        <result property="createBy" column="CREATE_BY_" jdbcType="VARCHAR"/>
+        <result property="createByName" column="CREATE_BY_NAME" jdbcType="VARCHAR"/>
+        <result property="createDepId" column="CREATE_DEP_ID_" jdbcType="VARCHAR"/>
+        <result property="createTime" column="CREATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
+        <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
+        <result property="name" column="NAME_" jdbcType="VARCHAR"/>
+        <result property="parentId" column="PARENT_ID_" jdbcType="VARCHAR"/>
+        <result property="refId" column="REF_ID_" jdbcType="VARCHAR"/>
+        <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR"/>
+        <result property="type" column="TYPE_" jdbcType="VARCHAR"/>
+        <result property="updateBy" column="UPDATE_BY_" jdbcType="VARCHAR"/>
+        <result property="updateByName" column="UPDATE_BY_NAME" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
+        <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
     </resultMap>
 
 
-    <select id="query" resultType="com.redxun.constructionJidian.core.entity.ConstructionMapping" parameterType="java.util.Map">
-        select CLASS_CODE_,COMPANY_ID_,CONSTRUCTION_CLASS_CODE_,CONSTRUCTION_TYPE_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,REF_ID_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_ from w_construction_mapping
+    <select id="query" resultType="com.redxun.constructionJidian.core.entity.ConstructionMapping"
+            parameterType="java.util.Map">
+        select
+        CLASS_CODE_,COMPANY_ID_,CONSTRUCTION_CLASS_CODE_,CONSTRUCTION_TYPE_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,REF_ID_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        from w_construction_mapping
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
                 ${w.whereSql}
@@ -37,7 +40,7 @@
             ORDER BY ${w.orderBySql}
         </if>
         <if test="@rx.Ognl@isEmpty(w.orderBySql)">
-            ORDER BY  ID_ DESC
+            ORDER BY ID_ DESC
         </if>
     </select>
 

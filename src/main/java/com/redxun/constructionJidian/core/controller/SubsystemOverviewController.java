@@ -8,16 +8,19 @@ import com.redxun.constructionJidian.core.service.SubsystemOverviewServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 
 /**
  * @author 孙率众
  */
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/subsystemOverview")
@@ -48,7 +51,7 @@ public class SubsystemOverviewController extends BaseController<SubsystemOvervie
      * @desctiption 根据数据库中projectId为0的数据列表初始化含有真正projectId的数据
      */
     @GetMapping({"/init"})
-    public JsonResult init(@RequestParam String projectId) {
+    public JsonResult init(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         return subsystemOverviewService.init(projectId);
     }
 

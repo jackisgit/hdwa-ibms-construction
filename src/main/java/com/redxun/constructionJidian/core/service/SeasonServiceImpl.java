@@ -48,9 +48,9 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
     public List<Season> getByProjectId(String projectId) {
         Map<String, String> mapFrom = new HashMap<>();
         mapFrom.put("jdProjectId", projectId);
-        log.info("调用中台接口参数:{}", JSONObject.toJSONString(mapFrom));
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceByJdId", JSONObject.toJSONString(mapFrom));
         final JsonResult jsonResult = spaceClient.getSpaceByJdId(mapFrom);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceByJdId", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
             log.info("调用中台接口失败");
             return null;

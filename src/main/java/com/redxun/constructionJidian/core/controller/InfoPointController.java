@@ -28,6 +28,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import java.util.Map;
 /**
  * @author 孙率众
  */
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/infoPoint")
@@ -67,7 +69,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
      * @throws Exception
      */
     @RequestMapping({"/listByParamHuiyun"})
-    public JsonResult<InfoPoint> listByParamHuiyun(@RequestParam String projectId, String classCode) throws Exception {
+    public JsonResult<InfoPoint> listByParamHuiyun(@RequestParam @NotBlank(message = "请选择项目") String projectId, String classCode) throws Exception {
         InfoPointDto infoPointDto = new InfoPointDto();
         infoPointDto.setClassCode(classCode);
         infoPointDto.setProjectId(projectId);
@@ -86,7 +88,8 @@ public class InfoPointController extends BaseController<InfoPoint> {
      * @throws Exception
      */
     @RequestMapping({"/listByParams"})
-    public JsonResult<InfoPoint> listByParams(@RequestParam String projectId, @RequestParam String classCode) throws Exception {
+    public JsonResult<InfoPoint> listByParams(@RequestParam @NotBlank(message = "请选择项目") String projectId,
+                                              @RequestParam @NotBlank(message = "请选择类型") String classCode) throws Exception {
         Map<String, List<InfoPointBasicObjectParamDto>> map = basicObjectParamService.buildParamOrInfoPoint(
                 projectId, null, null, classCode, false);
         JsonResult jsonResult = JsonResult.Success();

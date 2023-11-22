@@ -31,11 +31,11 @@ import javax.annotation.Resource;
 public class SystemPhotoController extends BaseController<SystemPhoto> {
 
     @Resource
-    SystemPhotoServiceImpl systemphotoService;
+    SystemPhotoServiceImpl systemPhotoService;
 
     @Override
     public BaseService getBaseService() {
-        return systemphotoService;
+        return systemPhotoService;
     }
 
     @Override
@@ -59,7 +59,7 @@ public class SystemPhotoController extends BaseController<SystemPhoto> {
     )
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
-        return systemphotoService.query(queryData);
+        return systemPhotoService.query(queryData);
     }
 
 }

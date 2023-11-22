@@ -48,18 +48,16 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 关系维护
  *
  * @author 孙率众
  */
-@Valid
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/basicRelation")
@@ -186,9 +184,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             spaceParams.put("objFrom", objFrom);
             spaceParams.put("objTo", objTo);
             queryDataMp.setParams(spaceParams);
-            log.info("调用中台接口参数:{}", JSONObject.toJSONString(queryDataMp));
+            log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceRelationListByJdIdPage", JSONObject.toJSONString(queryDataMp));
             jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryDataMp);
-            log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
+            log.info("调用中台接口:{}返回:{}", "spaceClient.getSpaceRelationListByJdIdPage", JSONObject.toJSONString(jsonPageResult));
             if (!jsonPageResult.getSuccess()) {
                 log.error("调用中台接口失败");
                 return jsonPageResult;
@@ -350,12 +348,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
      * @return
      */
     @RequestMapping("/groupByRelCode")
-    public JsonResult groupByRelCode(@RequestParam String projectId) {
+    public JsonResult groupByRelCode(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         final JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationCountVo> relationCountVos = basicRelationService.groupByRelCode(projectId);
-        log.info("调用中台接口参数:{}", projectId);
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getRelationNum", projectId);
         JsonResult jsonResult = spaceClient.getRelationNum(projectId);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getRelationNum", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
             return result.setData(relationCountVos).setMessage("调用中台接口失败");
         }
@@ -400,7 +398,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     }
 
     @RequestMapping({"/importExcel"})
-    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file, @RequestParam String projectId) throws Exception {
+    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file,
+                                                    @RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
         // 参数过滤
         if (file == null || file.getBytes() == null) {
             return JsonResult.Fail("文件不能为空！");
@@ -409,7 +408,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     }
 
     @RequestMapping({"/listRelationByProjectId"})
-    public JsonResult<RelationDto> listRelationByProjectId(@RequestParam String projectId) throws Exception {
+    public JsonResult<RelationDto> listRelationByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
         JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationDto> data = new ArrayList<>();
         final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
@@ -421,9 +420,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         }
         Map<String, String> map = new HashMap<>();
         map.put("jdProjectId", projectId);
-        log.info("" +
-                ":{}", JSONObject.toJSONString(map));
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacerRelationListByJdId", JSONObject.toJSONString(map));
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacerRelationListByJdId", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
             return result.setMessage("调用中台接口失败").setData(data);

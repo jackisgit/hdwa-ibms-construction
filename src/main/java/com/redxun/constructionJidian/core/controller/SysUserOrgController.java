@@ -9,14 +9,17 @@ import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/sysUserOrg")
@@ -39,7 +42,7 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
     }
 
     @RequestMapping("/getOrgIdsByUserId")
-    public JsonResult getOrgIdsByUserId(@RequestParam String userId) {
+    public JsonResult getOrgIdsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
         List<SysUserOrg> list = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
         List<String> orgIds = list.stream().map(SysUserOrg::getOrgId).collect(Collectors.toList());

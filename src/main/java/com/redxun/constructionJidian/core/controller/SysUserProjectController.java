@@ -5,7 +5,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
 import com.redxun.constructionJidian.core.dto.UserPermissionDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
@@ -18,10 +20,12 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/sysUserProject")
@@ -50,7 +54,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
     }
 
     @RequestMapping("/getProjectIdsByUserId")
-    public JsonResult getProjectIdsByUserId(@RequestParam String userId) {
+    public JsonResult getProjectIdsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
         List<SysUserProject> list = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
         List<String> projectIds = list.stream().map(SysUserProject::getProjectId).collect(Collectors.toList());
@@ -58,17 +62,17 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
     }
 
     @RequestMapping("/getProjectsByUserId")
-    public JsonResult getProjectsByUserId(@RequestParam String userId) {
+    public JsonResult getProjectsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
         List<String> projectIds = new ArrayList<>();
         List<SysUserProject> sysUserProjects = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
         projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
-        //todo 根据orgId获取获取中台项目列表
-        log.info("调用中台接口参数:{}", projectIds);
+        //todo 根据orgId获取获取中台项目列表,然后把项目id传给下面接口
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
         JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));
         return jsonResult;
     }
 
@@ -81,6 +85,11 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         }
     }
 
+    @PostMapping("/getUserPage")
+    public JsonPageResult getUserPage(@RequestBody QueryData queryData) {
+        return sysUserProjectService.getUserPage(queryData);
+    }
+
     @PostMapping("/delAll")
     public JsonResult delAll(@RequestBody @Validated UserPermissionDto userPermissionDto) {
         try {
@@ -89,6 +98,5 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
             return JsonResult.Fail(e.getMessage());
         }
     }
-
 }
 

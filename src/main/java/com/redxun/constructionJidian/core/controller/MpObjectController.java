@@ -16,12 +16,14 @@ import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +32,7 @@ import java.util.Map;
 /**
  * @author 孙率众
  */
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/basicObject")
@@ -49,7 +52,7 @@ public class MpObjectController {
     private SystemClient systemClient;
 
     @RequestMapping("/test")
-    public JsonResult test(String name,String code) {
+    public JsonResult test(String name, String code) {
         JsonResult jsonResult = systemClient.getSysDicAllFourthFifth(name, code);
         return JsonResult.Success("成功").setData(jsonResult);
     }
@@ -127,7 +130,7 @@ public class MpObjectController {
      * @throws Exception
      */
     @GetMapping({"/queryByIds"})
-    public JsonResult queryByIds(@RequestParam String ids) {
+    public JsonResult queryByIds(@RequestParam @NotBlank(message = "请选择对象") String ids) {
         JsonResult jsonResult = new JsonResult();
         try {
             ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -155,7 +158,7 @@ public class MpObjectController {
      * @throws Exception
      */
     @RequestMapping({"/listObjectByProjectId"})
-    public JsonResult listObjectByProjectId(@RequestParam String projectId) throws Exception {
+    public JsonResult listObjectByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
         return basicObjectService.listObjectByProjectId(projectId);
     }
 
@@ -167,7 +170,7 @@ public class MpObjectController {
      * @throws Exception
      */
     @RequestMapping({"/syncDmp"})
-    public JsonResult syncDmp(@RequestParam String projectId) {
+    public JsonResult syncDmp(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         Map<String, String> map = new HashMap<>();
         map.put("projectId", projectId);
         iepcKafkaTemplate.send("buildToDmp", JSONObject.toJSONString(map));

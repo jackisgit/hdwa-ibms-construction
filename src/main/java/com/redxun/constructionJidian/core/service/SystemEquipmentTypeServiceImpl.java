@@ -159,9 +159,9 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         params.put("tenantId", tenantId);
         params.put("objType", "equipment");
         params.put("classCode", classCodes);
-        log.info("调用中台接口参数:{}", JSONObject.toJSONString(params));
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
             return list;
@@ -202,9 +202,9 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         param.put("objType", objectType);
         param.put("classCode", classCode);
         param.put("tracingPointStatus", tracingPointStatus);
-        log.info("调用中台接口参数:{}", JSONObject.toJSONString(param));
+        log.info("调用中台接口:{},参数:{}", "objectClient.queryObjectNum", JSONObject.toJSONString(param));
         final JsonResult jsonResult = objectClient.queryObjectNum(param);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
+        log.info("调用中台接口:{},返回:{}", "objectClient.queryObjectNum", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
             log.error("调用中台接口失败");
             return 0;

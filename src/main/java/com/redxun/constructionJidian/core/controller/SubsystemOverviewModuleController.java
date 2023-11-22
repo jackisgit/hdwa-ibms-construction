@@ -18,15 +18,18 @@ import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
 
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/subsystemOverviewModule")
@@ -55,7 +58,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
     }
 
     @GetMapping({"/listBySoId"})
-    public JsonResult listBySoId(@RequestParam String soId) {
+    public JsonResult listBySoId(@RequestParam @NotBlank(message = "请选择子系统概览") String soId) {
         final SubsystemOverview subsystemOverview = subsystemOverviewService.getById(soId);
         if (ObjectUtils.isEmpty(subsystemOverview)) {
             return JsonResult.Fail("不存在此子系统概览");

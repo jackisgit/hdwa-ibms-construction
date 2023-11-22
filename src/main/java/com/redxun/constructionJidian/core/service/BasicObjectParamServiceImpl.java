@@ -94,9 +94,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         }
         String systemId = basicObjectParam.getObjectId();
         if (!basicObjectParam.getObjectId().startsWith("Sy")) {
-            log.info("调用中台接口参数:{}", basicObjectParam.getObjectId());
+            log.info("调用中台接口:{},参数:{}", "spaceClient.getByIds", basicObjectParam.getObjectId());
             final JsonResult jsonResult = spaceClient.getByIds(basicObjectParam.getObjectId());
-            log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonResult));
+            log.info("调用中台接口:{},返回:{}", "spaceClient.getByIds", JSONObject.toJSONString(jsonResult));
             if (!jsonResult.getSuccess()) {
                 log.error("调用中台接口失败");
                 return null;
@@ -228,9 +228,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             jsonPageResult = basicSystemService.list(queryData, false);
         } else {
             projectIdParam = queryData.getParams().get("jdProjectId");
-            log.info("调用中台接口参数:{}", JSONObject.toJSONString(queryData));
+            log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(queryData));
             jsonPageResult = spaceClient.getSpacePage(queryData);
-            log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
+            log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(jsonPageResult));
         }
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
@@ -381,9 +381,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (StringUtils.isNotBlank(classCode)) {
             params.put("classCode", classCode);
         }
-        log.info("调用中台接口参数:{}", JSONObject.toJSONString(params));
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台接口返回:{}", JSONObject.toJSONString(jsonPageResult));
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口失败");
             return;

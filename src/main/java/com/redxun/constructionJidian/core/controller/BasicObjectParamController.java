@@ -1,6 +1,5 @@
 package com.redxun.constructionJidian.core.controller;
 
-import cn.hutool.core.codec.Base64;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.annotation.ParamDefine;
@@ -34,18 +33,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.crypto.Cipher;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
-import java.security.KeyFactory;
-import java.security.interfaces.RSAPublicKey;
-import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * @author 孙率众
  */
+@Validated
 @Slf4j
 @RestController
 @RequestMapping("/constructionJidian/core/basicObjectParam")
@@ -74,7 +71,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/importExcel"})
-    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file, @RequestParam String projectId) throws Exception {
+    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file,
+                                                    @RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
         // 参数过滤
         if (file == null || file.getBytes() == null) {
             return JsonResult.Fail("文件不能为空！");
@@ -89,19 +87,19 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/syncMultiple"})
-    public JsonResult syncMultiple(String objectIds) throws Exception {
+    public JsonResult syncMultiple(@RequestParam @NotBlank(message = "请选择对象") String objectIds) throws Exception {
         basicObjectParamService.syncMultiple(objectIds);
         return JsonResult.Success("成功");
     }
 
     @RequestMapping({"/syncObjectParam"})
-    public JsonResult syncObjectParam(@RequestParam String projectId, String classCode) throws Exception {
+    public JsonResult syncObjectParam(@RequestParam @NotBlank(message = "请选择项目") String projectId, String classCode) throws Exception {
         basicObjectParamService.syncObjectParam(projectId, classCode);
         return JsonResult.Success("成功");
     }
 
     @RequestMapping({"/syncSystemParam"})
-    public JsonResult syncSystemParam(@RequestParam String projectId, String classCode) throws Exception {
+    public JsonResult syncSystemParam(@RequestParam @NotBlank(message = "请选择项目") String projectId, String classCode) throws Exception {
         basicObjectParamService.syncSystemParam(projectId, classCode);
         return JsonResult.Success("成功");
     }
