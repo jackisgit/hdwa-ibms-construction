@@ -7,7 +7,6 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.tool.BeanUtil;
-import com.redxun.common.tool.IdGenerator;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
@@ -105,7 +104,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
      * @return
      * @throws Exception
      */
-    @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(title = "实体数据JSON", varName = "entity")})
+    @MethodDefine(title = "保存数据", path = "/saveAll", method = HttpMethodConstants.POST, params = {@ParamDefine(title = "实体数据JSON", varName = "entity")})
     @ApiOperation(value = "保存数据", notes = "根据提交的业务JSON数据保存业务数据记录")
     @AuditLog(operation = "保存数据")
     @PostMapping({"/saveOrUpdate"})
@@ -127,7 +126,6 @@ public class InfoPointController extends BaseController<InfoPoint> {
         try {
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
-                entity.setId(IdGenerator.getIdStr());
                 entity.setParentId("0");
                 this.getBaseService().save(entity);
                 LogContext.put("PK", entity.getPkId());

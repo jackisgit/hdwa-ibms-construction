@@ -1,6 +1,7 @@
 package com.redxun.constructionJidian.Interceptor;
 
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.constructionJidian.Exception.CustomException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -48,19 +49,25 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoHandlerFoundException.class)
     public JsonResult handlerNoFoundException(Exception e) {
-        log.error(e.getMessage(), e);
+        log.error("路径不存在，请检查路径是否正确", e);
         return JsonResult.Fail("路径不存在，请检查路径是否正确");
     }
 
     @ExceptionHandler(DuplicateKeyException.class)
     public JsonResult handleDuplicateKeyException(DuplicateKeyException e) {
-        log.error(e.getMessage(), e);
+        log.error("数据重复，请检查后提交", e);
         return JsonResult.Fail("数据重复，请检查后提交");
+    }
+
+    @ExceptionHandler(CustomException.class)
+    public JsonResult handleDuplicateKeyException(CustomException e) {
+        log.error(e.getMessage(), e);
+        return JsonResult.Fail(e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
     public JsonResult handleException(Exception e) {
-        log.error(e.getMessage(), e);
+        log.error("系统繁忙,请稍后再试", e);
         return JsonResult.Fail("系统繁忙,请稍后再试");
     }
 }

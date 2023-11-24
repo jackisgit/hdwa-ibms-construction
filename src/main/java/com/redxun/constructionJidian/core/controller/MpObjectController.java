@@ -1,12 +1,16 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.redxun.api.feign.SystemClient;
+import com.alibaba.fastjson.JSONPath;
+import com.redxun.api.feign.DeviceClient;
+import com.redxun.api.feign.OrgManageClient;
+import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.core.entity.ProjectDeviceDto;
@@ -49,12 +53,23 @@ public class MpObjectController {
     @Resource
     private DatacenterFeignClient datacenterFeignClient;
     @Resource
-    private SystemClient systemClient;
+    private SpaceClient spaceClient;
+    @Resource
+    private InfoPointServiceImpl infoPointService;
+    @Resource
+    private OrgManageClient orgManageClient;
+    @Resource
+    private DeviceClient deviceClient;
 
     @RequestMapping("/test")
-    public JsonResult test(String name, String code) {
-        JsonResult jsonResult = systemClient.getSysDicAllFourthFifth(name, code);
-        return JsonResult.Success("成功").setData(jsonResult);
+    public Object test(String projectId) {
+//        List<String> list = Arrays.asList(ids.split(","));
+//        JsonResult jsonResult = orgManageClient.getOrgManageByUser(list);
+        JsonResult jsonResult =deviceClient.getDwsObject(projectId);
+        String jsonString = JSONObject.toJSONString(jsonResult);
+        Object obj = JSONPath.read(jsonString, "$.data.infos.projParkNum");
+        Object obj2 = JSONPath.read(jsonString, "$.data.infos.group.value");
+        return obj;
     }
 
     @RequestMapping("/test2")

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.constructionJidian.core.dto.SomClassDto;
 import com.redxun.constructionJidian.core.dto.SubsystemOverviewModuleDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.entity.SubsystemOverview;
@@ -28,6 +29,7 @@ import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Validated
 @Slf4j
@@ -45,7 +47,6 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
     SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
     @Resource
     InfoPointServiceImpl infoPointService;
-
 
     @Override
     public BaseService getBaseService() {
@@ -70,7 +71,8 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
             final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getParentId, classCode).eq(SystemEquipmentType::getType, "equipment"));
             for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
-                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, systemEquipmentType.getId(), systemEquipmentType.getClassCode(), systemEquipmentType.getName());
+                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, systemEquipmentType.getId(),
+                        systemEquipmentType.getClassCode(), systemEquipmentType.getName());
             }
         } else {
             final List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().eq(InfoPoint::getClassCode, classCode));
@@ -81,20 +83,83 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         return JsonResult.Success().setData(subsystemOverviewModuleDtos);
     }
 
+    @GetMapping({"/listByProjectId"})
+    public JsonResult listByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
+        List<SomClassDto> list = new ArrayList<>();
+        systemEquipmentType(projectId, list);
+        infoPoint(projectId, list);
+        return JsonResult.Success().setData(list);
+    }
+
+    private void systemEquipmentType(String projectId, List<SomClassDto> list) {
+        List<String> fkIds = test3(projectId, true);
+        if (CollectionUtils.isEmpty(fkIds)) {
+            return;
+        }
+        final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
+                .in(SystemEquipmentType::getId, fkIds).eq(SystemEquipmentType::getType, "equipment"));
+        if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
+            return;
+        }
+        List<SomClassDto> somClassDtos = systemEquipmentTypes.stream().map(systemEquipmentType -> {
+            SomClassDto somClassDto = new SomClassDto();
+            somClassDto.setCode(systemEquipmentType.getClassCode());
+            somClassDto.setName(systemEquipmentType.getName());
+            return somClassDto;
+        }).collect(Collectors.toList());
+        list.addAll(somClassDtos);
+    }
+
+    private void infoPoint(String projectId, List<SomClassDto> list) {
+        List<String> fkIds = test3(projectId, false);
+        if (CollectionUtils.isEmpty(fkIds)) {
+            return;
+        }
+        final List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().in(InfoPoint::getId, fkIds));
+        if (CollectionUtils.isEmpty(infoPoints)) {
+            return;
+        }
+        List<SomClassDto> somClassDtos = infoPoints.stream().map(infoPoint -> {
+            SomClassDto somClassDto = new SomClassDto();
+            somClassDto.setCode(infoPoint.getCode());
+            somClassDto.setName(infoPoint.getName());
+            return somClassDto;
+        }).collect(Collectors.toList());
+        list.addAll(somClassDtos);
+    }
+
+
+    private List<String> test3(String projectId, boolean flag) {
+        final List<SubsystemOverview> subsystemOverviews = subsystemOverviewService.list(new LambdaQueryWrapper<SubsystemOverview>()
+                .eq(SubsystemOverview::getProjectId, projectId).ne(!flag, SubsystemOverview::getType, "1")
+                .eq(flag, SubsystemOverview::getType, "1"));
+        if (CollectionUtils.isEmpty(subsystemOverviews)) {
+            return null;
+        }
+        List<String> soIds = subsystemOverviews.stream().map(SubsystemOverview::getId).collect(Collectors.toList());
+        List<SubsystemOverviewModule> subsystemOverviewModules = subsystemOverviewModuleService.list(new LambdaQueryWrapper<SubsystemOverviewModule>()
+                .in(SubsystemOverviewModule::getSubsystemOverviewId, soIds).select(SubsystemOverviewModule::getFkId));
+        if (CollectionUtils.isEmpty(subsystemOverviews)) {
+            return null;
+        }
+        List<String> fkIds = subsystemOverviewModules.stream().map(SubsystemOverviewModule::getFkId).collect(Collectors.toList());
+        return fkIds;
+    }
+
     /**
      * 组装subsystemOverviewModuleDtos
      *
      * @param soId
      * @param subsystemOverviewModuleDtos
      * @param id
-     * @param classCode2
+     * @param classCode
      * @param name
      */
-    private void buildSubsystemOverviewModuleDtos(String soId, List<SubsystemOverviewModuleDto> subsystemOverviewModuleDtos, String id, String classCode2, String name) {
+    private void buildSubsystemOverviewModuleDtos(String soId, List<SubsystemOverviewModuleDto> subsystemOverviewModuleDtos, String id, String classCode, String name) {
         SubsystemOverviewModuleDto subsystemOverviewModuleDto = new SubsystemOverviewModuleDto();
         subsystemOverviewModuleDto.setSubsystemOverviewId(soId);
         subsystemOverviewModuleDto.setFkId(id);
-        subsystemOverviewModuleDto.setClassCode(classCode2);
+        subsystemOverviewModuleDto.setClassCode(classCode);
         subsystemOverviewModuleDto.setClassName(name);
         buildSubsystemOverviewModuleDto(soId, id, subsystemOverviewModuleDto);
         subsystemOverviewModuleDtos.add(subsystemOverviewModuleDto);

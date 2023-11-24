@@ -5,7 +5,6 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.common.tool.IdGenerator;
 import com.redxun.constructionJidian.core.entity.SubsystemOverview;
 import com.redxun.constructionJidian.core.entity.SubsystemOverviewModule;
 import com.redxun.constructionJidian.core.mapper.SubsystemOverviewMapper;
@@ -71,7 +70,6 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
         }
         for (SubsystemOverview subsystemOverview : list) {
             subsystemOverview.setProjectId(projectId);
-            subsystemOverview.setId(IdGenerator.getIdStr());
         }
         this.saveBatch(list);
     }

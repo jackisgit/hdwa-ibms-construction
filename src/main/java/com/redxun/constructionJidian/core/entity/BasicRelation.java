@@ -31,12 +31,8 @@ import javax.validation.constraints.NotBlank;
 @TableName(value = "w_basic_relation")
 public class BasicRelation extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public BasicRelation() {
-    }
-
     //主键id
-    @TableId(value = "ID_", type = IdType.INPUT)
+    @TableId(value = "ID_", type = IdType.ASSIGN_ID)
     @Excel(name = "主键id", orderNum = "1", width = 25)
     private String id;
     //主对象
@@ -85,6 +81,9 @@ public class BasicRelation extends BaseExtEntity<java.lang.String> {
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
 
+    @JsonCreator
+    public BasicRelation() {
+    }
 
     @Override
     public String getPkId() {

@@ -8,7 +8,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.constructionJidian.core.dto.UserPermissionDto;
+import com.redxun.constructionJidian.core.dto.UserProjectDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
 import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -53,6 +54,11 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         return "用户和角色关系表";
     }
 
+    /**
+     * 根据用户id查询项目ids
+     * @param userId
+     * @return
+     */
     @RequestMapping("/getProjectIdsByUserId")
     public JsonResult getProjectIdsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
         List<SysUserProject> list = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
@@ -61,6 +67,11 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         return JsonResult.Success("成功").setData(projectIds);
     }
 
+    /**
+     * 根据用户id查询项目数组
+     * @param userId
+     * @return
+     */
     @RequestMapping("/getProjectsByUserId")
     public JsonResult getProjectsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
         List<String> projectIds = new ArrayList<>();
@@ -76,27 +87,35 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         return jsonResult;
     }
 
+    /**
+     * 保存用户项目关系和用户角色关系
+     * @param userProjectDto
+     * @return
+     */
     @PostMapping("/saveAll")
-    public JsonResult saveAll(@RequestBody @Validated UserPermissionDto userPermissionDto) {
-        try {
-            return sysUserProjectService.save(userPermissionDto);
-        } catch (RuntimeException e) {
-            return JsonResult.Fail(e.getMessage());
-        }
+    public JsonResult saveAll(@RequestBody @Validated UserProjectDto userProjectDto) throws IOException {
+        return sysUserProjectService.saveAll(userProjectDto);
     }
 
-    @PostMapping("/getUserPage")
-    public JsonPageResult getUserPage(@RequestBody QueryData queryData) {
-        return sysUserProjectService.getUserPage(queryData);
+    /**
+     * 查询列表
+     * @param queryData
+     * @return
+     */
+    @Override
+    @PostMapping("/query")
+    public JsonPageResult query(@RequestBody QueryData queryData) {
+        return sysUserProjectService.query(queryData);
     }
 
+    /**
+     * 删除用户项目关系和用户角色关系
+     * @param userProjectDto
+     * @return
+     */
     @PostMapping("/delAll")
-    public JsonResult delAll(@RequestBody @Validated UserPermissionDto userPermissionDto) {
-        try {
-            return sysUserProjectService.delAll(userPermissionDto);
-        } catch (RuntimeException e) {
-            return JsonResult.Fail(e.getMessage());
-        }
+    public JsonResult delAll(@RequestBody @Validated UserProjectDto userProjectDto) {
+        return sysUserProjectService.delAll(userProjectDto);
     }
 }
 

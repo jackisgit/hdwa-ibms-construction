@@ -35,7 +35,7 @@ public class SubsystemOverview extends BaseExtEntity<java.lang.String> {
     /**
      * 主键
      */
-    @TableId(value = "ID_", type = IdType.INPUT)
+    @TableId(value = "ID_", type = IdType.ASSIGN_ID)
     private String id;
 
     /**

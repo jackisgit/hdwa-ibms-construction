@@ -1,29 +1,30 @@
 package com.redxun.constructionJidian.core.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSONPath;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.redxun.api.feign.JpaasUserClient;
-import com.redxun.api.feign.OrgPosClient;
+import com.redxun.api.feign.*;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.common.tool.IdGenerator;
-import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ContextUtil;
-import com.redxun.constructionJidian.core.dto.UserPermissionDto;
-import com.redxun.constructionJidian.core.entity.SysUserOrg;
+import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.core.dto.UserProjectDto;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
 import com.redxun.constructionJidian.core.mapper.sysUserProjectMapper;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -36,83 +37,136 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
     @Resource
     private sysUserProjectMapper sysUserProjectMapper;
     @Resource
-    private SysUserOrgServiceImpl sysUserOrgService;
-    @Resource
     private JpaasUserClient jpaasUserClient;
     @Resource
     private OrgPosClient orgPosClient;
+    @Resource
+    private DeviceClient deviceClient;
+    @Resource
+    private OrgManageClient orgManageClient;
+    @Resource
+    private DwdOrgClient dwdOrgClient;
 
     @Override
     public BaseDao<SysUserProject> getRepository() {
         return sysUserProjectMapper;
     }
 
+    /**
+     * 保存
+     *
+     * @param userProjectDto
+     * @return
+     * @throws IOException
+     */
     @GlobalTransactional(rollbackFor = Exception.class)
-    public JsonResult save(UserPermissionDto userPermissionDto) {
-        String[] userIds = userPermissionDto.getUserIds().split(",");
+    public JsonResult saveAll(UserProjectDto userProjectDto) throws IOException {
+        String[] userIds = userProjectDto.getUserIds().split(",");
+        //1.根据userId查询w_system_user_org，如果存在则报错"已绑定组织"；
+        int i = this.count(new LambdaQueryWrapper<SysUserProject>().in(SysUserProject::getUserId, userIds));
+        if (i > 0) {
+            throw new CustomException("该用户已绑定组织");
+        }
         for (String userId : userIds) {
-            if (!StringUtils.isEmpty(userPermissionDto.getProjectId())) {
-                SysUserProject sysUserProject = new SysUserProject();
-                sysUserProject.setProjectId(userPermissionDto.getProjectId());
-                sysUserProject.setId(IdGenerator.getIdStr());
-                sysUserProject.setUserId(userId);
-                this.save(sysUserProject);
-            }
-            if (!StringUtils.isEmpty(userPermissionDto.getOrgId())) {
-                SysUserOrg sysUserOrg = new SysUserOrg();
-                sysUserOrg.setUserId(userId);
-                sysUserOrg.setId(IdGenerator.getIdStr());
-                sysUserOrg.setOrgId(userPermissionDto.getOrgId());
-                sysUserOrgService.save(sysUserOrg);
-            }
+
+            SysUserProject sysUserProject = new SysUserProject();
+            sysUserProject.setProjectId(userProjectDto.getProjectId());
+            sysUserProject.setUserId(userId);
+            this.save(sysUserProject);
         }
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userPermissionDto.getUserIds());
-        param.put("roleIds", userPermissionDto.getRoleId());
+        param.put("userIds", userProjectDto.getUserIds());
+        param.put("roleIds", userProjectDto.getRoleIds());
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
         JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
         log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
-            throw new RuntimeException(jsonResult.getMessage());
+            throw new CustomException(jsonResult.getMessage());
         }
         return jsonResult;
     }
 
+    /**
+     * 删除
+     *
+     * @param userProjectDto
+     * @return
+     */
     @GlobalTransactional(rollbackFor = Exception.class)
-    public JsonResult delAll(UserPermissionDto userPermissionDto) {
-        String[] userIds = userPermissionDto.getUserIds().split(",");
+    public JsonResult delAll(UserProjectDto userProjectDto) {
+        String[] userIds = userProjectDto.getUserIds().split(",");
         for (String userId : userIds) {
-            if (!StringUtils.isEmpty(userPermissionDto.getProjectId())) {
-                SysUserProject sysUserProject = new SysUserProject();
-                sysUserProject.setProjectId(userPermissionDto.getProjectId());
-                sysUserProject.setUserId(userId);
-                this.remove(new LambdaQueryWrapper<SysUserProject>().setEntity(sysUserProject));
-            }
-            if (!StringUtils.isEmpty(userPermissionDto.getOrgId())) {
-                SysUserOrg sysUserOrg = new SysUserOrg();
-                sysUserOrg.setUserId(userId);
-                sysUserOrg.setOrgId(userPermissionDto.getOrgId());
-                sysUserOrgService.remove(new QueryWrapper<SysUserOrg>().setEntity(sysUserOrg));
-            }
+            SysUserProject sysUserProject = new SysUserProject();
+            sysUserProject.setProjectId(userProjectDto.getProjectId());
+            sysUserProject.setUserId(userId);
+            this.remove(new LambdaQueryWrapper<SysUserProject>().setEntity(sysUserProject));
         }
         Map<String, String> param = new HashMap<>();
-        param.put("userId", userPermissionDto.getUserIds());
-        param.put("roleIds", userPermissionDto.getRoleId());
-        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
-        JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
-        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
+        param.put("userIds", userProjectDto.getUserIds());
+        param.put("roleIds", userProjectDto.getRoleIds());
+        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.unUserRole", JSONObject.toJSONString(param));
+        JsonResult jsonResult = jpaasUserClient.unUserRole(param);
+        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.unUserRole", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
-            throw new RuntimeException(jsonResult.getMessage());
+            throw new CustomException(jsonResult.getMessage());
         }
         return jsonResult;
     }
 
-    public JsonPageResult getUserPage(QueryData queryData) {
+    /**
+     * 查询列表
+     *
+     * @param queryData
+     * @return
+     */
+    public JsonPageResult query(QueryData queryData) {
+        String projectId = queryData.getParams().get("projectId");
+        log.info("调用中台接口:{},参数:{}", "deviceClient.getDwsObject", projectId);
+        JsonResult jsonResult = deviceClient.getDwsObject(projectId);
+        log.info("调用中台接口:{},返回:{}", "deviceClient.getDwsObject", JSONObject.toJSONString(jsonResult));
+        String jsonResultString = JSONObject.toJSONString(jsonResult);
+        Object orgId = JSONPath.read(jsonResultString, "$.data.infos.group.value");
         String tenantId = ContextUtil.getCurrentTenantId();
         queryData.getParams().put("tenantId", tenantId);
+        queryData.getParams().put("orgId", String.valueOf(orgId));
         log.info("调用中台接口:{},参数:{}", "orgPosClient.getUserPageByJd", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(queryData);
         return jsonPageResult;
+    }
+
+    /**
+     * 比对组织
+     *
+     * @param userId
+     */
+    public void judgeRelation(String userId) {
+        String currentUserId = ContextUtil.getCurrentUserId();
+        List<String> userIdList = new ArrayList<>();
+        userIdList.add(userId);
+        userIdList.add(currentUserId);
+        String orgId1 = null;
+        String orgId2 = null;
+        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.getOrgManageByUser", JSONObject.toJSONString(userIdList));
+        JsonResult jsonResult = orgManageClient.getOrgManageByUser(userIdList);
+        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.getOrgManageByUser", JSONObject.toJSONString(jsonResult));
+        if (!jsonResult.getSuccess() || ObjectUtils.isEmpty(jsonResult.getData())) {
+            throw new CustomException("系统异常");
+        }
+        List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
+        for (Map<String, String> map : mapList) {
+            if (userId.equals(map.get("user"))) {
+                orgId2 = map.get("org");
+            }
+            if (currentUserId.equals(map.get("user"))) {
+                orgId1 = map.get("org");
+            }
+        }
+        log.info("调用中台接口:{},参数:{},{}", "jpaasUserClient.judgeRelation", orgId1, orgId2);
+        jsonResult = dwdOrgClient.judgeRelation(orgId1, orgId2);
+        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.judgeRelation", JSONObject.toJSONString(jsonResult));
+        if (!jsonResult.getSuccess() || ObjectUtils.isEmpty(jsonResult.getData()) || Boolean.valueOf(jsonResult.getData().toString())) {
+            throw new CustomException("组织比对异常");
+        }
     }
 
 }

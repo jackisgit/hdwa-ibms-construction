@@ -1,7 +1,5 @@
 package com.redxun.constructionJidian.core.service;
 
-import cn.hutool.core.lang.Snowflake;
-import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -156,8 +154,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         for (RelationDetailVo relationDetailVo : list) {
             BeanUtils.copyProperties(relationDetailVo, basicRelation);
             if (StringUtils.isEmpty(basicRelation.getId())) {
-                Snowflake snowflake = IdUtil.getSnowflake(1, 1);
-                basicRelation.setId(snowflake.nextIdStr());
                 basicRelation.setStatus(0);
                 basicRelation.setProjectId(projectId);
             }

@@ -46,18 +46,20 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
     public void updateInfoPointAndObjectParam(InfoPoint infoPoint, String projectId) {
         //新infoPoint表id
         String idStr = IdGenerator.getIdStr();
-        //编辑已经绑定点位的数据，为新的infoPointId
+        //根据项目id和点位id查询已经绑点的数组
         List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
                 .eq(BasicObjectParam::getProjectId, projectId).eq(BasicObjectParam::getInfoPointId, infoPoint.getId()));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
             return;
         }
+        //查询出已绑点的id数组
         List<String> ids = basicObjectParams.stream().map(BasicObjectParam::getId).collect(Collectors.toList());
+        //把已绑点的点位id更换为新的点位id
         LambdaUpdateChainWrapper<BasicObjectParam> lambdaUpdateWrapper = basicObjectParamService.lambdaUpdate();
         lambdaUpdateWrapper.set(BasicObjectParam::getInfoPointId, idStr).in(BasicObjectParam::getId, ids).update();
+        //保存infoPoint
         infoPoint.setId(idStr);
         infoPoint.setProjectId(projectId);
-        //保存infoPoint
         this.save(infoPoint);
 //        //同步点位，暂时用不到，redis中存储的数据不含infoPoint的更改项
 //        for (BasicObjectParam basicObjectParam : basicObjectParams) {

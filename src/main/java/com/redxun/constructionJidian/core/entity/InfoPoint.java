@@ -34,7 +34,7 @@ public class InfoPoint extends BaseExtEntity<java.lang.String> {
     /**
      * 主键
      */
-    @TableId(value = "ID_", type = IdType.INPUT)
+    @TableId(value = "ID_", type = IdType.ASSIGN_ID)
     private String id;
     /**
      * 信息点编码,同类型下唯一,标准驼峰格式

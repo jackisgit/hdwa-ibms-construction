@@ -3,16 +3,17 @@ package com.redxun.constructionJidian.core.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
+import com.redxun.constructionJidian.core.dto.UserOrgDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
@@ -41,12 +42,48 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
         return "用户和角色关系表";
     }
 
+    /**
+     * 根据用户id查询组织id
+     * @param userId
+     * @return
+     */
     @RequestMapping("/getOrgIdsByUserId")
     public JsonResult getOrgIdsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
         List<SysUserOrg> list = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
         List<String> orgIds = list.stream().map(SysUserOrg::getOrgId).collect(Collectors.toList());
         return JsonResult.Success("成功").setData(orgIds);
+    }
+
+    /**
+     * 查询列表
+     * @param queryData
+     * @return
+     */
+    @Override
+    @PostMapping("/query")
+    public JsonPageResult query(@RequestBody QueryData queryData) {
+        return sysUserOrgService.query(queryData);
+    }
+
+    /**
+     * 查询列表
+     * @param userOrgDto
+     * @return
+     */
+    @PostMapping("/saveAll")
+    public JsonResult saveAll(UserOrgDto userOrgDto) {
+        return sysUserOrgService.saveAll(userOrgDto);
+    }
+
+    /**
+     * 查询列表
+     * @param userOrgDto
+     * @return
+     */
+    @PostMapping("/delAll")
+    public JsonResult delAll(UserOrgDto userOrgDto) {
+        return sysUserOrgService.delAll(userOrgDto);
     }
 }
 

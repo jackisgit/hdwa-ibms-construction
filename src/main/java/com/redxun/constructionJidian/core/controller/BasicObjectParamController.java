@@ -113,7 +113,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
      * @throws Exception
      */
     @Override
-    @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(
+    @MethodDefine(title = "保存数据", path = "/saveAll", method = HttpMethodConstants.POST, params = {@ParamDefine(
             title = "实体数据JSON",
             varName = "entity"
     )}
