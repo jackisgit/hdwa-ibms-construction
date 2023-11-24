@@ -110,11 +110,11 @@ public class MpObjectServiceImpl {
             log.error("调用中台接口结果失败");
             return;
         }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
-        if (CollectionUtils.isEmpty(dataList)) {
+        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
             log.error("调用中台接口结果为空");
             return;
         }
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
         buildInfos(dataList, list);
         return;
     }
@@ -213,6 +213,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonPageResult list(QueryData queryData) {
+        queryData.getParams().put("tenantId", tenantId);
         log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
         log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(jsonPageResult));
@@ -269,11 +270,11 @@ public class MpObjectServiceImpl {
             log.error("调用中台接口失败");
             return jsonPageResult;
         }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
-        if (CollectionUtils.isEmpty(dataList)) {
+        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
             log.error("调用中台接口结果为空");
             return jsonPageResult;
         }
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
         List<ObjectInfoPointVo> list = new ArrayList<>();
         for (Object obj : dataList) {
             JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
@@ -541,11 +542,11 @@ public class MpObjectServiceImpl {
             log.error("调用中台接口失败");
             return;
         }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
-        if (CollectionUtils.isEmpty(dataList)) {
+        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
             log.error("调用中台接口结果为空");
             return;
         }
+        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         //遍历发送设备数据
         for (Map<String, String> obj : dataList) {
             senMsg(projectId, leaseProjectId, obj.get("classCode"), obj.get("id"), obj.get("localName"));

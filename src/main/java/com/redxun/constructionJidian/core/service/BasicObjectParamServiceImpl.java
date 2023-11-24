@@ -388,11 +388,11 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             log.error("调用中台接口失败");
             return;
         }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
-        if (CollectionUtils.isEmpty(dataList)) {
+        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
             log.error("调用中台接口结果为空");
             return;
         }
+        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         for (Map<String, String> map : dataList) {
             syncSingle(map.get("id"));
         }

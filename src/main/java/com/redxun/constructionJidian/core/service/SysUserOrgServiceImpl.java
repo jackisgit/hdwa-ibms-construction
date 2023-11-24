@@ -17,6 +17,7 @@ import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.mapper.sysUserOrgMapper;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -64,6 +65,28 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         queryData.getParams().put("orgId", sysUserOrgs.get(0).getOrgId());
         log.info("调用中台接口:{},参数:{}", "orgPosClient.getUserPageByJd", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(queryData);
+        if (!jsonPageResult.getSuccess()) {
+            log.info("调用中台接口失败");
+            return jsonPageResult;
+        }
+        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+            log.error("调用中台接口结果为空");
+            return jsonPageResult;
+        }
+        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+        if (CollectionUtils.isEmpty(list)) {
+            return jsonPageResult;
+        }
+        for (Map<String, Object> map : list) {
+            List<SysUserOrg> userOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, map.get("userId")));
+            if(CollectionUtils.isEmpty(userOrgs)){
+                continue;
+            }
+            map.put("jdOrgId", userOrgs.get(0).getOrgId());
+            map.put("jdId", userOrgs.get(0).getId());
+            //todo 调用中台获取组织名称
+            map.put("jdOrgName", "jdOrgName");
+        }
         return jsonPageResult;
     }
 

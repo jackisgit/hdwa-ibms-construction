@@ -24,10 +24,5 @@ public class UserProjectDto {
      */
     @NotBlank(message = "请选择项目")
     private String projectId;
-//    /**
-//     * 组织id
-//     */
-//    @NotBlank(message = "请选择组织")
-//    private String orgId;
 
 }

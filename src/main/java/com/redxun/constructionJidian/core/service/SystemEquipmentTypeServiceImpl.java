@@ -166,11 +166,11 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
             log.error("调用中台接口失败");
             return list;
         }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
-        if (CollectionUtils.isEmpty(dataList)) {
+        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
             log.error("调用中台接口结果为空");
             return list;
         }
+        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         for (Map<String, String> data : dataList) {
             Map<String, Object> map = new HashMap<>();
             final String id = data.get("id");

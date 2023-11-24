@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.JSONPath;
 import com.redxun.api.feign.DeviceClient;
 import com.redxun.api.feign.OrgManageClient;
+import com.redxun.api.feign.OrgPosClient;
 import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -18,8 +19,10 @@ import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -60,16 +63,36 @@ public class MpObjectController {
     private OrgManageClient orgManageClient;
     @Resource
     private DeviceClient deviceClient;
+    @Resource
+    private OrgPosClient orgPosClient;
 
     @RequestMapping("/test")
     public Object test(String projectId) {
 //        List<String> list = Arrays.asList(ids.split(","));
 //        JsonResult jsonResult = orgManageClient.getOrgManageByUser(list);
-        JsonResult jsonResult =deviceClient.getDwsObject(projectId);
-        String jsonString = JSONObject.toJSONString(jsonResult);
-        Object obj = JSONPath.read(jsonString, "$.data.infos.projParkNum");
-        Object obj2 = JSONPath.read(jsonString, "$.data.infos.group.value");
-        return obj;
+//        JsonResult jsonResult =deviceClient.getDwsObject(projectId);
+//        String jsonString = JSONObject.toJSONString(jsonResult);
+//        Object obj = JSONPath.read(jsonString, "$.data.infos.projParkNum");
+//        Object obj2 = JSONPath.read(jsonString, "$.data.infos.group.value");
+        String param="{\"maxCount\":1000,\"pageNo\":1,\"pageSize\":20,\"params\":{\"projectId\":\"Pj2102110210\",\"tenantId\":\"1\"}}";
+        JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(JSONObject.parseObject(param,QueryData.class));
+        if (!jsonPageResult.getSuccess()) {
+            log.info("调用中台接口失败");
+            return jsonPageResult;
+        }
+        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+            log.error("调用中台接口结果为空");
+            return jsonPageResult;
+        }
+        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+        if (CollectionUtils.isEmpty(list)) {
+            return jsonPageResult;
+        }
+        for (Map<String, Object> map : list) {
+            //todo 根据用户id查询是否有用户组织关联，如果有则覆盖为私有配置
+            map.put("aaa", "123");
+        }
+        return jsonPageResult;
     }
 
     @RequestMapping("/test2")

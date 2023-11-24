@@ -58,6 +58,11 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         return "子系统概览组件配置";
     }
 
+    /**
+     * 根据主表id获取已绑定和待绑定的数据
+     * @param soId
+     * @return
+     */
     @GetMapping({"/listBySoId"})
     public JsonResult listBySoId(@RequestParam @NotBlank(message = "请选择子系统概览") String soId) {
         final SubsystemOverview subsystemOverview = subsystemOverviewService.getById(soId);
@@ -83,6 +88,11 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         return JsonResult.Success().setData(subsystemOverviewModuleDtos);
     }
 
+    /**
+     * 根据项目查询信息的编码和名称
+     * @param projectId
+     * @return
+     */
     @GetMapping({"/listByProjectId"})
     public JsonResult listByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         List<SomClassDto> list = new ArrayList<>();
@@ -91,8 +101,13 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         return JsonResult.Success().setData(list);
     }
 
+    /**
+     * 查询设备类型
+     * @param projectId
+     * @param list
+     */
     private void systemEquipmentType(String projectId, List<SomClassDto> list) {
-        List<String> fkIds = test3(projectId, true);
+        List<String> fkIds = getFkIds(projectId, true);
         if (CollectionUtils.isEmpty(fkIds)) {
             return;
         }
@@ -110,8 +125,13 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         list.addAll(somClassDtos);
     }
 
+    /**
+     * 查询点位
+     * @param projectId
+     * @param list
+     */
     private void infoPoint(String projectId, List<SomClassDto> list) {
-        List<String> fkIds = test3(projectId, false);
+        List<String> fkIds = getFkIds(projectId, false);
         if (CollectionUtils.isEmpty(fkIds)) {
             return;
         }
@@ -129,7 +149,13 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
     }
 
 
-    private List<String> test3(String projectId, boolean flag) {
+    /**
+     * 获取fkIds
+     * @param projectId
+     * @param flag
+     * @return
+     */
+    private List<String> getFkIds(String projectId, boolean flag) {
         final List<SubsystemOverview> subsystemOverviews = subsystemOverviewService.list(new LambdaQueryWrapper<SubsystemOverview>()
                 .eq(SubsystemOverview::getProjectId, projectId).ne(!flag, SubsystemOverview::getType, "1")
                 .eq(flag, SubsystemOverview::getType, "1"));
