@@ -12,6 +12,7 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
 import com.redxun.constructionJidian.core.dto.UserOrgDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.mapper.sysUserOrgMapper;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,11 +81,11 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         }
         for (Map<String, Object> map : list) {
             List<SysUserOrg> userOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, map.get("userId")));
-            if(CollectionUtils.isEmpty(userOrgs)){
+            if (CollectionUtils.isEmpty(userOrgs)) {
                 continue;
             }
             map.put("jdOrgId", userOrgs.get(0).getOrgId());
-            map.put("jdId", userOrgs.get(0).getId());
+            map.put("jdUserOrgId", userOrgs.get(0).getId());
             //todo 调用中台获取组织名称
             map.put("jdOrgName", "jdOrgName");
         }
@@ -113,17 +115,10 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
     }
 
     @GlobalTransactional(rollbackFor = Exception.class)
-    public JsonResult delAll(UserOrgDto userOrgDto) {
-        String[] userIds = userOrgDto.getUserIds().split(",");
-        for (String userId : userIds) {
-            SysUserOrg sysUserOrg = new SysUserOrg();
-            sysUserOrg.setOrgId(userOrgDto.getOrgId());
-            sysUserOrg.setUserId(userId);
-            this.remove(new LambdaQueryWrapper<SysUserOrg>().setEntity(sysUserOrg));
-        }
+    public JsonResult delAll(UserOrgDelDto userOrgDelDto) {
+        this.removeByIds(Arrays.asList(userOrgDelDto.getJdUserOrgIds().split(",")));
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userOrgDto.getUserIds());
-        param.put("roleIds", userOrgDto.getRoleIds());
+        param.put("userIds", userOrgDelDto.getUserIds());
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.unUserRole", JSONObject.toJSONString(param));
         JsonResult jsonResult = jpaasUserClient.unUserRole(param);
         log.info("调用中台接口:{},返回:{}", "jpaasUserClient.unUserRole", JSONObject.toJSONString(jsonResult));

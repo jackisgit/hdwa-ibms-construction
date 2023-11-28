@@ -2,6 +2,7 @@ package com.redxun.constructionJidian.Exception;
 
 /**
  * 自定义异常
+ *
  * @author 孙率众
  */
 public class CustomException extends RuntimeException {

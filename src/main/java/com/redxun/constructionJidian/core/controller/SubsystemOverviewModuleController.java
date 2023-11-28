@@ -60,6 +60,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
 
     /**
      * 根据主表id获取已绑定和待绑定的数据
+     *
      * @param soId
      * @return
      */
@@ -90,6 +91,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
 
     /**
      * 根据项目查询信息的编码和名称
+     *
      * @param projectId
      * @return
      */
@@ -103,6 +105,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
 
     /**
      * 查询设备类型
+     *
      * @param projectId
      * @param list
      */
@@ -127,6 +130,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
 
     /**
      * 查询点位
+     *
      * @param projectId
      * @param list
      */
@@ -151,6 +155,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
 
     /**
      * 获取fkIds
+     *
      * @param projectId
      * @param flag
      * @return

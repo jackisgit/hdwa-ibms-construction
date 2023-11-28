@@ -1,7 +1,6 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.JSONPath;
 import com.redxun.api.feign.DeviceClient;
 import com.redxun.api.feign.OrgManageClient;
 import com.redxun.api.feign.OrgPosClient;
@@ -13,16 +12,15 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
+import com.redxun.constructionJidian.core.service.PhotoServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -65,6 +63,8 @@ public class MpObjectController {
     private DeviceClient deviceClient;
     @Resource
     private OrgPosClient orgPosClient;
+    @Resource
+    private PhotoServiceImpl photoService;
 
     @RequestMapping("/test")
     public Object test(String projectId) {
@@ -74,25 +74,39 @@ public class MpObjectController {
 //        String jsonString = JSONObject.toJSONString(jsonResult);
 //        Object obj = JSONPath.read(jsonString, "$.data.infos.projParkNum");
 //        Object obj2 = JSONPath.read(jsonString, "$.data.infos.group.value");
-        String param="{\"maxCount\":1000,\"pageNo\":1,\"pageSize\":20,\"params\":{\"projectId\":\"Pj2102110210\",\"tenantId\":\"1\"}}";
-        JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(JSONObject.parseObject(param,QueryData.class));
-        if (!jsonPageResult.getSuccess()) {
-            log.info("调用中台接口失败");
-            return jsonPageResult;
-        }
-        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-            log.error("调用中台接口结果为空");
-            return jsonPageResult;
-        }
-        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-        if (CollectionUtils.isEmpty(list)) {
-            return jsonPageResult;
-        }
-        for (Map<String, Object> map : list) {
-            //todo 根据用户id查询是否有用户组织关联，如果有则覆盖为私有配置
-            map.put("aaa", "123");
-        }
-        return jsonPageResult;
+//        String param="{\"maxCount\":1000,\"pageNo\":1,\"pageSize\":20,\"params\":{\"projectId\":\"Pj2102110210\",\"tenantId\":\"1\"}}";
+//        JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(JSONObject.parseObject(param,QueryData.class));
+//        if (!jsonPageResult.getSuccess()) {
+//            log.info("调用中台接口失败");
+//            return jsonPageResult;
+//        }
+//        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+//            log.error("调用中台接口结果为空");
+//            return jsonPageResult;
+//        }
+//        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+//        if (CollectionUtils.isEmpty(list)) {
+//            return jsonPageResult;
+//        }
+//        for (Map<String, Object> map : list) {
+//            map.put("aaa", "123");
+//        }
+//        10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=GMT%2B8
+//        10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true
+//        localhost:3306/seckill?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true&rewriteBatchedStatements=true
+
+
+//        List<Photo> list = new ArrayList<>();
+//        for (int i = 0; i < 2000; i++) {
+//            Photo photo = new Photo();
+//            String value = String.valueOf(i);
+//            photo.setId(value);
+//            photo.setProjectId(value);
+//            photo.setClassCode(value);
+//            list.add(photo);
+//        }
+//        photoService.saveBatch(list);
+        return null;
     }
 
     @RequestMapping("/test2")

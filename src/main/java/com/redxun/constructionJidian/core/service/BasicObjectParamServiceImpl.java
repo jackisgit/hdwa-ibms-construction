@@ -228,6 +228,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             jsonPageResult = basicSystemService.list(queryData, false);
         } else {
             projectIdParam = queryData.getParams().get("jdProjectId");
+            queryData.getParams().put("tenantId", tenantId);
             log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(queryData));
             jsonPageResult = spaceClient.getSpacePage(queryData);
             log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(jsonPageResult));

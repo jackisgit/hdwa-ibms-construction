@@ -6,6 +6,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
 import com.redxun.constructionJidian.core.dto.UserOrgDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
@@ -44,6 +45,7 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
 
     /**
      * 根据用户id查询组织id
+     *
      * @param userId
      * @return
      */
@@ -57,6 +59,7 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
 
     /**
      * 查询列表
+     *
      * @param queryData
      * @return
      */
@@ -68,22 +71,24 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
 
     /**
      * 查询列表
+     *
      * @param userOrgDto
      * @return
      */
     @PostMapping("/saveAll")
-    public JsonResult saveAll(UserOrgDto userOrgDto) {
+    public JsonResult saveAll(@RequestBody @Validated UserOrgDto userOrgDto) {
         return sysUserOrgService.saveAll(userOrgDto);
     }
 
     /**
-     * 查询列表
-     * @param userOrgDto
+     * 删除
+     *
+     * @param userOrgDelDto
      * @return
      */
     @PostMapping("/delAll")
-    public JsonResult delAll(UserOrgDto userOrgDto) {
-        return sysUserOrgService.delAll(userOrgDto);
+    public JsonResult delAll(@RequestBody @Validated UserOrgDelDto userOrgDelDto) {
+        return sysUserOrgService.delAll(userOrgDelDto);
     }
 }
 

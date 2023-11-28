@@ -8,6 +8,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
 import com.redxun.constructionJidian.core.dto.UserProjectDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
@@ -56,6 +57,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
 
     /**
      * 根据用户id查询项目ids
+     *
      * @param userId
      * @return
      */
@@ -69,6 +71,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
 
     /**
      * 根据用户id查询项目数组
+     *
      * @param userId
      * @return
      */
@@ -89,6 +92,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
 
     /**
      * 保存用户项目关系和用户角色关系
+     *
      * @param userProjectDto
      * @return
      */
@@ -99,6 +103,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
 
     /**
      * 查询列表
+     *
      * @param queryData
      * @return
      */
@@ -109,13 +114,14 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
     }
 
     /**
-     * 删除用户项目关系和用户角色关系
-     * @param userProjectDto
+     * 删除
+     *
+     * @param userProjectDelDto
      * @return
      */
     @PostMapping("/delAll")
-    public JsonResult delAll(@RequestBody @Validated UserProjectDto userProjectDto) {
-        return sysUserProjectService.delAll(userProjectDto);
+    public JsonResult delAll(@RequestBody @Validated UserProjectDelDto userProjectDelDto) {
+        return sysUserProjectService.delAll(userProjectDelDto);
     }
 }
 
