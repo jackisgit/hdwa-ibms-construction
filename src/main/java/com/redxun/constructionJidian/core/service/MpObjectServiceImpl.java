@@ -130,6 +130,7 @@ public class MpObjectServiceImpl {
             final Map<String, Object> infos = (Map<String, Object>) data.get("infos");
             Object objType = data.get("objType");
             Object classCode = data.get("classCode");
+            Object maxFloor = data.get("maxFloor");
             //如果classCode不为空，则根据对应关系表转换classCode
             if (ObjectUtils.isNotEmpty(classCode) && !"equipment".equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
@@ -146,6 +147,9 @@ public class MpObjectServiceImpl {
             }
             for (Map.Entry<String, Object> entry : infos.entrySet()) {
                 map.put(entry.getKey(), entry.getValue());
+            }
+            if (ObjectUtils.isNotEmpty(data.get("maxFloor"))) {
+                map.put("maxFloor", maxFloor);
             }
             buildBasicObject(map, data.get("id"), data.get("jdProjectId"), classCode, objType, data.get("localId"), data.get("localName"));
             list.add(map);
@@ -183,8 +187,8 @@ public class MpObjectServiceImpl {
      * @param localName  对象名称
      * @return
      */
-    private void buildBasicObject(Map<String, Object> map,
-                                  Object id, Object projectId, Object classCode, Object objectType, Object localId, Object localName) {
+    private void buildBasicObject(Map<String, Object> map, Object id, Object projectId, Object classCode,
+                                  Object objectType, Object localId, Object localName) {
         map.put("id", id);
         map.put("projectId", projectId);
         map.put("classCode", classCode);
