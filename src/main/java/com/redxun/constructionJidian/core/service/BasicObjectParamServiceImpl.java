@@ -26,9 +26,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
+import org.springframework.util.concurrent.ListenableFuture;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
@@ -478,7 +480,10 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             topic = basicObjectParam.getProjectId() + "_iepc_sync_add";
         }
         value = JSONObject.toJSONString(paramDto);
-        iepcKafkaTemplate.send(topic, value);
+        log.info("同步点位到边端数据为：{}", value);
+        ListenableFuture<SendResult<String, String>> future = iepcKafkaTemplate.send(topic, value);
+        future.addCallback(okResult -> log.info("同步点位到边端数据成功，offset:{} ", okResult.getRecordMetadata().offset()),
+                failResult -> log.error("同步点位到边端数据失败:{} ", failResult.getMessage()));
     }
 
 }

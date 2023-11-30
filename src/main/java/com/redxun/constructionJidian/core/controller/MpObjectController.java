@@ -21,6 +21,8 @@ import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
+import org.springframework.util.concurrent.ListenableFuture;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -51,6 +53,8 @@ public class MpObjectController {
     String tenantId;
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
+    @Resource(name = "xkzxdmpKafkaTemplate")
+    private KafkaTemplate xkzxdmpKafkaTemplate;
     @Resource
     private DatacenterFeignClient datacenterFeignClient;
     @Resource
@@ -68,44 +72,14 @@ public class MpObjectController {
 
     @RequestMapping("/test")
     public Object test(String projectId) {
-//        List<String> list = Arrays.asList(ids.split(","));
-//        JsonResult jsonResult = orgManageClient.getOrgManageByUser(list);
-//        JsonResult jsonResult =deviceClient.getDwsObject(projectId);
-//        String jsonString = JSONObject.toJSONString(jsonResult);
-//        Object obj = JSONPath.read(jsonString, "$.data.infos.projParkNum");
-//        Object obj2 = JSONPath.read(jsonString, "$.data.infos.group.value");
-//        String param="{\"maxCount\":1000,\"pageNo\":1,\"pageSize\":20,\"params\":{\"projectId\":\"Pj2102110210\",\"tenantId\":\"1\"}}";
-//        JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(JSONObject.parseObject(param,QueryData.class));
-//        if (!jsonPageResult.getSuccess()) {
-//            log.info("调用中台接口失败");
-//            return jsonPageResult;
-//        }
-//        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-//            log.error("调用中台接口结果为空");
-//            return jsonPageResult;
-//        }
-//        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-//        if (CollectionUtils.isEmpty(list)) {
-//            return jsonPageResult;
-//        }
-//        for (Map<String, Object> map : list) {
-//            map.put("aaa", "123");
-//        }
-//        10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=GMT%2B8
-//        10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true
-//        localhost:3306/seckill?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true&rewriteBatchedStatements=true
-
-
-//        List<Photo> list = new ArrayList<>();
-//        for (int i = 0; i < 2000; i++) {
-//            Photo photo = new Photo();
-//            String value = String.valueOf(i);
-//            photo.setId(value);
-//            photo.setProjectId(value);
-//            photo.setClassCode(value);
-//            list.add(photo);
-//        }
-//        photoService.saveBatch(list);
+        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send("sszTest1", projectId);
+        // 异步回调，确认响应信息生产是否成功
+        future.addCallback(okResult -> log.info("同步设备台账数据到集团大数据中心成功，offset:{} ", okResult.getRecordMetadata().offset()),
+                failResult -> log.error("同步设备台账数据到集团大数据中心失败:{} ", failResult.getMessage()));
+        ListenableFuture<SendResult<String, String>> future2 = iepcKafkaTemplate.send("sszTest2", projectId);
+        // 异步回调，确认响应信息生产是否成功
+        future2.addCallback(okResult -> log.info("点位同步成功，offset:{} ", okResult.getRecordMetadata().offset()),
+                failResult -> log.error("点位同步失败:{} ", failResult.getMessage()));
         return null;
     }
 
