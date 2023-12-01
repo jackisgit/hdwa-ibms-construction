@@ -620,12 +620,12 @@ public class MpObjectServiceImpl {
      * @param systemCode   子系统编码 classCode反向查找-映射
      * @param batchNo      批次号 生成
      * @param deviceType   设备类型编码 classCode映射
-     * @param eqId         设备id id
+     * @param objectId     对象id
      * @param deviceCnName 设备中文名称（带楼层） name
      * @return
      */
     private MessageModelDto fromModel(String mountSite, String projectCode, String systemCode,
-                                      String deviceType, int batchNo, String eqId, String deviceCnName) {
+                                      String deviceType, int batchNo, String objectId, String deviceCnName) {
         MessageModelDto entity = new MessageModelDto();
         entity.setMountSite(mountSite);
         entity.setBuildingCode(projectCode);
@@ -633,7 +633,7 @@ public class MpObjectServiceImpl {
         entity.setDeviceType(deviceType);
         entity.setBatchNo(batchNo);
         entity.setOperationTime(new Date());
-        entity.setDeviceUID(eqId);
+        entity.setDeviceUID(objectId);
         entity.setDeviceCnName(deviceCnName);
         return entity;
     }

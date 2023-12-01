@@ -23,10 +23,10 @@ public class ParamDto {
     @NotNull(message = "实施平台项目ID(projectId)不能为空")
     String projectId;
     /**
-     * 含义：实施平台设备id
+     * 含义：实施平台对象id
      * 示例："Eq4403070003690b368ad33b4babb9aca139fbd998ee"
      */
-    @NotNull(message = "实施平台设备ID(eqId)不能为空")
+    @NotNull(message = "实施平台对象ID(eqId)不能为空")
     String eqId;
 
     /**
