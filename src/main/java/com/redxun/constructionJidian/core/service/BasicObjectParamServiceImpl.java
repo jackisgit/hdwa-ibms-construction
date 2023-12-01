@@ -78,6 +78,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Resource
     private CollectorServiceImpl collectorService;
 
+    public static void main(String[] args) {
+        String str1 = null;
+        String str2 = null;
+        System.out.println(str1 + str2);
+    }
+
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
         return basicObjectParamMapper;
@@ -472,7 +478,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (delFlag) {
             topic = basicObjectParam.getProjectId() + "iepc_sync_del";
         } else {
-            paramDto.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
+            if (StringUtils.isNotBlank(basicObjectParam.getOperator()) && StringUtils.isNotBlank(basicObjectParam.getOperatorParam())) {
+                paramDto.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
+            }
             paramDto.setValue(basicObjectParam.getReading());
             paramDto.setOpratorControlString(basicObjectParam.getOperatorControl());
             paramDto.setOpratorStatusString(basicObjectParam.getOperatorStatus());
