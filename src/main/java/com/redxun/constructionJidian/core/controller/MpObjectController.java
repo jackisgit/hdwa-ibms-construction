@@ -1,6 +1,10 @@
 package com.redxun.constructionJidian.core.controller;
 
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.redxun.api.feign.DeviceClient;
 import com.redxun.api.feign.OrgManageClient;
 import com.redxun.api.feign.OrgPosClient;
@@ -13,28 +17,29 @@ import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.service.PhotoServiceImpl;
+import com.redxun.constructionJidian.core.test.User;
+import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
-import com.redxun.core.entity.ProjectDeviceDto;
-import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
-import org.springframework.util.concurrent.ListenableFuture;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author 孙率众
@@ -47,6 +52,7 @@ import java.util.Map;
 @ClassDefine(title = "对象实例表", alias = "BasicObjectController", path = "/constructionJidian/core/basicObject", packages = "core", packageName = "项目构建-机电")
 public class MpObjectController {
 
+    private static Map<String, SseEmitter> sseEmitterMap = new ConcurrentHashMap<>();
     @Resource
     MpObjectServiceImpl basicObjectService;
     @Value("${tenant-id}")
@@ -70,31 +76,49 @@ public class MpObjectController {
     @Resource
     private PhotoServiceImpl photoService;
 
-    @RequestMapping("/test")
-    public Object test(String projectId) {
-        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send("sszTest1", projectId);
-        // 异步回调，确认响应信息生产是否成功
-        future.addCallback(okResult -> log.info("同步设备台账数据到集团大数据中心成功，offset:{} ", okResult.getRecordMetadata().offset()),
-                failResult -> log.error("同步设备台账数据到集团大数据中心失败:{} ", failResult.getMessage()));
-        ListenableFuture<SendResult<String, String>> future2 = iepcKafkaTemplate.send("sszTest2", projectId);
-        // 异步回调，确认响应信息生产是否成功
-        future2.addCallback(okResult -> log.info("点位同步成功，offset:{} ", okResult.getRecordMetadata().offset()),
-                failResult -> log.error("点位同步失败:{} ", failResult.getMessage()));
-        return null;
-    }
+    @GetMapping("exportExcel")
+    public void exportExcel(HttpServletResponse response) {
+        List<User> userListOne = new ArrayList<>();
+        User user1 = new User();
+        user1.setId(1001);
+        user1.setUserName("JCccc");
+        user1.setUserAge("18");
+        userListOne.add(user1);
 
-    @RequestMapping("/test2")
-    public JsonResult test2(String projectId, String objectId, String outParamId) {
-        ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
-        projectDeviceDto.setProjectId(projectId);
-        List<ProjectPointDto> data = new ArrayList<>();
-        ProjectPointDto projectPointDto = new ProjectPointDto();
-        projectPointDto.setObjectId(objectId);
-        projectPointDto.setInfoCode(outParamId);
-        data.add(projectPointDto);
-        projectDeviceDto.setData(data);
-        final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
-        return JsonResult.Success("成功").setData(projectPointDtos);
+
+        List<User> userListTwo = new ArrayList<>();
+        User user2 = new User();
+        user2.setId(2001);
+        user2.setUserName("Mike");
+        user2.setUserAge("18");
+        userListTwo.add(user2);
+
+
+        // 多个sheet配置参数
+        final List<Map<String, Object>> sheetsList = Lists.newArrayList();
+
+        final String sheetNameOne = "sheet1-1班";
+        Map<String, Object> exportMapOne = Maps.newHashMap();
+        final ExportParams exportParamsOne = new ExportParams(null, sheetNameOne, ExcelType.HSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        exportMapOne.put("title", exportParamsOne);
+        exportMapOne.put("entity", User.class);
+        exportMapOne.put("data", userListOne);
+
+        final String sheetNameTwo = "sheet2-2班";
+        Map<String, Object> exportMapTwo = Maps.newHashMap();
+        final ExportParams exportParamsTwo = new ExportParams(null, sheetNameTwo, ExcelType.HSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        exportMapTwo.put("title", exportParamsTwo);
+        exportMapTwo.put("entity", User.class);
+        exportMapTwo.put("data", userListTwo);
+
+        // 加入多sheet配置列表
+        sheetsList.add(exportMapOne);
+        sheetsList.add(exportMapTwo);
+
+        //导出操作
+        FileUtil.exportExcel(sheetsList, "userList.xls", response);
     }
 
     /**

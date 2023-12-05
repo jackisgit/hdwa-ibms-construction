@@ -5,6 +5,7 @@ import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
+import com.redxun.constructionJidian.Exception.CustomException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -52,7 +53,6 @@ public class FileUtil {
 
     private static void defaultExport(List<?> list, Class<?> pojoClass, String fileName, HttpServletResponse response, ExportParams exportParams) {
         Workbook workbook = ExcelExportUtil.exportExcel(exportParams, pojoClass, list);
-        if (workbook != null) ;
         downLoadExcel(fileName, response, workbook);
     }
 
@@ -64,14 +64,12 @@ public class FileUtil {
                     "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
             workbook.write(response.getOutputStream());
         } catch (IOException e) {
-            e.printStackTrace();
-            //throw new NotFoundException(e.printStackTrace());
+            throw new CustomException(e.getMessage());
         }
     }
 
     private static void defaultExport(List<Map<String, Object>> list, String fileName, HttpServletResponse response) {
         Workbook workbook = ExcelExportUtil.exportExcel(list, ExcelType.HSSF);
-        if (workbook != null) ;
         downLoadExcel(fileName, response, workbook);
     }
 
@@ -82,15 +80,13 @@ public class FileUtil {
         ImportParams params = new ImportParams();
         params.setTitleRows(titleRows);
         params.setHeadRows(headerRows);
-        List<T> list = null;
+        List<T> list;
         try {
             list = ExcelImportUtil.importExcel(new File(filePath), pojoClass, params);
         } catch (NoSuchElementException e) {
-            e.printStackTrace();
-            //throw new NotFoundException("模板不能为空");
+            throw new CustomException("模板不能为空");
         } catch (Exception e) {
-            e.printStackTrace();
-            //throw new NotFoundException(e.getMessage());
+            throw new CustomException(e.getMessage());
         }
         return list;
     }

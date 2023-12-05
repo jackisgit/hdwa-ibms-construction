@@ -1,5 +1,6 @@
 package com.redxun.constructionJidian.Interceptor;
 
+import cn.afterturn.easypoi.exception.excel.ExcelExportException;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.Exception.CustomException;
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +59,13 @@ public class GlobalExceptionHandler {
         log.error("数据重复，请检查后提交", e);
         return JsonResult.Fail("数据重复，请检查后提交");
     }
+
+    @ExceptionHandler(ExcelExportException.class)
+    public JsonResult handleExcelExportException(ExcelExportException e) {
+        log.error(e.getMessage(), e);
+        return JsonResult.Fail(e.getMessage());
+    }
+
 
     @ExceptionHandler(CustomException.class)
     public JsonResult handleDuplicateKeyException(CustomException e) {

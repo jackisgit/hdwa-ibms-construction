@@ -3,7 +3,6 @@ package com.redxun.constructionJidian.core.service;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.api.feign.JpaasUserClient;
-import com.redxun.api.feign.OrgPosClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -38,8 +37,6 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
     @Resource
     private sysUserOrgMapper sysUserOrgMapper;
     @Resource
-    private OrgPosClient orgPosClient;
-    @Resource
     private JpaasUserClient jpaasUserClient;
     @Resource
     private SysUserProjectServiceImpl userProjectService;
@@ -65,8 +62,8 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         String tenantId = ContextUtil.getCurrentTenantId();
         queryData.getParams().put("tenantId", tenantId);
         queryData.getParams().put("orgId", sysUserOrgs.get(0).getOrgId());
-        log.info("调用中台接口:{},参数:{}", "orgPosClient.getUserPageByJd", JSONObject.toJSONString(queryData));
-        JsonPageResult jsonPageResult = orgPosClient.getUserPageByJd(queryData);
+        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(queryData));
+        JsonPageResult jsonPageResult = jpaasUserClient.queryByOrgAndRolePage(queryData);
         if (!jsonPageResult.getSuccess()) {
             log.info("调用中台接口失败");
             return jsonPageResult;
