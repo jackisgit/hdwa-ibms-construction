@@ -24,6 +24,7 @@ import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -75,6 +76,18 @@ public class MpObjectController {
     private OrgPosClient orgPosClient;
     @Resource
     private PhotoServiceImpl photoService;
+
+
+    @Resource(name = "redisTemplate2")
+    private RedisTemplate redisTemplate;
+
+    @GetMapping("test")
+    public void test() {
+        redisTemplate.opsForValue().set("aaa", "123");
+        Object aaa = redisTemplate.opsForValue().get("aaa");
+        log.info((String) aaa);
+    }
+
 
     @GetMapping("exportExcel")
     public void exportExcel(HttpServletResponse response) {

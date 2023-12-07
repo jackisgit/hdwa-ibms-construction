@@ -17,6 +17,7 @@
         <result property="dmp" column="DMP_" jdbcType="NUMERIC"/>
         <result property="gnh" column="GNH_" jdbcType="NUMERIC"/>
         <result property="huiyunBatchControlShow" column="HUIYUN_BATCH_CONTROL_SHOW_" jdbcType="NUMERIC"/>
+        <result property="huiyunListControlShow" column="HUIYUN_BATCH_CONTROL_SHOW_" jdbcType="NUMERIC"/>
         <result property="huiyunShow" column="HUIYUN_SHOW_" jdbcType="NUMERIC"/>
         <result property="instId" column="INST_ID_" jdbcType="VARCHAR"/>
         <result property="instStatus" column="INST_STATUS_" jdbcType="VARCHAR"/>
@@ -51,7 +52,7 @@
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.InfoPoint" parameterType="java.util.Map">
         select
-        CLASS_CODE_,CODE_,COMPANY_ID_,CONTRUCTION_SHOW_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DATA_TYPE_,DMP_,GNH_,HUIYUN_BATCH_CONTROL_SHOW_,HUIYUN_SHOW_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SORT_,SYSTEM_,TENANT_ID_,TYPE_,UNIT_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
+        HUIYUN_BATCH_CONTROL_SHOW_,CLASS_CODE_,CODE_,COMPANY_ID_,CONTRUCTION_SHOW_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DATA_TYPE_,DMP_,GNH_,HUIYUN_BATCH_CONTROL_SHOW_,HUIYUN_SHOW_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SORT_,SYSTEM_,TENANT_ID_,TYPE_,UNIT_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_info_point
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

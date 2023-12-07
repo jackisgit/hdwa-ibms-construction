@@ -137,6 +137,11 @@ public class InfoPoint extends BaseExtEntity<java.lang.String> {
     @TableField(value = "DMP_")
     private String dmp;
     /**
+     * 慧云列表控制是否显示
+     */
+    @TableField(value = "HUIYUN_LIST_CONTROL_SHOW_")
+    private String huiyunListControlShow;
+    /**
      * 慧云是否显示
      */
     @TableField(value = "HUIYUN_SHOW_")

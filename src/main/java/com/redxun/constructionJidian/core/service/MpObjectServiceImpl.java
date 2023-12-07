@@ -24,11 +24,9 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-import org.springframework.util.concurrent.ListenableFuture;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -60,7 +58,7 @@ public class MpObjectServiceImpl {
     private InfoPointServiceImpl infoPointService;
     @Resource
     private BasicRelationServiceImpl basicRelationService;
-    @Resource
+    @Resource(name = "redisTemplate2")
     private RedisTemplate redisTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
@@ -518,7 +516,8 @@ public class MpObjectServiceImpl {
             log.error("调用中台接口结果为空");
             return;
         }
-        for (Map<String, String> obj : dataList) {
+        for (int i = 0; i < dataList.size(); i++) {
+            Map<String, String> obj = dataList.get(i);
             //同步设备台账
             syncEquipmentLedgerByProjectId(obj.get("jdProjectId"), obj.get("leaseProjectId"));
             //同步系统级设备台账
@@ -552,8 +551,9 @@ public class MpObjectServiceImpl {
         }
         List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         //遍历发送设备数据
-        for (Map<String, String> obj : dataList) {
-            senMsg(projectId, leaseProjectId, obj.get("classCode"), obj.get("id"), obj.get("localName"));
+        for (int i = 0; i < dataList.size(); i++) {
+            Map<String, String> obj = dataList.get(i);
+            sendMsg(projectId, leaseProjectId, obj.get("classCode"), obj.get("id"), obj.get("localName"));
         }
     }
 
@@ -573,8 +573,9 @@ public class MpObjectServiceImpl {
             return;
         }
         //遍历发送系统数据
-        for (BasicSystem basicSystem : basicSystems) {
-            senMsg(projectId, leaseProjectId, basicSystem.getClassCode(), basicSystem.getId(), basicSystem.getLocalName());
+        for (int i = 0; i < basicSystems.size(); i++) {
+            final BasicSystem basicSystem = basicSystems.get(i);
+            sendMsg(projectId, leaseProjectId, basicSystem.getClassCode(), basicSystem.getId(), basicSystem.getLocalName());
         }
     }
 
@@ -587,29 +588,26 @@ public class MpObjectServiceImpl {
      * @param objectId
      * @param localName
      */
-    private void senMsg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
+    private void sendMsg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
         List<XkzxClassCodeDto> xkzxClassCodeDtos = systemEquipmentTypeService.queryXkzxClassCodeDto(classCode);
         if (CollectionUtils.isEmpty(xkzxClassCodeDtos)) {
-            log.error("同步数据失败，系统设备类型为空。对象id为：{}", objectId);
+            log.error("推送DMP设备台账失败，系统设备类型为空。对象id为：{}", objectId);
             return;
         }
 
         List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
                 .getBasicObjectParamInfoPointDto(projectId, objectId, "huiyunzongbumingcheng");
-        if (CollectionUtils.isEmpty(objectParamInfoPointDtos) || StringUtils.isEmpty(objectParamInfoPointDtos.get(0).getOutParamId())) {
-            log.error("同步数据失败，慧云总部名称为空。对象id为：{}", objectId);
-            return;
-        }
-        final MessageModelDto messageModelDto = fromModel(objectParamInfoPointDtos.get(0).getOutParamId(), leaseProjectId, xkzxClassCodeDtos.get(0).getSyClassCode(),
+        String mountSite = CollectionUtils.isEmpty(objectParamInfoPointDtos) ? null : objectParamInfoPointDtos.get(0).getOutParamId();
+        final MessageModelDto messageModelDto = fromModel(mountSite, leaseProjectId, xkzxClassCodeDtos.get(0).getSyClassCode(),
                 xkzxClassCodeDtos.get(0).getEqClassCode(), buildBatchNo(projectId), objectId, localName);
         TypeUtils.compatibleWithJavaBean = true;
         String str = JSONObject.toJSONStringWithDateFormat(messageModelDto, "yyyy-MM-dd HH:mm:ss", SerializerFeature.WriteMapNullValue);
-        log.info("同步设备台账数据到集团大数据中心数据为：{}", str);
-        // 消息消费响应信息返回到响应队列，等待进一步处理
-        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", str);
-        // 异步回调，确认响应信息生产是否成功
-        future.addCallback(okResult -> log.info("同步设备台账数据到集团大数据中心成功，offset:{} ", okResult.getRecordMetadata().offset()),
-                failResult -> log.error("同步设备台账数据到集团大数据中心失败:{} ", failResult.getMessage()));
+        log.info("推送DMP设备台账数据为：{}", str);
+//        // 消息消费响应信息返回到响应队列，等待进一步处理
+//        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", str);
+//        // 异步回调，确认响应信息生产是否成功
+//        future.addCallback(okResult -> log.info("推送DMP设备台账成功，offset:{} ", okResult.getRecordMetadata().offset()),
+//                failResult -> log.error("推送DMP设备台账失败:{} ", failResult.getMessage()));
     }
 
     /**
