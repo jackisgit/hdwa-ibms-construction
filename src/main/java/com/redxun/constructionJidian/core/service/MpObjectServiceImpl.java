@@ -1,12 +1,17 @@
 package com.redxun.constructionJidian.core.service;
 
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSONPath;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.alibaba.fastjson.util.TypeUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.entity.JsonPage;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -17,6 +22,8 @@ import com.redxun.constructionJidian.core.dto.*;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
+import com.redxun.constructionJidian.core.test.ProjectDTO;
+import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +39,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -62,6 +71,151 @@ public class MpObjectServiceImpl {
     private RedisTemplate redisTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
+
+    public static String convertToDateTimeString(long timestamp) {
+        // 创建一个Date对象，将时间戳作为参数传递给构造函数
+        Date date = new Date(timestamp);
+        // 创建SimpleDateFormat对象，定义日期时间的格式
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        // 使用SimpleDateFormat对象的format()方法将Date对象格式化为字符串
+        String dateTimeString = sdf.format(date);
+        return dateTimeString;
+    }
+
+    //表格分为项目、建筑、楼层、空间、系统、设备六个sheet页。
+    //项目页字段包括：序号、项目名称、项目编码、项目ID（机电ID）、省市区、建筑层数、气候带、经度、纬度、开业时间。
+    //建筑页字段包括：序号、建筑名称、建筑编码（按建筑编码排序）
+    //楼层页字段包括：序号、楼层名称、楼层编码（按楼层顺序号排序）
+    //空间页字段包括：序号、空间类型、空间名称、空间编码（同类型归集，按空间编码排序）
+    //系统页字段包括：序号、系统类型、系统名称、系统编码（同类型归集，按系统编码排序）
+    //设备页字段包括：序号、设备类型、设备名称、设备编码、所属系统（所属系统的名称）（同类型归集，按设备编码排））
+    public void exportExcel(String projectId, HttpServletResponse response) {
+        final List<Map<String, Object>> sheetsList = Lists.newArrayList();
+//        // 加入多sheet配置列表
+        sheetsList.add(exportProjectDTO(projectId));
+//        sheetsList.add(exportMapTwo);
+//        //导出操作
+        FileUtil.exportExcel(sheetsList, "userList.xls", response);
+    }
+
+    private Map<String, Object> exportProjectDTO(String projectId) {
+        List<String> projectIds = new ArrayList<>();
+        projectIds.add(projectId);
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
+        JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));
+        if (!jsonResult.getSuccess()) {
+            log.error("调用中台接口失败");
+        }
+        if (ObjectUtils.isEmpty(jsonResult.getData())) {
+            log.error("调用中台接口结果为空");
+        }
+        int size = ((Collection) jsonResult.getData()).size();
+        String jsonString = JSONObject.toJSONString(jsonResult.getData());
+        List<ProjectDTO> list = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            ProjectDTO projectDTO = new ProjectDTO();
+            //序号
+            int index = i + 1;
+            projectDTO.setIndex(index);
+            //项目名称
+            Object projectName = JSONPath.read(jsonString, "$[" + i + "].name");
+            projectDTO.setProjectName(projectName);
+            //项目ID
+            Object jdProjectId = JSONPath.read(jsonString, "$[" + i + "].jdProjectId");
+            projectDTO.setJdProjectId(jdProjectId);
+            //省市区
+            String addrProvince = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrProvince"));
+            String addrCity = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrCity"));
+            String addrCounty = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrCounty"));
+            String shengshiqu = addrProvince + addrCity + addrCounty;
+            projectDTO.setShengshiqu(shengshiqu);
+            //建筑层数
+            Object maxFloor = JSONPath.read(jsonString, "$[" + i + "].infos.maxFloor");
+            projectDTO.setMaxFloor(maxFloor);
+            //气候带
+            Object climateZone = JSONPath.read(jsonString, "$[" + i + "].infos.climateZone");
+            projectDTO.setClimateZone(climateZone);
+            //经度
+            Object longitude = JSONPath.read(jsonString, "$[" + i + "].infos.longitude");
+            projectDTO.setLatitude(longitude);
+            //纬度
+            Object latitude = JSONPath.read(jsonString, "$[" + i + "].infos.latitude");
+            projectDTO.setLatitude(latitude);
+            //开业时间
+            Object businessOpeningTime = convertToDateTimeString((Long) JSONPath.read(jsonString, "$[" + i + "].infos.businessOpeningTime"));
+            projectDTO.setBusinessOpeningTime(businessOpeningTime);
+        }
+
+        final String sheetNameOne = "项目";
+        Map<String, Object> exportMapOne = Maps.newHashMap();
+        final ExportParams exportParamsOne = new ExportParams(null, sheetNameOne, ExcelType.HSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        exportMapOne.put("title", exportParamsOne);
+        exportMapOne.put("entity", ProjectDTO.class);
+        exportMapOne.put("data", list);
+        return exportMapOne;
+    }
+
+    private Map<String, Object> exportBuildDTO(String projectId) {
+        Map<String, String> params = new HashMap<>();
+        params.put("jdProjectId", projectId);
+        params.put("tenantId", tenantId);
+        params.put("objType", "building");
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
+        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
+        if (!jsonPageResult.getSuccess()) {
+            log.error("调用中台接口结果失败");
+        }
+        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
+            log.error("调用中台接口结果为空");
+        }
+        int size = ((Collection) jsonPageResult.getData()).size();
+        String jsonString = JSONObject.toJSONString(jsonPageResult.getData());
+        List<ProjectDTO> list = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            ProjectDTO projectDTO = new ProjectDTO();
+            //序号
+            int index = i + 1;
+            projectDTO.setIndex(index);
+            //项目名称
+            Object projectName = JSONPath.read(jsonString, "$[" + i + "].name");
+            projectDTO.setProjectName(projectName);
+            //项目ID
+            Object jdProjectId = JSONPath.read(jsonString, "$[" + i + "].jdProjectId");
+            projectDTO.setJdProjectId(jdProjectId);
+            //省市区
+            String addrProvince = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrProvince"));
+            String addrCity = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrCity"));
+            String addrCounty = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrCounty"));
+            String shengshiqu = addrProvince + addrCity + addrCounty;
+            projectDTO.setShengshiqu(shengshiqu);
+            //建筑层数
+            Object maxFloor = JSONPath.read(jsonString, "$[" + i + "].infos.maxFloor");
+            projectDTO.setMaxFloor(maxFloor);
+            //气候带
+            Object climateZone = JSONPath.read(jsonString, "$[" + i + "].infos.climateZone");
+            projectDTO.setClimateZone(climateZone);
+            //经度
+            Object longitude = JSONPath.read(jsonString, "$[" + i + "].infos.longitude");
+            projectDTO.setLatitude(longitude);
+            //纬度
+            Object latitude = JSONPath.read(jsonString, "$[" + i + "].infos.latitude");
+            projectDTO.setLatitude(latitude);
+            //开业时间
+            Object businessOpeningTime = convertToDateTimeString((Long) JSONPath.read(jsonString, "$[" + i + "].infos.businessOpeningTime"));
+            projectDTO.setBusinessOpeningTime(businessOpeningTime);
+        }
+        final String sheetNameOne = "项目";
+        Map<String, Object> exportMapOne = Maps.newHashMap();
+        final ExportParams exportParamsOne = new ExportParams(null, sheetNameOne, ExcelType.HSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        exportMapOne.put("title", exportParamsOne);
+        exportMapOne.put("entity", ProjectDTO.class);
+        exportMapOne.put("data", list);
+        return exportMapOne;
+    }
 
     /**
      * 根据项目id获取对象数组
