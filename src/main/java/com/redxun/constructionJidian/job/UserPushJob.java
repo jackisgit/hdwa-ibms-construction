@@ -1,0 +1,54 @@
+package com.redxun.constructionJidian.job;
+
+import cn.hutool.core.collection.CollectionUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.redxun.constructionJidian.core.dto.xinke.UserSendMessage;
+import com.redxun.constructionJidian.core.service.XinKeUserServiceImpl;
+import com.redxun.core.kafka.KafkaXinkeProducer;
+import com.xxl.job.core.handler.IJobHandler;
+import com.xxl.job.core.handler.annotation.XxlJob;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+
+/**
+ * @author szj
+ * @createTime 2023/12/13
+ * @description
+ */
+@Slf4j
+@Component
+public class UserPushJob extends IJobHandler {
+
+//    @Resource
+//    private KafkaXinkeProducer kafkaXinkeProducer;
+
+    @Resource(name = "XinkeKafkaTemplate")
+    KafkaTemplate<String, Object> kafkaTemplate;
+
+    @Autowired
+    XinKeUserServiceImpl xinKeUserService;
+
+    @Override
+    @XxlJob("userLogJob")
+    public void execute() {
+        try {
+            log.info("-------------------开始发送DMP信科用户数据数据-----------------");
+            List<UserSendMessage> userLogList = xinKeUserService.queryUserLogList();
+            log.info("查询出的DMP信科用户数据条数为【{}】", userLogList.size());
+            if (CollectionUtil.isNotEmpty(userLogList)) {
+                userLogList.forEach(userLogSendMessage -> {
+                    log.info("推送DMP信科用户数据体：{}", JSONObject.toJSONString(userLogSendMessage));
+//                    kafkaTemplate.send("huiyun3_anjian_Cdata", JSONObject.toJSONString(userLogSendMessage));
+                });
+            }
+        } catch (Exception e) {
+            log.error("发送DMP信科用户数据异常：", e);
+        }
+    }
+}
