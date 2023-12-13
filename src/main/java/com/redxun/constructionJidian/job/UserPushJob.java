@@ -35,7 +35,7 @@ public class UserPushJob extends IJobHandler {
     XinKeUserServiceImpl xinKeUserService;
 
     @Override
-    @XxlJob("userLogJob")
+    @XxlJob("userInfoJob")
     public void execute() {
         try {
             log.info("-------------------开始发送DMP信科用户数据数据-----------------");
