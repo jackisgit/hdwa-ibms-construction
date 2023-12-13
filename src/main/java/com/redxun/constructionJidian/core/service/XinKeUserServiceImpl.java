@@ -103,7 +103,7 @@ public class XinKeUserServiceImpl  {
      * @description 操作批次号
      */
     private Integer getBatchNo(String projectId) {
-        projectId = "user_uniqueNo_".concat(projectId);
+        projectId = "DMP:USER:user_uniqueNo_".concat(projectId);
         Integer count = (Integer) redisTemplate.opsForValue().get(projectId);
         if (Objects.isNull(count)) {
             count = 1;
@@ -117,9 +117,9 @@ public class XinKeUserServiceImpl  {
         }
         Date nowTime = new Date();
         Integer day = 1;
-        String result = (String) redisTemplate.opsForValue().get("user_uniqueNo_day1");
+        String result = (String) redisTemplate.opsForValue().get("DMP:USER:user_uniqueNo_day1");
         if (StringUtils.isEmpty(result)) {
-            redisTemplate.opsForValue().set("user_uniqueNo_day1", DateUtil.format(nowTime, "yyyy-MM-dd"));
+            redisTemplate.opsForValue().set("DMP:USER:user_uniqueNo_day1", DateUtil.format(nowTime, "yyyy-MM-dd"));
         } else {
             DateTime dateTime = DateUtil.parse(DateUtil.format(nowTime, "yyyy-MM-dd"), "yyyy-MM-dd");
             long between = DateUtil.between(DateUtil.parse(result, "yyyy-MM-dd"), dateTime, DateUnit.DAY);
