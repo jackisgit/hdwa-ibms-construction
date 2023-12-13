@@ -41,6 +41,12 @@
             ORDER BY ID_ DESC
         </if>
     </select>
+    <select id="queryUserIdByProjectId" resultType="java.lang.String">
+        select
+            USER_ID_
+        from w_sys_user_project
+        where PROJECT_ID_ = #{projectId}
+    </select>
 
 </mapper>
 

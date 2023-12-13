@@ -49,6 +49,14 @@ public class IepcKafkaConfig {
         return kafkaTemplate;
     }
 
+    @Primary
+    @Bean("XinkeKafkaTemplate")
+    public KafkaTemplate<String, Object> xinkeKafkaTemplate(
+            @Autowired @Qualifier("iepcKafkaProperties") KafkaProperties iepcKafkaProperties) {
+        final KafkaTemplate<String, Object> kafkaTemplate = new KafkaTemplate<>(xinkeProducerFactory(iepcKafkaProperties));
+        return kafkaTemplate;
+    }
+
     /**
      * 构建第一个kafka的消费者监听容器工厂
      *
@@ -83,6 +91,11 @@ public class IepcKafkaConfig {
      */
     private DefaultKafkaProducerFactory<String, String> iepcProducerFactory(KafkaProperties iepcKafkaProperties) {
         DefaultKafkaProducerFactory<String, String> defaultKafkaProducerFactory = new DefaultKafkaProducerFactory<>(iepcKafkaProperties.buildProducerProperties());
+        return defaultKafkaProducerFactory;
+    }
+
+    private DefaultKafkaProducerFactory<String, Object> xinkeProducerFactory(KafkaProperties iepcKafkaProperties) {
+        DefaultKafkaProducerFactory<String, Object> defaultKafkaProducerFactory = new DefaultKafkaProducerFactory<>(iepcKafkaProperties.buildProducerProperties());
         return defaultKafkaProducerFactory;
     }
 }
