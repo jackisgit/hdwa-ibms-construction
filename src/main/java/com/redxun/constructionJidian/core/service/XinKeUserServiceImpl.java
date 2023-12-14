@@ -80,7 +80,7 @@ public class XinKeUserServiceImpl  {
                                     .Version("v1.0").batchNo(batchNo).msgType("USER").operationTime(userInfo.getUpdateTime()).CnName(userInfo.getFullName()).operationType("I").build();
                             JSONObject param = new JSONObject();
                             param.put("appId", wztHuiyunAppId);
-                            param.put("userNo", userId);
+                            param.put("userNo", userInfo.getUserNo());
                             param.put("tenantId", wztTenantId);
                             JsonResult roleByAppIdAndUserNo = userClient.getRoleByAppIdAndUserNo(param);
                             if (ObjectUtils.isNotEmpty(roleByAppIdAndUserNo)) {
