@@ -3,6 +3,7 @@ package com.redxun.constructionJidian.Interceptor;
 import cn.afterturn.easypoi.exception.excel.ExcelExportException;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.constructionJidian.Exception.CustomException;
+import feign.RetryableException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -71,6 +72,12 @@ public class GlobalExceptionHandler {
     public JsonResult handleDuplicateKeyException(CustomException e) {
         log.error(e.getMessage(), e);
         return JsonResult.Fail(e.getMessage());
+    }
+
+    @ExceptionHandler(RetryableException.class)
+    public JsonResult handleRetryableException(Exception e) {
+        log.error("访问外部服务异常", e);
+        return JsonResult.Fail("访问外部服务异常");
     }
 
     @ExceptionHandler(Exception.class)
