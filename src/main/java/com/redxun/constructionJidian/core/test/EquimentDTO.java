@@ -9,8 +9,10 @@ public class EquimentDTO {
     private Integer index;
     @Excel(name = "设备类型", orderNum = "2", width = 25)
     private Object type;
-    @Excel(name = "设备名称", orderNum = "2", width = 25)
-    private Object name;
-    @Excel(name = "所属系统", orderNum = "2", width = 25)
+    @Excel(name = "设备编码", orderNum = "3", width = 25)
+    private Object localId;
+    @Excel(name = "设备名称", orderNum = "3", width = 25)
+    private Object localName;
+    @Excel(name = "所属系统", orderNum = "4", width = 25)
     private Object system;
 }

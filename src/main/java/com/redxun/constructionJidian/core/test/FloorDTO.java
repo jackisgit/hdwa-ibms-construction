@@ -9,4 +9,6 @@ public class FloorDTO {
     private Integer index;
     @Excel(name = "楼层名称", orderNum = "2", width = 25)
     private Object name;
+//    @Excel(name = "所属建筑", orderNum = "3", width = 25)
+//    private Object building;
 }

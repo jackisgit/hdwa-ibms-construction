@@ -111,94 +111,14 @@ public class MpObjectController {
     @Resource(name = "redisTemplate2")
     private RedisTemplate redisTemplate;
 
-    public static void main(String[] args) {
-        Object read = JSONPath.read(json, "$.store.book");
-        int size = ((Collection) read).size();
-        String aaa="123";
-        aaa.length();
-        boolean b = ObjectUtils.isEmpty(read);
-        System.out.println(read);
-    }
-
     @GetMapping("test")
-    public Integer test(String projectId, String objType) {
-        List<String> projectIds = new ArrayList<>();
-        projectIds.add(projectId);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
-        JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));
-//        JSONArray jsonArray = (JSONArray) jsonResult.getData();
-//        jsonArray.forEach(jsonobject ->{
-//
-//        });
-        if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            log.error("调用中台接口结果为空");
-        }
-        return Array.getLength(jsonResult.getData());
-//        Map<String, String> params = new HashMap<>();
-//        params.put("jdProjectId", projectId);
-//        params.put("objType", objType);
-//        params.put("tenantId", tenantId);
-//        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
-//        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-//        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
-//        if (!jsonPageResult.getSuccess()) {
-//            log.error("调用中台接口结果失败");
-//            return;
-//        }
-//        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-//            log.error("调用中台接口结果为空");
-//            return;
-//        }
-//        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+    public void test(String projectId, String objType) {
     }
 
 
     @GetMapping("exportExcel")
     public void exportExcel(@RequestParam @NotBlank(message = "请选择项目") String projectId, HttpServletResponse response) {
         basicObjectService.exportExcel(projectId, response);
-
-//        List<User> userListOne = new ArrayList<>();
-//        User user1 = new User();
-//        user1.setId(1001);
-//        user1.setUserName("JCccc");
-//        user1.setUserAge("18");
-//        userListOne.add(user1);
-//
-//
-//        List<User> userListTwo = new ArrayList<>();
-//        User user2 = new User();
-//        user2.setId(2001);
-//        user2.setUserName("Mike");
-//        user2.setUserAge("18");
-//        userListTwo.add(user2);
-//
-//
-//        // 多个sheet配置参数
-//        final List<Map<String, Object>> sheetsList = Lists.newArrayList();
-//
-//        final String sheetNameOne = "sheet1-1班";
-//        Map<String, Object> exportMapOne = Maps.newHashMap();
-//        final ExportParams exportParamsOne = new ExportParams(null, sheetNameOne, ExcelType.HSSF);
-//        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-//        exportMapOne.put("title", exportParamsOne);
-//        exportMapOne.put("entity", User.class);
-//        exportMapOne.put("data", userListOne);
-//
-//        final String sheetNameTwo = "sheet2-2班";
-//        Map<String, Object> exportMapTwo = Maps.newHashMap();
-//        final ExportParams exportParamsTwo = new ExportParams(null, sheetNameTwo, ExcelType.HSSF);
-//        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-//        exportMapTwo.put("title", exportParamsTwo);
-//        exportMapTwo.put("entity", User.class);
-//        exportMapTwo.put("data", userListTwo);
-//
-//        // 加入多sheet配置列表
-//        sheetsList.add(exportMapOne);
-//        sheetsList.add(exportMapTwo);
-//
-//        //导出操作
-//        FileUtil.exportExcel(sheetsList, "userList.xls", response);
     }
 
     /**

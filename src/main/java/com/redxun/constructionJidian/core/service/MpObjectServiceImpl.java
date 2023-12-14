@@ -18,11 +18,13 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.*;
+import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
-import com.redxun.constructionJidian.core.test.ProjectDTO;
+import com.redxun.constructionJidian.core.test.*;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
@@ -72,7 +74,7 @@ public class MpObjectServiceImpl {
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
 
-    public static String convertToDateTimeString(long timestamp) {
+    private String convertToDateTimeString(long timestamp) {
         // 创建一个Date对象，将时间戳作为参数传递给构造函数
         Date date = new Date(timestamp);
         // 创建SimpleDateFormat对象，定义日期时间的格式
@@ -91,13 +93,23 @@ public class MpObjectServiceImpl {
     //设备页字段包括：序号、设备类型、设备名称、设备编码、所属系统（所属系统的名称）（同类型归集，按设备编码排））
     public void exportExcel(String projectId, HttpServletResponse response) {
         final List<Map<String, Object>> sheetsList = Lists.newArrayList();
-//        // 加入多sheet配置列表
+        // 加入多sheet配置列表
         sheetsList.add(exportProjectDTO(projectId));
-//        sheetsList.add(exportMapTwo);
-//        //导出操作
-        FileUtil.exportExcel(sheetsList, "userList.xls", response);
+        sheetsList.add(exportBuildingDTO(projectId));
+        sheetsList.add(exportFloorDTO(projectId));
+        sheetsList.add(exportSpaceDTO(projectId));
+        sheetsList.add(exportEquipmentDTO(projectId));
+        sheetsList.add(exportSystemDTO(projectId));
+        //导出操作
+        FileUtil.exportExcel(sheetsList, "台账数据.xlsx", response);
     }
 
+    /**
+     * 导出项目
+     *
+     * @param projectId
+     * @return
+     */
     private Map<String, Object> exportProjectDTO(String projectId) {
         List<String> projectIds = new ArrayList<>();
         projectIds.add(projectId);
@@ -119,7 +131,7 @@ public class MpObjectServiceImpl {
             int index = i + 1;
             projectDTO.setIndex(index);
             //项目名称
-            Object projectName = JSONPath.read(jsonString, "$[" + i + "].name");
+            Object projectName = JSONPath.read(jsonString, "$[" + i + "].localName");
             projectDTO.setProjectName(projectName);
             //项目ID
             Object jdProjectId = JSONPath.read(jsonString, "$[" + i + "].jdProjectId");
@@ -138,83 +150,228 @@ public class MpObjectServiceImpl {
             projectDTO.setClimateZone(climateZone);
             //经度
             Object longitude = JSONPath.read(jsonString, "$[" + i + "].infos.longitude");
-            projectDTO.setLatitude(longitude);
+            projectDTO.setLongitude(longitude);
             //纬度
             Object latitude = JSONPath.read(jsonString, "$[" + i + "].infos.latitude");
             projectDTO.setLatitude(latitude);
             //开业时间
             Object businessOpeningTime = convertToDateTimeString((Long) JSONPath.read(jsonString, "$[" + i + "].infos.businessOpeningTime"));
             projectDTO.setBusinessOpeningTime(businessOpeningTime);
+            list.add(projectDTO);
         }
 
         final String sheetNameOne = "项目";
-        Map<String, Object> exportMapOne = Maps.newHashMap();
-        final ExportParams exportParamsOne = new ExportParams(null, sheetNameOne, ExcelType.HSSF);
+        Map<String, Object> map = Maps.newHashMap();
+        final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
         // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        exportMapOne.put("title", exportParamsOne);
-        exportMapOne.put("entity", ProjectDTO.class);
-        exportMapOne.put("data", list);
-        return exportMapOne;
+        map.put("title", exportParams);
+        map.put("entity", ProjectDTO.class);
+        map.put("data", list);
+        return map;
     }
 
-    private Map<String, Object> exportBuildDTO(String projectId) {
+    /**
+     * 导出建筑
+     *
+     * @param projectId
+     * @return
+     */
+    private Map<String, Object> exportBuildingDTO(String projectId) {
+        Object building = getJsonPageResult(projectId, "building", null);
+        if (ObjectUtils.isEmpty(building)) {
+            return null;
+        }
+        int size = ((Collection) building).size();
+        String jsonString = JSONObject.toJSONString(building);
+        List<BuildingDTO> list = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            BuildingDTO buildingDTO = new BuildingDTO();
+            int index = i + 1;
+            buildingDTO.setIndex(index);
+            Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+            buildingDTO.setName(localName);
+            list.add(buildingDTO);
+        }
+        final String sheetNameOne = "建筑";
+        Map<String, Object> map = Maps.newHashMap();
+        final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        map.put("title", exportParams);
+        map.put("entity", BuildingDTO.class);
+        map.put("data", list);
+        return map;
+    }
+
+    /**
+     * 导出楼层
+     *
+     * @param projectId
+     * @return
+     */
+    private Map<String, Object> exportFloorDTO(String projectId) {
+        Object floor = getJsonPageResult(projectId, "floor", null);
+        if (ObjectUtils.isEmpty(floor)) {
+            return null;
+        }
+        int size = ((Collection) floor).size();
+        String jsonString = JSONObject.toJSONString(floor);
+        List<FloorDTO> list = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            FloorDTO floorDTO = new FloorDTO();
+            int index = i + 1;
+            floorDTO.setIndex(index);
+            Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+            floorDTO.setName(localName);
+            list.add(floorDTO);
+        }
+        final String sheetNameOne = "楼层";
+        Map<String, Object> map = Maps.newHashMap();
+        final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        map.put("title", exportParams);
+        map.put("entity", FloorDTO.class);
+        map.put("data", list);
+        return map;
+    }
+
+    /**
+     * 导出空间
+     *
+     * @param projectId
+     * @return
+     */
+    private Map<String, Object> exportSpaceDTO(String projectId) {
+        List<ConstructionMapping> constructionMappings = constructionMappingService.list();
+        if (CollectionUtils.isEmpty(constructionMappings)) {
+            return null;
+        }
+        List<SpaceDTO> list = new ArrayList<>();
+        for (ConstructionMapping constructionMapping : constructionMappings) {
+            Object space = getJsonPageResult(projectId, constructionMapping.getConstructionType(), constructionMapping.getConstructionClassCode());
+            if (ObjectUtils.isEmpty(space)) {
+                continue;
+            }
+            int size = ((Collection) space).size();
+            String jsonString = JSONObject.toJSONString(space);
+            for (int i = 0; i < size; i++) {
+                SpaceDTO spaceDTO = new SpaceDTO();
+                int index = i + 1;
+                spaceDTO.setIndex(index);
+                Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+                spaceDTO.setLocalId(localId);
+                Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+                spaceDTO.setLocalName(localName);
+                spaceDTO.setType(constructionMapping.getName());
+                list.add(spaceDTO);
+            }
+        }
+        final String sheetNameOne = "空间";
+        Map<String, Object> map = Maps.newHashMap();
+        final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        map.put("title", exportParams);
+        map.put("entity", SpaceDTO.class);
+        map.put("data", list);
+        return map;
+    }
+
+    /**
+     * 导出设备
+     *
+     * @param projectId
+     * @return
+     */
+    private Map<String, Object> exportEquipmentDTO(String projectId) {
+        Object equipment = getJsonPageResult(projectId, "equipment", null);
+        if (ObjectUtils.isEmpty(equipment)) {
+            return null;
+        }
+        int size = ((Collection) equipment).size();
+        String jsonString = JSONObject.toJSONString(equipment);
+        List<EquimentDTO> list = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            EquimentDTO equimentDTO = new EquimentDTO();
+            int index = i + 1;
+            equimentDTO.setIndex(index);
+            Object classCode = JSONPath.read(jsonString, "$[" + i + "].classCode");
+            List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
+                    .eq(SystemEquipmentType::getClassCode, classCode).eq(SystemEquipmentType::getType, "equipment")
+            );
+            equimentDTO.setType(CollectionUtils.isEmpty(systemEquipmentTypes) ? null : systemEquipmentTypes.get(0).getName());
+            Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+            equimentDTO.setLocalId(localId);
+            Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+            equimentDTO.setLocalName(localName);
+            Object id = JSONPath.read(jsonString, "$[" + i + "].id");
+            List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId)
+                    .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, id).select(BasicRelation::getObjFrom)
+            );
+            if (!CollectionUtils.isEmpty(basicRelations)) {
+                BasicSystem basicSystem = basicSystemService.getById(basicRelations.get(0).getObjFrom());
+                equimentDTO.setSystem(basicSystem.getLocalName());
+            }
+            list.add(equimentDTO);
+        }
+        final String sheetNameOne = "设备";
+        Map<String, Object> map = Maps.newHashMap();
+        final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        map.put("title", exportParams);
+        map.put("entity", EquimentDTO.class);
+        map.put("data", list);
+        return map;
+    }
+
+    private Map<String, Object> exportSystemDTO(String projectId) {
+        List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        if (CollectionUtils.isEmpty(basicSystems)) {
+            return null;
+        }
+        List<SystemDTO> list = new ArrayList<>();
+        for (int i = 0; i < basicSystems.size(); i++) {
+            SystemDTO systemDTO = new SystemDTO();
+            int index = i + 1;
+            systemDTO.setIndex(index);
+            Object localId = basicSystems.get(i).getLocalId();
+            systemDTO.setLocalId(localId);
+            Object localName = basicSystems.get(i).getLocalName();
+            systemDTO.setLocalName(localName);
+            list.add(systemDTO);
+        }
+        final String sheetNameOne = "系统";
+        Map<String, Object> map = Maps.newHashMap();
+        final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
+        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
+        map.put("title", exportParams);
+        map.put("entity", SystemDTO.class);
+        map.put("data", list);
+        return map;
+    }
+
+    /**
+     * 调用中台接口获取对象
+     *
+     * @param projectId
+     * @return
+     */
+    private Object getJsonPageResult(String projectId, String objType, String classCode) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", tenantId);
-        params.put("objType", "building");
+        params.put("objType", objType);
+        params.put("classCode", classCode);
         log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口结果失败");
+            return null;
         }
         if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
             log.error("调用中台接口结果为空");
+            return null;
         }
-        int size = ((Collection) jsonPageResult.getData()).size();
-        String jsonString = JSONObject.toJSONString(jsonPageResult.getData());
-        List<ProjectDTO> list = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
-            ProjectDTO projectDTO = new ProjectDTO();
-            //序号
-            int index = i + 1;
-            projectDTO.setIndex(index);
-            //项目名称
-            Object projectName = JSONPath.read(jsonString, "$[" + i + "].name");
-            projectDTO.setProjectName(projectName);
-            //项目ID
-            Object jdProjectId = JSONPath.read(jsonString, "$[" + i + "].jdProjectId");
-            projectDTO.setJdProjectId(jdProjectId);
-            //省市区
-            String addrProvince = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrProvince"));
-            String addrCity = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrCity"));
-            String addrCounty = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrCounty"));
-            String shengshiqu = addrProvince + addrCity + addrCounty;
-            projectDTO.setShengshiqu(shengshiqu);
-            //建筑层数
-            Object maxFloor = JSONPath.read(jsonString, "$[" + i + "].infos.maxFloor");
-            projectDTO.setMaxFloor(maxFloor);
-            //气候带
-            Object climateZone = JSONPath.read(jsonString, "$[" + i + "].infos.climateZone");
-            projectDTO.setClimateZone(climateZone);
-            //经度
-            Object longitude = JSONPath.read(jsonString, "$[" + i + "].infos.longitude");
-            projectDTO.setLatitude(longitude);
-            //纬度
-            Object latitude = JSONPath.read(jsonString, "$[" + i + "].infos.latitude");
-            projectDTO.setLatitude(latitude);
-            //开业时间
-            Object businessOpeningTime = convertToDateTimeString((Long) JSONPath.read(jsonString, "$[" + i + "].infos.businessOpeningTime"));
-            projectDTO.setBusinessOpeningTime(businessOpeningTime);
-        }
-        final String sheetNameOne = "项目";
-        Map<String, Object> exportMapOne = Maps.newHashMap();
-        final ExportParams exportParamsOne = new ExportParams(null, sheetNameOne, ExcelType.HSSF);
-        // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        exportMapOne.put("title", exportParamsOne);
-        exportMapOne.put("entity", ProjectDTO.class);
-        exportMapOne.put("data", list);
-        return exportMapOne;
+        return jsonPageResult.getData();
     }
 
     /**
@@ -773,7 +930,7 @@ public class MpObjectServiceImpl {
      * @param batchNo      批次号 生成
      * @param deviceType   设备类型编码 classCode映射
      * @param objectId     对象id
-     * @param deviceCnName 设备中文名称（带楼层） name
+     * @param deviceCnName 设备中文名称（带楼层） localName
      * @return
      */
     private MessageModelDto fromModel(String mountSite, String projectCode, String systemCode,
