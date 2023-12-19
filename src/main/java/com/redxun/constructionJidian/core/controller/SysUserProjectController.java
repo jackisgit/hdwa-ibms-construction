@@ -17,6 +17,7 @@ import com.redxun.constructionJidian.core.service.SysUserProjectServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +26,7 @@ import javax.validation.constraints.NotBlank;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Validated
@@ -83,7 +85,23 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
+        List<String> orgIds = sysUserOrgs.stream().map(SysUserOrg::getOrgId).collect(Collectors.toList());
         //todo 根据orgId获取获取中台项目列表,然后把项目id传给下面接口
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getProjectIdByOrgIdList", JSONObject.toJSONString(orgIds));
+        JsonResult getProjectIdByOrgIdJsonResult = spaceClient.getProjectIdByOrgIdList(sysUserOrgs.get(0).getOrgId());
+        log.info("调用中台接口:{},返回:{}", "spaceClient.getProjectIdByOrgIdList", JSONObject.toJSONString(getProjectIdByOrgIdJsonResult));
+        if (!getProjectIdByOrgIdJsonResult.getSuccess()) {
+            log.error("调用中台接口失败");
+            return getProjectIdByOrgIdJsonResult;
+        }
+        if (ObjectUtils.isEmpty(getProjectIdByOrgIdJsonResult.getData())) {
+            log.error("调用中台接口结果为空");
+            return getProjectIdByOrgIdJsonResult;
+        }
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) getProjectIdByOrgIdJsonResult.getData();
+        for (Map<String, Object> data : dataList) {
+//            projectIds.add();
+        }
         log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
         JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
         log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));

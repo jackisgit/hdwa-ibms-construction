@@ -1,15 +1,7 @@
 package com.redxun.constructionJidian.core.controller;
 
-import cn.afterturn.easypoi.excel.entity.ExportParams;
-import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.JSONPath;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.redxun.api.feign.DeviceClient;
-import com.redxun.api.feign.OrgManageClient;
-import com.redxun.api.feign.OrgPosClient;
-import com.redxun.api.feign.SpaceClient;
+import com.redxun.api.feign.*;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
@@ -18,13 +10,10 @@ import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.service.PhotoServiceImpl;
-import com.redxun.constructionJidian.core.test.User;
-import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -32,15 +21,15 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
-import java.lang.reflect.Array;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author 孙率众
@@ -53,43 +42,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @ClassDefine(title = "对象实例表", alias = "BasicObjectController", path = "/constructionJidian/core/basicObject", packages = "core", packageName = "项目构建-机电")
 public class MpObjectController {
 
-    static String json = "{ \"store\": {\n" +
-            "    \"aaa\":[],\n" +
-            "    \"book\": [ \n" +
-            "      { \"category\": \"reference\",\n" +
-            "        \"author\": \"Nigel Rees\",\n" +
-            "        \"title\": \"Sayings of the Century\",\n" +
-            "        \"price\": 8.95\n" +
-            "      },\n" +
-            "      { \"category\": \"fiction\",\n" +
-            "        \"author\": \"Evelyn Waugh\",\n" +
-            "        \"title\": \"Sword of Honour\",\n" +
-            "        \"price\": 12.99\n" +
-            "      },\n" +
-            "      { \"category\": \"fiction\",\n" +
-            "        \"author\": \"Herman Melville\",\n" +
-            "        \"title\": \"Moby Dick\",\n" +
-            "        \"isbn\": \"0-553-21311-3\",\n" +
-            "        \"price\": 8.99\n" +
-            "      },\n" +
-            "      { \"category\": \"fiction\",\n" +
-            "        \"author\": \"J. R. R. Tolkien\",\n" +
-            "        \"title\": \"The Lord of the Rings\",\n" +
-            "        \"isbn\": \"0-395-19395-8\",\n" +
-            "        \"price\": 22.99\n" +
-            "      }\n" +
-            "    ],\n" +
-            "    \"bicycle\": {\n" +
-            "      \"color\": \"red\",\n" +
-            "      \"price\": 19.95\n" +
-            "    }\n" +
-            "  }\n" +
-            "}";
-    private static Map<String, SseEmitter> sseEmitterMap = new ConcurrentHashMap<>();
     @Resource
     MpObjectServiceImpl basicObjectService;
     @Value("${tenant-id}")
     String tenantId;
+    @Resource
+    DwdOrgClient dwdOrgClient;
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
@@ -111,8 +69,10 @@ public class MpObjectController {
     @Resource(name = "redisTemplate2")
     private RedisTemplate redisTemplate;
 
-    @GetMapping("test")
-    public void test(String projectId, String objType) {
+    @GetMapping("test/{orgId}")
+    public JsonResult test(@PathVariable String orgId) {
+        JsonResult jsonResult = spaceClient.getProjectIdByOrgIdList(orgId);
+        return jsonResult;
     }
 
 

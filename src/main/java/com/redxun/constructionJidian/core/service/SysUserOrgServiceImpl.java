@@ -2,6 +2,7 @@ package com.redxun.constructionJidian.core.service;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.redxun.api.feign.DwdOrgClient;
 import com.redxun.api.feign.JpaasUserClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
@@ -18,14 +19,13 @@ import com.redxun.constructionJidian.core.mapper.sysUserOrgMapper;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * [用户和角色关系表]业务服务类
@@ -34,6 +34,8 @@ import java.util.Map;
 @Slf4j
 public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, SysUserOrg> implements BaseService<SysUserOrg> {
 
+    @Resource
+    DwdOrgClient dwdOrgClient;
     @Resource
     private sysUserOrgMapper sysUserOrgMapper;
     @Resource
@@ -61,7 +63,14 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         }
         String tenantId = ContextUtil.getCurrentTenantId();
         queryData.getParams().put("tenantId", tenantId);
-        queryData.getParams().put("orgId", sysUserOrgs.get(0).getOrgId());
+        String orgIdStrings = sysUserOrgs.stream().map(SysUserOrg::getOrgId).collect(Collectors.joining(","));
+        String orgId = queryData.getParams().get("orgId");
+        if (StringUtils.isNotBlank(orgId)) {
+            orgId = orgId + "," + orgIdStrings;
+        } else {
+            orgId = orgIdStrings;
+        }
+        queryData.getParams().put("orgId", orgId);
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = jpaasUserClient.queryByOrgAndRolePage(queryData);
         if (!jsonPageResult.getSuccess()) {
@@ -76,15 +85,39 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         if (CollectionUtils.isEmpty(list)) {
             return jsonPageResult;
         }
+        List<String> orgIdList = new ArrayList<>();
         for (Map<String, Object> map : list) {
             List<SysUserOrg> userOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, map.get("userId")));
             if (CollectionUtils.isEmpty(userOrgs)) {
                 continue;
             }
+            List<String> orgIds = userOrgs.stream().map(userOrg -> userOrg.getOrgId()).collect(Collectors.toList());
+            orgIdList.addAll(orgIds);
             map.put("jdOrgId", userOrgs.get(0).getOrgId());
             map.put("jdUserOrgId", userOrgs.get(0).getId());
-            //todo 调用中台获取组织名称
-            map.put("jdOrgName", "jdOrgName");
+        }
+        if (CollectionUtils.isEmpty(orgIdList)) {
+            return jsonPageResult;
+        }
+        log.info("调用中台接口:{},参数:{}", "dwdOrgClient.getByIdList", JSONObject.toJSONString(orgIdList));
+        JsonResult jsonResult = dwdOrgClient.getByIdList(orgIdList);
+        log.info("调用中台接口:{},返回:{}", "dwdOrgClient.getByIdList", JSONObject.toJSONString(jsonResult));
+        if (!jsonResult.getSuccess()) {
+            log.error("调用中台接口失败");
+            return jsonPageResult;
+        }
+        if (ObjectUtils.isEmpty(jsonResult.getData())) {
+            log.error("调用中台接口结果为空");
+            return jsonPageResult;
+        }
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonResult.getData();
+        for (Map<String, Object> map : list) {
+            for (Map<String, Object> data : dataList) {
+                if (map.get("jdOrgId").equals(data.get("orgId"))) {
+                    map.put("jdOrgName", data.get("name"));
+                    continue;
+                }
+            }
         }
         return jsonPageResult;
     }
