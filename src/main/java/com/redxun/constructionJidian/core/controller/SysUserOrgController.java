@@ -70,7 +70,7 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
     }
 
     /**
-     * 查询列表
+     * 保存
      *
      * @param userOrgDto
      * @return

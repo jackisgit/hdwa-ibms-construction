@@ -32,7 +32,7 @@ public class MessageModelDto {
     /**
      * 文档版本
      */
-    private String version = "v1.0";
+    private String version = "v2.0";
     /**
      * 数据批次号
      */

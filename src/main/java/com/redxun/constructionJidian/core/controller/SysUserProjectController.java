@@ -98,10 +98,10 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
             log.error("调用中台接口结果为空");
             return getProjectIdByOrgIdJsonResult;
         }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) getProjectIdByOrgIdJsonResult.getData();
-        for (Map<String, Object> data : dataList) {
+//        List<Map<String, Object>> dataList = (List<Map<String, Object>>) getProjectIdByOrgIdJsonResult.getData();
+//        for (Map<String, Object> data : dataList) {
 //            projectIds.add();
-        }
+//        }
         log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
         JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
         log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));

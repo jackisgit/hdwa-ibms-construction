@@ -33,9 +33,11 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.util.concurrent.ListenableFuture;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -55,6 +57,8 @@ public class MpObjectServiceImpl {
 
     @Value("${tenant-id}")
     String tenantId;
+    @Value("${spring.kafka.xkzxdmp.topics}")
+    String topic;
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
     @Resource
@@ -98,8 +102,8 @@ public class MpObjectServiceImpl {
         sheetsList.add(exportBuildingDTO(projectId));
         sheetsList.add(exportFloorDTO(projectId));
         sheetsList.add(exportSpaceDTO(projectId));
-        sheetsList.add(exportEquipmentDTO(projectId));
         sheetsList.add(exportSystemDTO(projectId));
+        sheetsList.add(exportEquipmentDTO(projectId));
         //导出操作
         FileUtil.exportExcel(sheetsList, "台账数据.xlsx", response);
     }
@@ -188,8 +192,10 @@ public class MpObjectServiceImpl {
             BuildingDTO buildingDTO = new BuildingDTO();
             int index = i + 1;
             buildingDTO.setIndex(index);
+            Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+            buildingDTO.setLocalId(localId);
             Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
-            buildingDTO.setName(localName);
+            buildingDTO.setLocalName(localName);
             list.add(buildingDTO);
         }
         final String sheetNameOne = "建筑";
@@ -220,8 +226,10 @@ public class MpObjectServiceImpl {
             FloorDTO floorDTO = new FloorDTO();
             int index = i + 1;
             floorDTO.setIndex(index);
+            Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+            floorDTO.setLocalId(localId);
             Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
-            floorDTO.setName(localName);
+            floorDTO.setLocalName(localName);
             list.add(floorDTO);
         }
         final String sheetNameOne = "楼层";
@@ -914,11 +922,11 @@ public class MpObjectServiceImpl {
         TypeUtils.compatibleWithJavaBean = true;
         String str = JSONObject.toJSONStringWithDateFormat(messageModelDto, "yyyy-MM-dd HH:mm:ss", SerializerFeature.WriteMapNullValue);
         log.info("推送DMP设备台账数据为：{}", str);
-//        // 消息消费响应信息返回到响应队列，等待进一步处理
-//        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send("huiyun3_anjian_Cdata", str);
-//        // 异步回调，确认响应信息生产是否成功
-//        future.addCallback(okResult -> log.info("推送DMP设备台账成功，offset:{} ", okResult.getRecordMetadata().offset()),
-//                failResult -> log.error("推送DMP设备台账失败:{} ", failResult.getMessage()));
+        // 消息消费响应信息返回到响应队列，等待进一步处理
+        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send(topic, str);
+        // 异步回调，确认响应信息生产是否成功
+        future.addCallback(okResult -> log.info("推送DMP设备台账成功，offset:{} ", okResult.getRecordMetadata().offset()),
+                failResult -> log.error("推送DMP设备台账失败:{} ", failResult.getMessage()));
     }
 
     /**

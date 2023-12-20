@@ -147,22 +147,23 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         List<String> userIdList = new ArrayList<>();
         userIdList.add(userId);
         userIdList.add(currentUserId);
-        String orgId1 = null;
-        String orgId2 = null;
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.getOrgManageByUser", JSONObject.toJSONString(userIdList));
         JsonResult jsonResult = orgManageClient.getOrgManageByUser(userIdList);
         log.info("调用中台接口:{},返回:{}", "jpaasUserClient.getOrgManageByUser", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess() || ObjectUtils.isEmpty(jsonResult.getData())) {
             throw new CustomException("系统异常");
         }
+        String orgId1 = null;
+        String orgId2 = null;
         List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
         for (Map<String, String> map : mapList) {
             if (userId.equals(map.get("user"))) {
                 orgId2 = map.get("org");
             }
-            if (currentUserId.equals(map.get("user"))) {
-                orgId1 = map.get("org");
-            }
+        }
+        List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
+        if (!CollectionUtils.isEmpty(sysUserOrgs)) {
+            orgId1 = sysUserOrgs.get(0).getOrgId();
         }
         log.info("调用中台接口:{},参数:{},{}", "jpaasUserClient.judgeRelation", orgId1, orgId2);
         jsonResult = dwdOrgClient.judgeRelation(orgId1, orgId2);
