@@ -185,6 +185,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @return
      */
     public List<RelationDetailVo> basicRelation2RelationDetailVo(List<BasicRelation> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
         List<RelationDetailVo> data = new ArrayList<>();
         for (BasicRelation basicRelation : list) {
             data.add(getRelationDetailVo(basicRelation));
@@ -199,6 +202,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @return
      */
     public List<RelationDetailVo> object2RelationDetailVo(List<Map<String, Object>> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
         List<RelationDetailVo> data = new ArrayList<>();
         for (Map<String, Object> map : list) {
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);

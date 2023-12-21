@@ -74,6 +74,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
             throw new CustomException("该用户已绑定组织");
         }
         for (String userId : userIds) {
+            judgeRelation(userId);
             SysUserProject sysUserProject = new SysUserProject();
             sysUserProject.setProjectId(userProjectDto.getProjectId());
             sysUserProject.setUserId(userId);
@@ -168,9 +169,8 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         log.info("调用中台接口:{},参数:{},{}", "jpaasUserClient.judgeRelation", orgId1, orgId2);
         jsonResult = dwdOrgClient.judgeRelation(orgId1, orgId2);
         log.info("调用中台接口:{},返回:{}", "jpaasUserClient.judgeRelation", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess() || ObjectUtils.isEmpty(jsonResult.getData()) || Boolean.valueOf(jsonResult.getData().toString())) {
+        if (!jsonResult.getSuccess() || ObjectUtils.isEmpty(jsonResult.getData()) || !Boolean.valueOf(jsonResult.getData().toString())) {
             throw new CustomException("组织比对异常");
         }
     }
-
 }

@@ -313,7 +313,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @AuditLog(operation = "删除记录")
     @Override
     @PostMapping({"/del"})
-    public JsonResult del(@RequestParam("ids") String ids) {
+    public JsonResult del(@NotBlank(message = "请选择关系") @RequestParam("ids") String ids) {
         if (StringUtils.isEmpty(ids)) {
             return new JsonResult(false, "参数不能为空");
         }
@@ -409,6 +409,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         List<RelationDto> data = new ArrayList<>();
         final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
                 .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getStatus, 0));
+        if (CollectionUtils.isEmpty(list)) {
+            return JsonResult.Fail("数据不能为空");
+        }
         for (BasicRelation basicRelation : list) {
             RelationDto relationDto = new RelationDto();
             BeanUtils.copyProperties(basicRelation, relationDto);
@@ -433,9 +436,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             RelationDto relationDto = new RelationDto();
             relationDto.setId(relation.get("id"));
             String type = relation.get("type");
-            for (ConstructionMapping constructionMapping : constructionMappings) {
-                if (type.contains(constructionMapping.getConstructionType())) {
-                    type = type.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
+            if (!CollectionUtils.isEmpty(constructionMappings)) {
+                for (ConstructionMapping constructionMapping : constructionMappings) {
+                    if (type.contains(constructionMapping.getConstructionType())) {
+                        type = type.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
+                    }
                 }
             }
             relationDto.setRelCode(type);

@@ -151,7 +151,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @AuditLog(operation = "删除记录")
     @Override
     @PostMapping({"/del"})
-    public JsonResult del(@RequestParam("ids") String ids) {
+    public JsonResult del(@NotBlank(message = "请选择待删除系统") @RequestParam("ids") String ids) {
         if (StringUtils.isEmpty(ids)) {
             return new JsonResult(false, "参数不能为空");
         }

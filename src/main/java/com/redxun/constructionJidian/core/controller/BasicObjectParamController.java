@@ -113,7 +113,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
      * @throws Exception
      */
     @Override
-    @MethodDefine(title = "保存数据", path = "/saveAll", method = HttpMethodConstants.POST, params = {@ParamDefine(
+    @MethodDefine(title = "保存数据", path = "/save", method = HttpMethodConstants.POST, params = {@ParamDefine(
             title = "实体数据JSON",
             varName = "entity"
     )}
@@ -205,7 +205,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     @AuditLog(operation = "删除记录")
     @Override
     @PostMapping({"/del"})
-    public JsonResult del(@RequestParam("ids") String ids) {
+    public JsonResult del(@NotBlank(message = "请选择绑点信息") @RequestParam("ids") String ids) {
         if (StringUtils.isEmpty(ids)) {
             return new JsonResult(false, "参数不能为空");
         }

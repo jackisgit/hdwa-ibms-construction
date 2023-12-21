@@ -337,6 +337,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param dynamicInfoPointBasicObjectParamDtos
      */
     private void buildReading(String projectId, String objectId, List<InfoPointBasicObjectParamDto> dynamicInfoPointBasicObjectParamDtos) {
+        if (CollectionUtils.isEmpty(dynamicInfoPointBasicObjectParamDtos)) {
+            return;
+        }
         try {
             ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
             projectDeviceDto.setProjectId(projectId);
@@ -350,7 +353,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             }
             projectDeviceDto.setData(list);
             final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
-
+            if (CollectionUtils.isEmpty(projectPointDtos)) {
+                return;
+            }
             for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : dynamicInfoPointBasicObjectParamDtos) {
                 for (ProjectPointDto projectPointDto : projectPointDtos) {
                     if (projectPointDto.getData() == null) {
@@ -421,6 +426,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         }
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
                 .setEntity(basicSystemParam).select(BasicSystem::getId));
+        if (CollectionUtils.isEmpty(basicSystems)) {
+            return;
+        }
         for (BasicSystem basicSystem : basicSystems) {
             syncSingle(basicSystem.getId());
         }

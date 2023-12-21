@@ -443,6 +443,9 @@ public class MpObjectServiceImpl {
      * @param list
      */
     private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, Object>> list) {
+        if(CollectionUtils.isEmpty(dataList)){
+            return;
+        }
         for (Map<String, Object> data : dataList) {
             final Map<String, Object> infos = (Map<String, Object>) data.get("infos");
             Object objType = data.get("objType");

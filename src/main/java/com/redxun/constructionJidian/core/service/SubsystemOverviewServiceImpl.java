@@ -63,8 +63,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
      */
     private void saveSoAndSoc(String projectId) {
         final List<SubsystemOverview> list = this.list(
-                new LambdaQueryWrapper<SubsystemOverview>().eq(SubsystemOverview::getProjectId, "0")
-        );
+                new LambdaQueryWrapper<SubsystemOverview>().eq(SubsystemOverview::getProjectId, "0"));
         if (CollectionUtils.isEmpty(list)) {
             return;
         }

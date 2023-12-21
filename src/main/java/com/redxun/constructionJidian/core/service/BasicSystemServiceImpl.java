@@ -209,9 +209,11 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             List<String> listId = Arrays.asList(ids.split(","));
             List<BasicSystem> basicSystems = listByIds(listId);
             List<ObjectInfoPointListVo> list = new ArrayList<>();
-            for (BasicSystem basicSystem : basicSystems) {
-                ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem);
-                list.add(objectInfoPointListVo);
+            if (!CollectionUtils.isEmpty(basicSystems)) {
+                for (BasicSystem basicSystem : basicSystems) {
+                    ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem);
+                    list.add(objectInfoPointListVo);
+                }
             }
             jsonResult.setData(list);
             jsonResult.setMessage("成功");

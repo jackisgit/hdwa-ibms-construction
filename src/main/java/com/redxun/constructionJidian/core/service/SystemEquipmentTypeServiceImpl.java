@@ -139,6 +139,9 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         Map<String, Object> data = new HashMap<>();
         final List<SystemEquipmentType> systemEquipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
                 .eq(SystemEquipmentType::getType, "system").select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
+        if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
+            return data;
+        }
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             final List<SystemEquipmentType> equipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getParentId, systemEquipmentType.getClassCode()).select(SystemEquipmentType::getClassCode));
