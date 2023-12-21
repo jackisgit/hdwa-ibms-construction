@@ -77,7 +77,7 @@ public class XinKeUserServiceImpl  {
                         final val userInfo = userInfoUtil.getUserInfoByUserId(userId);
                         if (ObjectUtils.isNotEmpty(userInfo)) {
                             UserSendMessage userSendMessage = UserSendMessage.builder().CTX(userInfo.getUserNo()).msgID(UUID.randomUUID().toString().replace("-", "")).sendTime(new Date()).buildingCode(wdProjectId)
-                                    .Version("v1.0").batchNo(batchNo).msgType("USER").operationTime(userInfo.getUpdateTime()).CnName(userInfo.getFullName()).operationType("I").build();
+                                    .Version("v2.0").batchNo(batchNo).msgType("USER").operationTime(userInfo.getUpdateTime()).CnName(userInfo.getFullName()).operationType("I").build();
                             JSONObject param = new JSONObject();
                             param.put("appId", wztHuiyunAppId);
                             param.put("userNo", userInfo.getUserNo());
