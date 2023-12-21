@@ -83,6 +83,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         Map<String, String> param = new HashMap<>();
         param.put("userIds", userProjectDto.getUserIds());
         param.put("roleIds", userProjectDto.getRoleIds());
+        param.put("tenantId", ContextUtil.getCurrentTenantId());
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
         JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
         log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
