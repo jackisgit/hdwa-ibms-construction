@@ -135,6 +135,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         Map<String, String> param = new HashMap<>();
         param.put("userIds", userOrgDto.getUserIds());
         param.put("roleIds", userOrgDto.getRoleIds());
+        param.put("tenantId", ContextUtil.getCurrentTenantId());
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
         JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
         log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
