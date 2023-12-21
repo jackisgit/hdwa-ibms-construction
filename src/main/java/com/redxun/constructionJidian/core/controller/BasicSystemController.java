@@ -119,6 +119,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
             result = JsonResult.getSuccessResult(str);
             result.setData(entity);
         } catch (Exception e) {
+            log.error("保存数据异常", e);
             fieldInfo = ExceptionUtil.getExceptionMessage(e);
             if (BeanUtil.isEmpty(pkId)) {
                 str = "添加" + this.getComment() + "失败!";
@@ -151,7 +152,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @AuditLog(operation = "删除记录")
     @Override
     @PostMapping({"/del"})
-    public JsonResult del(@NotBlank(message = "请选择待删除系统") @RequestParam("ids") String ids) {
+    public JsonResult del( @RequestParam("ids") String ids) {
         if (StringUtils.isEmpty(ids)) {
             return new JsonResult(false, "参数不能为空");
         }

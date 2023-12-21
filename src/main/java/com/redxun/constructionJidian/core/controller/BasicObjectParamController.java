@@ -174,6 +174,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
             result = JsonResult.getSuccessResult(str);
             result.setData(entity);
         } catch (Exception e) {
+            log.error("保存数据异常", e);
             fieldInfo = ExceptionUtil.getExceptionMessage(e);
             if (BeanUtil.isEmpty(pkId)) {
                 str = "添加" + this.getComment() + "失败!";
@@ -195,6 +196,7 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
      * @param ids 1,2
      * @return
      */
+    @Override
     @MethodDefine(title = "删除记录", path = "/del", method = HttpMethodConstants.POST,
             params = {@ParamDefine(
                     title = "实体主键ID",
@@ -203,9 +205,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     )
     @ApiOperation(value = "ID删除记录", notes = "根据主键ID删除记录,parameters is {ids:'1,2'}")
     @AuditLog(operation = "删除记录")
-    @Override
     @PostMapping({"/del"})
-    public JsonResult del(@NotBlank(message = "请选择绑点信息") @RequestParam("ids") String ids) {
+    public JsonResult del(@RequestParam("ids") String ids) {
         if (StringUtils.isEmpty(ids)) {
             return new JsonResult(false, "参数不能为空");
         }

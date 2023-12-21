@@ -99,6 +99,7 @@ public class MpObjectController {
             jsonResult = basicObjectService.list(queryData);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
+            log.error("查询数据异常", e);
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
             jsonResult.setMessage("失败");
@@ -125,6 +126,7 @@ public class MpObjectController {
             jsonResult = basicObjectService.listSwitchViews(queryData, collectorCode, infoPointCode, infoPointName);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
+            log.error("查询数据异常", e);
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
             jsonResult.setMessage("失败");
@@ -153,6 +155,7 @@ public class MpObjectController {
             jsonResult.setShow(false);
             log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         } catch (Exception e) {
+            log.error("查询数据异常", e);
             jsonResult.setSuccess(Boolean.FALSE);
             log.error(ExceptionUtil.getExceptionMessage(e));
             jsonResult.setMessage("失败");
