@@ -4,11 +4,11 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.redxun.constructionJidian.core.dto.xinke.UserSendMessage;
 import com.redxun.constructionJidian.core.service.XinKeUserServiceImpl;
-import com.redxun.core.kafka.KafkaXinkeProducer;
 import com.xxl.job.core.handler.IJobHandler;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
@@ -25,14 +25,12 @@ import java.util.List;
 @Component
 public class UserPushJob extends IJobHandler {
 
-//    @Resource
-//    private KafkaXinkeProducer kafkaXinkeProducer;
-
-    @Resource(name = "XinkeKafkaTemplate")
-    KafkaTemplate<String, Object> kafkaTemplate;
-
+    @Value("${spring.kafka.xkzxdmp.topics}")
+    String topic;
     @Autowired
     XinKeUserServiceImpl xinKeUserService;
+    @Resource(name = "xkzxdmpKafkaTemplate")
+    private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
 
     @Override
     @XxlJob("userInfoJob")
@@ -44,7 +42,7 @@ public class UserPushJob extends IJobHandler {
             if (CollectionUtil.isNotEmpty(userLogList)) {
                 userLogList.forEach(userLogSendMessage -> {
                     log.info("推送DMP信科用户数据体：{}", JSONObject.toJSONString(userLogSendMessage));
-//                    kafkaTemplate.send("huiyun3_anjian_Cdata", JSONObject.toJSONString(userLogSendMessage));
+                    xkzxdmpKafkaTemplate.send(topic, JSONObject.toJSONString(userLogSendMessage));
                 });
             }
         } catch (Exception e) {
