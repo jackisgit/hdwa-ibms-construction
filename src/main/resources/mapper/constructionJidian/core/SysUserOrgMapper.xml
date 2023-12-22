@@ -20,12 +20,13 @@
         <result property="updateTime" column="UPDATE_TIME_" jdbcType="TIMESTAMP"/>
         <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
         <result property="userId" column="USER_ID_" jdbcType="VARCHAR"/>
+        <result property="path" column="PATH_" jdbcType="VARCHAR"/>
     </resultMap>
 
 
     <select id="query" resultType="com.redxun.constructionJidian.core.entity.SysUserOrg" parameterType="java.util.Map">
         select
-        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,ORG_ID_,PARENT_ID_,REF_ID_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,USER_ID_
+        COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,INST_ID_,INST_STATUS_,ORG_ID_,PARENT_ID_,REF_ID_,TENANT_ID_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,USER_ID_,PATH_
         from w_sys_user_org
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">

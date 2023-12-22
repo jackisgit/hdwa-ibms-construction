@@ -25,4 +25,9 @@ public class UserOrgDto {
     @NotBlank(message = "请选择组织")
     private String orgId;
 
+    /**
+     * 组织树
+     */
+    private String path;
+
 }

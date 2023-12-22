@@ -82,6 +82,11 @@ public class SysUserOrg extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "USER_ID_")
     private String userId;
+    /**
+     * 路径
+     */
+    @TableField(value = "PATH_")
+    private String path;
 
 
     @Override

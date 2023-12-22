@@ -73,6 +73,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         queryData.getParams().put("orgId", orgId);
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = jpaasUserClient.queryByOrgAndRolePage(queryData);
+        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(jsonPageResult));
         if (!jsonPageResult.getSuccess()) {
             log.info("调用中台接口失败");
             return jsonPageResult;
@@ -95,6 +96,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             orgIdList.addAll(orgIds);
             map.put("jdOrgId", userOrgs.get(0).getOrgId());
             map.put("jdUserOrgId", userOrgs.get(0).getId());
+            map.put("path", userOrgs.get(0).getPath());
         }
         if (CollectionUtils.isEmpty(orgIdList)) {
             return jsonPageResult;
@@ -130,6 +132,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             SysUserOrg sysUserOrg = new SysUserOrg();
             sysUserOrg.setOrgId(userOrgDto.getOrgId());
             sysUserOrg.setUserId(userId);
+            sysUserOrg.setPath(userOrgDto.getPath());
             this.save(sysUserOrg);
         }
         Map<String, String> param = new HashMap<>();
