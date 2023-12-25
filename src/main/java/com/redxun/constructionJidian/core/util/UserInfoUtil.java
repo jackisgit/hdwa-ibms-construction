@@ -29,6 +29,7 @@ public class UserInfoUtil {
 
     /**
      * 根据人员id获取人员信息
+     *
      * @param userId
      * @return
      */
@@ -42,7 +43,7 @@ public class UserInfoUtil {
         if (!userInfo.getSuccess()) {
             log.info("查询人员信息异常【{}】", userInfo.getMessage());
         }
-        List<Object> userList = (List<Object>)userInfo.getData();
+        List<Object> userList = (List<Object>) userInfo.getData();
         if (CollectionUtil.isNotEmpty(userList)) {
             return JSON.parseObject(JSONObject.toJSONString(userList.get(0), true), UserInfo.class);
         }

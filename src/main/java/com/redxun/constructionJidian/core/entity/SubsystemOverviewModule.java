@@ -28,10 +28,6 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_subsystem_overview_module")
 public class SubsystemOverviewModule extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public SubsystemOverviewModule() {
-    }
-
     /**
      * 主键
      */
@@ -92,7 +88,9 @@ public class SubsystemOverviewModule extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
-
+    @JsonCreator
+    public SubsystemOverviewModule() {
+    }
 
     @Override
     public String getPkId() {

@@ -9,7 +9,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
-import com.redxun.constructionJidian.core.dto.UserProjectDto;
+import com.redxun.constructionJidian.core.dto.UserProjectSaveDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
 import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
@@ -82,7 +82,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         List<String> projectIds = new ArrayList<>();
         List<SysUserProject> sysUserProjects = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
-        if(CollectionUtils.isEmpty(sysUserProjects)){
+        if (CollectionUtils.isEmpty(sysUserProjects)) {
             return JsonResult.Fail("请绑定所属项目");
         }
         projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
@@ -116,12 +116,12 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
     /**
      * 保存用户项目关系和用户角色关系
      *
-     * @param userProjectDto
+     * @param userProjectSaveDto
      * @return
      */
     @PostMapping("/saveAll")
-    public JsonResult saveAll(@RequestBody @Validated UserProjectDto userProjectDto) throws IOException {
-        return sysUserProjectService.saveAll(userProjectDto);
+    public JsonResult saveAll(@RequestBody @Validated UserProjectSaveDto userProjectSaveDto) throws IOException {
+        return sysUserProjectService.saveAll(userProjectSaveDto);
     }
 
     /**

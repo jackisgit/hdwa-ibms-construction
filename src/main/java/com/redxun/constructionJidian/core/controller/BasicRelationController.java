@@ -130,7 +130,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         final String objFrom = params.get("objFrom");
         final String objTo = params.get("objTo");
         //根据relCode判断查询中台还是机电
-        final RelationModelEnum relation = RelationModelEnum.getRelation(relCode);
+        final RelationModelEnum relation = RelationModelEnum.getRelationByRelCode(relCode);
         if (ObjectUtils.isEmpty(relation)) {
             return JsonPageResult.getFail("关系类型有误");
         }
@@ -231,6 +231,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         String operation = "";
 
         String fieldInfo;
+
+        RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(entity.getRelCode());
+        entity.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? entity.getRelCode() : relationModelEnum.getRelCode());
         try {
             //判断主对象是否有效
             if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjFrom(), false))) {
@@ -240,20 +243,24 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo(), false))) {
                 return JsonResult.Fail("从对象不存在");
             }
-            if (listObject.contains(entity.getRelCode())) {
-                //判断主对象是否重复
-                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-                if (count > 0) {
-                    return JsonResult.Fail("主对象重复");
-                }
-            } else if (listTo.contains(entity.getRelCode())) {
-                //判断从对象是否重复
-                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-                if (count > 0) {
-                    return JsonResult.Fail("从对象重复");
-                }
+//            if (listObject.contains(entity.getRelCode())) {
+//                //判断主对象是否重复
+//                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+//                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+//                if (count > 0) {
+//                    return JsonResult.Fail("主对象重复");
+//                }
+//            } else if (listTo.contains(entity.getRelCode())) {
+//                //判断从对象是否重复
+//                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+//                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+//                if (count > 0) {
+//                    return JsonResult.Fail("从对象重复");
+//                }
+//            }
+            JsonResult jsonResult = checkObjFromAndObjTo(entity);
+            if (!ObjectUtils.isEmpty(jsonResult)) {
+                return jsonResult;
             }
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
@@ -301,6 +308,61 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         }
 
         return result;
+    }
+
+    /**
+     * 判断是否重复
+     * 1.新增：仅根据主对象或者从对对象是否重复
+     * 2.编辑：先根据id查数据库看新、老数据是否相同，排除未修改点报错的情况。
+     * 如果新老数据相同则不做任何判断，反之根据relCode判断主对象或从对象。
+     *
+     * @param entity
+     */
+    private JsonResult checkObjFromAndObjTo(BasicRelation entity) {
+        if (StringUtils.isEmpty(entity.getId())) {
+            if (listObject.contains(entity.getRelCode())) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode())) {
+                return checkObjTo(entity);
+            }
+            return null;
+        } else {
+            BasicRelation basicRelation = basicRelationService.get(entity.getId());
+            boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
+            if (!objRelCodeFlag) {
+                return JsonResult.Fail("关系类型不能变化");
+            }
+            boolean objFromFlag = basicRelation.getObjFrom().equals(entity.getObjFrom());
+            boolean objToFlag = basicRelation.getObjTo().equals(entity.getObjTo());
+            if (objFromFlag && objFromFlag) {
+                return null;
+            } else if (listObject.contains(entity.getRelCode()) && !objFromFlag) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode()) && !objToFlag) {
+                return checkObjTo(entity);
+            }
+            return null;
+        }
+    }
+
+    private JsonResult checkObjFrom(BasicRelation entity) {
+        //判断主对象是否重复
+        int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+        if (count > 0) {
+            return JsonResult.Fail("主对象重复");
+        }
+        return null;
+    }
+
+    private JsonResult checkObjTo(BasicRelation entity) {
+        //判断从对象是否重复
+        int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+        if (count > 0) {
+            return JsonResult.Fail("从对象重复");
+        }
+        return null;
     }
 
     /**

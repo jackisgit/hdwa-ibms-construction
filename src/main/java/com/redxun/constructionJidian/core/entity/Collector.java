@@ -28,18 +28,12 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_collector")
 public class Collector extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public Collector() {
-    }
-
     //主键
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     //采集器编号
     @TableField(value = "CODE_")
     private String code;
-
     //创建人名称
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
@@ -67,7 +61,9 @@ public class Collector extends BaseExtEntity<java.lang.String> {
     //版本号
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
-
+    @JsonCreator
+    public Collector() {
+    }
 
     @Override
     public String getPkId() {

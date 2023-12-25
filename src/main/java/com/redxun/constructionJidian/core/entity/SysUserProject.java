@@ -28,10 +28,6 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_sys_user_project")
 public class SysUserProject extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public SysUserProject() {
-    }
-
     /**
      * 主键
      */
@@ -87,7 +83,9 @@ public class SysUserProject extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "USER_ID_")
     private String userId;
-
+    @JsonCreator
+    public SysUserProject() {
+    }
 
     @Override
     public String getPkId() {

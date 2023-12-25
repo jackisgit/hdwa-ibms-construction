@@ -443,7 +443,7 @@ public class MpObjectServiceImpl {
      * @param list
      */
     private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, Object>> list) {
-        if(CollectionUtils.isEmpty(dataList)){
+        if (CollectionUtils.isEmpty(dataList)) {
             return;
         }
         for (Map<String, Object> data : dataList) {

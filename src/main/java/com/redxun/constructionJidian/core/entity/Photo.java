@@ -31,16 +31,11 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_photo")
 public class Photo extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public Photo() {
-    }
-
     /**
      * 主键
      */
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     /**
      * 编码
      */
@@ -96,7 +91,9 @@ public class Photo extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
-
+    @JsonCreator
+    public Photo() {
+    }
 
     @Override
     public String getPkId() {

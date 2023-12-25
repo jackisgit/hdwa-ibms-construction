@@ -28,16 +28,11 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_basic_system")
 public class BasicSystem extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public BasicSystem() {
-    }
-
     /**
      * 主键id
      */
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     /**
      * 编码
      */
@@ -103,7 +98,9 @@ public class BasicSystem extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "STATUS_")
     private Integer status;
-
+    @JsonCreator
+    public BasicSystem() {
+    }
 
     @Override
     public String getPkId() {

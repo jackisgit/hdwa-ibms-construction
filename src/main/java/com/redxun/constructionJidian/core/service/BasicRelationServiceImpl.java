@@ -154,6 +154,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         for (RelationDetailVo relationDetailVo : list) {
             BeanUtils.copyProperties(relationDetailVo, basicRelation);
             if (StringUtils.isEmpty(basicRelation.getId())) {
+                RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(relationDetailVo.getRelCode());
+                basicRelation.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? relationDetailVo.getRelCode() : relationModelEnum.getRelCode());
                 basicRelation.setStatus(0);
                 basicRelation.setProjectId(projectId);
             }
@@ -245,7 +247,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         final String objFrom = basicRelation.getObjFrom();
         final String objTo = basicRelation.getObjTo();
         String fromName = null, toName = null;
-        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelation(basicRelation.getRelCode());
+        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelCode(basicRelation.getRelCode());
         String fromType = null;
         String toType = null;
         if (ObjectUtils.isNotEmpty(relationModelEnum)) {

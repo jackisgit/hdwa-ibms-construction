@@ -13,7 +13,7 @@ import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
-import com.redxun.constructionJidian.core.dto.UserProjectDto;
+import com.redxun.constructionJidian.core.dto.UserProjectSaveDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
 import com.redxun.constructionJidian.core.mapper.sysUserProjectMapper;
@@ -60,13 +60,13 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
     /**
      * 保存
      *
-     * @param userProjectDto
+     * @param userProjectSaveDto
      * @return
      * @throws IOException
      */
     @GlobalTransactional(rollbackFor = Exception.class)
-    public JsonResult saveAll(UserProjectDto userProjectDto) throws IOException {
-        String[] userIds = userProjectDto.getUserIds().split(",");
+    public JsonResult saveAll(UserProjectSaveDto userProjectSaveDto) throws IOException {
+        String[] userIds = userProjectSaveDto.getUserIds().split(",");
         //1.根据userId查询w_system_user_org，如果存在则报错"已绑定组织"；
         int i = sysUserOrgService.count(new LambdaQueryWrapper<SysUserOrg>().in(SysUserOrg::getUserId, userIds)
                 .select(SysUserOrg::getOrgId));
@@ -76,13 +76,13 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         for (String userId : userIds) {
             judgeRelation(userId);
             SysUserProject sysUserProject = new SysUserProject();
-            sysUserProject.setProjectId(userProjectDto.getProjectId());
+            sysUserProject.setProjectId(userProjectSaveDto.getProjectId());
             sysUserProject.setUserId(userId);
             this.save(sysUserProject);
         }
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userProjectDto.getUserIds());
-        param.put("roleIds", userProjectDto.getRoleIds());
+        param.put("userIds", userProjectSaveDto.getUserIds());
+        param.put("roleIds", userProjectSaveDto.getRoleIds());
         param.put("tenantId", ContextUtil.getCurrentTenantId());
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
         JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
@@ -109,9 +109,10 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         }
         Map<String, String> param = new HashMap<>();
         param.put("userIds", userProjectDelDto.getUserIds());
-        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.unUserRole", JSONObject.toJSONString(param));
-        JsonResult jsonResult = jpaasUserClient.unUserRole(param);
-        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.unUserRole", JSONObject.toJSONString(jsonResult));
+        param.put("tenantId", ContextUtil.getCurrentTenantId());
+        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
+        JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
+        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
         }

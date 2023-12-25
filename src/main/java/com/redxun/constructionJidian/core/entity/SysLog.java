@@ -28,16 +28,11 @@ import lombok.experimental.Accessors;
 @TableName(value = "sys_log")
 public class SysLog extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public SysLog() {
-    }
-
     /**
      * 主键
      */
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     /**
      * 动作
      */
@@ -113,7 +108,9 @@ public class SysLog extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "USER_NAME_")
     private String userName;
-
+    @JsonCreator
+    public SysLog() {
+    }
 
     @Override
     public String getPkId() {
