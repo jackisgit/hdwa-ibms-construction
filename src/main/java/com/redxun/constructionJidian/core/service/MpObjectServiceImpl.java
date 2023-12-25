@@ -916,12 +916,17 @@ public class MpObjectServiceImpl {
             log.error("推送DMP设备台账失败，系统设备类型为空。对象id为：{}", objectId);
             return;
         }
-
+        String syClassCode = xkzxClassCodeDtos.get(0).getSyClassCode();
+        String eqClassCode = xkzxClassCodeDtos.get(0).getEqClassCode();
+        if (ObjectUtils.isEmpty(syClassCode) || ObjectUtils.isEmpty(eqClassCode)) {
+            log.error("推送DMP设备台账失败，系统设备类型信科中心编码为空,跳过。对象id为：{},信科系统编码:{},信科设备编码:{}", objectId, syClassCode, eqClassCode);
+            return;
+        }
         List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
                 .getBasicObjectParamInfoPointDto(projectId, objectId, "huiyunzongbumingcheng");
         String mountSite = CollectionUtils.isEmpty(objectParamInfoPointDtos) ? null : objectParamInfoPointDtos.get(0).getOutParamId();
-        final MessageModelDto messageModelDto = fromModel(mountSite, leaseProjectId, xkzxClassCodeDtos.get(0).getSyClassCode(),
-                xkzxClassCodeDtos.get(0).getEqClassCode(), buildBatchNo(projectId), objectId, localName);
+        final MessageModelDto messageModelDto = fromModel(mountSite, leaseProjectId, syClassCode,
+                eqClassCode, buildBatchNo(projectId), objectId, localName);
         TypeUtils.compatibleWithJavaBean = true;
         String str = JSONObject.toJSONStringWithDateFormat(messageModelDto, "yyyy-MM-dd HH:mm:ss", SerializerFeature.WriteMapNullValue);
         log.info("推送DMP设备台账数据为：{}", str);
