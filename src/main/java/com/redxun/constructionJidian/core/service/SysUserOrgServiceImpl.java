@@ -66,11 +66,11 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         String orgIdStrings = sysUserOrgs.stream().map(SysUserOrg::getOrgId).collect(Collectors.joining(","));
         String orgId = queryData.getParams().get("orgId");
         if (StringUtils.isNotBlank(orgId)) {
-            orgId = orgId + "," + orgIdStrings;
+            orgId = orgIdStrings + "," + orgId;
         } else {
             orgId = orgIdStrings;
         }
-        queryData.getParams().put("orgId", orgId);
+        queryData.getParams().put("orgIds", orgId);
         log.info("调用中台接口:{},参数:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = jpaasUserClient.queryByOrgAndRolePage(queryData);
         log.info("调用中台接口:{},返回:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(jsonPageResult));
@@ -157,15 +157,20 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         this.updateBatchById(sysUserOrgs);
         Map<String, String> param = new HashMap<>();
         param.put("userIds", userIds);
-        param.put("roleIds", roleIds);
-        param.put("tenantId", ContextUtil.getCurrentTenantId());
-        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
-        JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
-        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            throw new CustomException(jsonResult.getMessage());
+        if (StringUtils.isNotBlank(roleIds)) {
+            param.put("roleIds", roleIds);
+
+            param.put("tenantId", ContextUtil.getCurrentTenantId());
+            log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
+            JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
+            log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
+            if (!jsonResult.getSuccess()) {
+                throw new CustomException(jsonResult.getMessage());
+            }
+            return jsonResult;
+        }else {
+            return JsonResult.Success("修改成功");
         }
-        return jsonResult;
     }
 
     @GlobalTransactional(rollbackFor = Exception.class)

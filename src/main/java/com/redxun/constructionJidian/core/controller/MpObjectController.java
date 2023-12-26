@@ -26,6 +26,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,7 +71,10 @@ public class MpObjectController {
 
     @GetMapping("test/{orgId}")
     public JsonResult test(@PathVariable String orgId) {
-        JsonResult jsonResult = spaceClient.getProjectIdByOrgIdList(orgId);
+        List<String> list = new ArrayList<>();
+        list.add("66166");
+        list.add("532995304");
+        JsonResult jsonResult = spaceClient.getJdprojectIdByOrgIdList(orgId);
         return jsonResult;
     }
 
