@@ -83,10 +83,9 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         List<String> projectIds = new ArrayList<>();
         List<SysUserProject> sysUserProjects = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
-        if (CollectionUtils.isEmpty(sysUserProjects)) {
-            return JsonResult.Fail("请绑定所属项目");
+        if (!CollectionUtils.isEmpty(sysUserProjects)) {
+            projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
         }
-        projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
@@ -108,6 +107,9 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
                     projectIds.add(data.get(orgId));
                 }
             });
+        }
+        if(CollectionUtils.isEmpty(projectIds)){
+            return JsonResult.Fail("所属项目不能为空");
         }
         log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
         JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);

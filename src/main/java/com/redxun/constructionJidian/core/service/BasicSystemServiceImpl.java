@@ -84,7 +84,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             for (BasicSystem basicSystem : page.getRecords()) {
                 ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
                 if (showInfoPoint) {
-                    objectInfoPointListVo = buildObjectListVo(basicSystem);
+                    objectInfoPointListVo = buildObjectListVo(basicSystem, true);
                 } else {
                     BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
                 }
@@ -211,7 +211,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             List<ObjectInfoPointListVo> list = new ArrayList<>();
             if (!CollectionUtils.isEmpty(basicSystems)) {
                 for (BasicSystem basicSystem : basicSystems) {
-                    ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem);
+                    ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem, false);
                     list.add(objectInfoPointListVo);
                 }
             }
@@ -235,7 +235,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      * @param basicSystem
      * @return
      */
-    private ObjectInfoPointListVo buildObjectListVo(BasicSystem basicSystem) {
+    private ObjectInfoPointListVo buildObjectListVo(BasicSystem basicSystem, boolean flag) {
         //对象基础信息开始
         ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
         BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
@@ -246,7 +246,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
         }
         //对象动态态信息结束
         objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(
-                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfoPointListVo.getClassCode(), true));
+                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfoPointListVo.getClassCode(), flag));
         return objectInfoPointListVo;
     }
 

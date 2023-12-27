@@ -555,7 +555,7 @@ public class MpObjectServiceImpl {
         }
         List<ObjectInfoPointListVo> list = new ArrayList<>();
         for (Object obj : data) {
-            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj);
+            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj, true);
             if (!ObjectUtils.isEmpty(objectInfoPointListVo)) {
                 list.add(objectInfoPointListVo);
             }
@@ -702,7 +702,7 @@ public class MpObjectServiceImpl {
         List data = (List) jsonResult.getData();
         List<ObjectInfoPointListVo> list = new ArrayList<>();
         for (Object obj : data) {
-            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj);
+            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj, false);
             if (!ObjectUtils.isEmpty(objectInfoPointListVo)) {
                 list.add(objectInfoPointListVo);
             }
@@ -779,7 +779,7 @@ public class MpObjectServiceImpl {
      * @param obj
      * @return
      */
-    private ObjectInfoPointListVo buildObjectListVo(Object obj) {
+    private ObjectInfoPointListVo buildObjectListVo(Object obj, boolean flag) {
         //主对象
         JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
         String projectId = jsonObject.getString("jdProjectId");
@@ -819,7 +819,7 @@ public class MpObjectServiceImpl {
         }
         //对象基础信息结束
         objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(projectId,
-                objectInfoPointListVo.getId(), objectInfoPointListVo.getLocalName(), objectInfoPointListVo.getClassCode(), true));
+                objectInfoPointListVo.getId(), objectInfoPointListVo.getLocalName(), objectInfoPointListVo.getClassCode(), flag));
         return objectInfoPointListVo;
     }
 
