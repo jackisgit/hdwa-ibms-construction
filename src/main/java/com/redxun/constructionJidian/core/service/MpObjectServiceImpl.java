@@ -98,14 +98,47 @@ public class MpObjectServiceImpl {
     public void exportExcel(String projectId, HttpServletResponse response) {
         final List<Map<String, Object>> sheetsList = Lists.newArrayList();
         // 加入多sheet配置列表
-        sheetsList.add(exportProjectDTO(projectId));
-        sheetsList.add(exportBuildingDTO(projectId));
-        sheetsList.add(exportFloorDTO(projectId));
-        sheetsList.add(exportSpaceDTO(projectId));
-        sheetsList.add(exportSystemDTO(projectId));
-        sheetsList.add(exportEquipmentDTO(projectId));
+        long l1 = System.currentTimeMillis();
+        Map<String, Object> exportProjectDTO = exportProjectDTO(projectId);
+        if (!ObjectUtils.isEmpty(exportProjectDTO)) {
+            sheetsList.add(exportProjectDTO);
+        }
+        long l2 = System.currentTimeMillis();
+        log.info("处理项目耗时:{}", l2 - l1);
+        Map<String, Object> exportBuildingDTO = exportBuildingDTO(projectId);
+        if (!ObjectUtils.isEmpty(exportBuildingDTO)) {
+            sheetsList.add(exportBuildingDTO);
+        }
+        long l3 = System.currentTimeMillis();
+        log.info("处理建筑耗时:{}", l3 - l2);
+        Map<String, Object> exportFloorDTO = exportFloorDTO(projectId);
+        if (!ObjectUtils.isEmpty(exportFloorDTO)) {
+            sheetsList.add(exportFloorDTO);
+        }
+        long l4 = System.currentTimeMillis();
+        log.info("处理楼层耗时:{}", l4 - l3);
+        Map<String, Object> exportSpaceDTO = exportSpaceDTO(projectId);
+        if (!ObjectUtils.isEmpty(exportSpaceDTO)) {
+            sheetsList.add(exportSpaceDTO);
+        }
+        long l5 = System.currentTimeMillis();
+        log.info("处理空间耗时:{}", l5 - l4);
+        Map<String, Object> exportSystemDTO = exportSystemDTO(projectId);
+        if (!ObjectUtils.isEmpty(exportSystemDTO)) {
+            sheetsList.add(exportSystemDTO);
+        }
+        long l6 = System.currentTimeMillis();
+        log.info("处理系统耗时:{}", l6 - l5);
+        Map<String, Object> exportEquipmentDTO = exportEquipmentDTO(projectId);
+        if (!ObjectUtils.isEmpty(exportEquipmentDTO)) {
+            sheetsList.add(exportEquipmentDTO);
+        }
+        long l7 = System.currentTimeMillis();
+        log.info("处理设备耗时:{}", l7 - l6);
         //导出操作
-        FileUtil.exportExcel(sheetsList, "台账数据.xlsx", response);
+        FileUtil.exportExcel(sheetsList, "台账数据--" + new SimpleDateFormat("yyyy-MM-dd").format(new Date()) + ".xlsx", response);
+        long l8 = System.currentTimeMillis();
+        log.info("导出数据总耗时:{}，导出耗时{}", l8 - l1, l8 - l7);
     }
 
     /**
@@ -140,6 +173,9 @@ public class MpObjectServiceImpl {
             //项目ID
             Object jdProjectId = JSONPath.read(jsonString, "$[" + i + "].jdProjectId");
             projectDTO.setJdProjectId(jdProjectId);
+            //开业时间
+            Object businessOpeningTime = JSONPath.read(jsonString, "$[" + i + "].businessOpeningTime");
+            projectDTO.setBusinessOpeningTime(businessOpeningTime);
             //省市区
             String addrProvince = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrProvince"));
             String addrCity = String.valueOf(JSONPath.read(jsonString, "$[" + i + "].infos.addrCity"));
@@ -158,9 +194,6 @@ public class MpObjectServiceImpl {
             //纬度
             Object latitude = JSONPath.read(jsonString, "$[" + i + "].infos.latitude");
             projectDTO.setLatitude(latitude);
-            //开业时间
-            Object businessOpeningTime = convertToDateTimeString((Long) JSONPath.read(jsonString, "$[" + i + "].infos.businessOpeningTime"));
-            projectDTO.setBusinessOpeningTime(businessOpeningTime);
             list.add(projectDTO);
         }
 
@@ -303,7 +336,7 @@ public class MpObjectServiceImpl {
             equimentDTO.setIndex(index);
             Object classCode = JSONPath.read(jsonString, "$[" + i + "].classCode");
             List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
-                    .eq(SystemEquipmentType::getClassCode, classCode).eq(SystemEquipmentType::getType, "equipment")
+                    .eq(SystemEquipmentType::getClassCode, classCode).eq(SystemEquipmentType::getIfTree, 1)
             );
             equimentDTO.setType(CollectionUtils.isEmpty(systemEquipmentTypes) ? null : systemEquipmentTypes.get(0).getName());
             Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
@@ -311,8 +344,9 @@ public class MpObjectServiceImpl {
             Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
             equimentDTO.setLocalName(localName);
             Object id = JSONPath.read(jsonString, "$[" + i + "].id");
-            List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId)
-                    .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, id).select(BasicRelation::getObjFrom)
+            List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
+                    .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ)
+                    .eq(BasicRelation::getObjTo, id).eq(BasicRelation::getStatus, 0).select(BasicRelation::getObjFrom)
             );
             if (!CollectionUtils.isEmpty(basicRelations)) {
                 BasicSystem basicSystem = basicSystemService.getById(basicRelations.get(0).getObjFrom());
@@ -371,7 +405,10 @@ public class MpObjectServiceImpl {
         params.put("classCode", classCode);
         log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
+        long l1 = System.currentTimeMillis();
         log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
+        long l2 = System.currentTimeMillis();
+        log.info("打印日志消耗：{}", l2 - l1);
         if (!jsonPageResult.getSuccess()) {
             log.error("调用中台接口结果失败");
             return null;
