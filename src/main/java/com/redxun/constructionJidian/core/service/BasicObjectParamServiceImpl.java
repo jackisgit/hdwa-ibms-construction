@@ -425,7 +425,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             basicSystemParam.setClassCode(classCode);
         }
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
-                .setEntity(basicSystemParam).select(BasicSystem::getId));
+                .setEntity(basicSystemParam).select(BasicSystem::getId).orderByAsc(BasicSystem::getLocalId));
         if (CollectionUtils.isEmpty(basicSystems)) {
             return;
         }

@@ -331,7 +331,8 @@ public class MpObjectServiceImpl {
     }
 
     private Map<String, Object> exportSystemDTO(String projectId) {
-        List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
+                .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0).orderByAsc(BasicSystem::getLocalId));
         if (CollectionUtils.isEmpty(basicSystems)) {
             return null;
         }

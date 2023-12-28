@@ -79,7 +79,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             BasicSystemParams.setLocalId(params.get("localId"));
             BasicSystemParams.setLocalName(params.get("localName"));
             BasicSystemParams.setStatus(0);
-            page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams));
+            page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
             List<ObjectInfoPointListVo> list = new ArrayList<>();
             for (BasicSystem basicSystem : page.getRecords()) {
                 ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
@@ -123,7 +123,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             BasicSystemParams.setLocalId(params.get("localId"));
             BasicSystemParams.setLocalName(params.get("localName"));
             BasicSystemParams.setStatus(0);
-            final List<BasicSystem> data = this.list(new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams));
+            final List<BasicSystem> data = this.list(new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
             if (CollectionUtils.isEmpty(data)) {
                 log.error("接口返回列表为空");
                 return JsonPageResult.getFail("查询接口为空");

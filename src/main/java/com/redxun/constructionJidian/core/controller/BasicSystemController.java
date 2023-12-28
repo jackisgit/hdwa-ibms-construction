@@ -210,7 +210,8 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      */
     @RequestMapping({"/count"})
     public JsonResult count(@RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
-        final int count = basicSystemService.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        final int count = basicSystemService.count(new LambdaQueryWrapper<BasicSystem>()
+                .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0));
         return JsonResult.Success("成功").setData(count).setShow(false);
     }
 
@@ -241,7 +242,8 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      */
     @GetMapping({"/queryByProjectId"})
     public JsonResult queryByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
-        final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
+                .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0).orderByAsc(BasicSystem::getLocalId));
         return JsonResult.Success("成功").setData(basicSystems);
     }
 
