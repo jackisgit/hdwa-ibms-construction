@@ -198,7 +198,7 @@ public class MpObjectController {
      */
     @RequestMapping({"/syncEquipmentLedger"})
     public void syncEquipmentLedger() {
-        basicObjectService.syncEquipmentLedger();
+        basicObjectService.syncLedger();
     }
 
 }

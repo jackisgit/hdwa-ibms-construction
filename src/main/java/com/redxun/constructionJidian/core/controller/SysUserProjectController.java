@@ -1,17 +1,17 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
 import com.redxun.constructionJidian.core.dto.UserProjectSaveDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
 import com.redxun.constructionJidian.core.service.SysUserProjectServiceImpl;
 import com.redxun.web.controller.BaseController;
@@ -45,7 +45,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
     SysUserOrgServiceImpl sysUserOrgService;
 
     @Resource
-    SpaceClient spaceClient;
+    SpaceClientFeignHandler spaceClientFeignHandlert;
 
 
     @Override
@@ -91,29 +91,20 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
             sysUserOrgs.forEach(sysUserOrg -> {
                 String orgId = sysUserOrg.getOrgId();
-                log.info("调用中台接口:{},参数:{}", "spaceClient.getJdprojectIdByOrgIdList", orgId);
-                JsonResult getProjectIdByOrgIdJsonResult = spaceClient.getJdprojectIdByOrgIdList(orgId);
-                log.info("调用中台接口:{},返回:{}", "spaceClient.getJdprojectIdByOrgIdList", JSONObject.toJSONString(getProjectIdByOrgIdJsonResult));
-                if (!getProjectIdByOrgIdJsonResult.getSuccess()) {
-                    log.error("调用中台接口失败");
+                try {
+                    Map<String, Object> data = spaceClientFeignHandlert.getJdprojectIdByOrgIdList(orgId);
+                    if (!ObjectUtils.isEmpty(data.get(orgId))) {
+                        projectIds.add(String.valueOf(data.get(orgId)));
+                    }
+                } catch (CustomException e) {
                     return;
-                }
-                if (ObjectUtils.isEmpty(getProjectIdByOrgIdJsonResult.getData())) {
-                    log.error("调用中台接口结果为空");
-                    return;
-                }
-                Map<String, String> data = (Map<String, String>) getProjectIdByOrgIdJsonResult.getData();
-                if (!ObjectUtils.isEmpty(data.get(orgId))) {
-                    projectIds.add(data.get(orgId));
                 }
             });
         }
-        if(CollectionUtils.isEmpty(projectIds)){
+        if (CollectionUtils.isEmpty(projectIds)) {
             return JsonResult.Fail("所属项目不能为空");
         }
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
-        JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));
+        JsonResult jsonResult = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
         return jsonResult;
     }
 

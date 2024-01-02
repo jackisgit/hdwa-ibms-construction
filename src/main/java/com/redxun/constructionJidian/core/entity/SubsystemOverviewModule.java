@@ -88,6 +88,7 @@ public class SubsystemOverviewModule extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+
     @JsonCreator
     public SubsystemOverviewModule() {
     }

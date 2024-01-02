@@ -63,44 +63,31 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      * @param showInfoPoint 是否显示信息点
      * @return
      */
-    public JsonPageResult list(QueryData queryData, boolean showInfoPoint) {
-        JsonPageResult jsonResult = JsonPageResult.getSuccess("返回数据成功!");
-        try {
-            ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest request = servletRequestAttributes.getRequest();
-            String url = request.getRequestURI();
-            long start = System.currentTimeMillis();
-            //参数转换
-            Map<String, String> params = queryData.getParams();
-            Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());
-            BasicSystem BasicSystemParams = new BasicSystem();
-            BasicSystemParams.setProjectId(params.get("projectId"));
-            BasicSystemParams.setClassCode(params.get("classCode"));
-            BasicSystemParams.setLocalId(params.get("localId"));
-            BasicSystemParams.setLocalName(params.get("localName"));
-            BasicSystemParams.setStatus(0);
-            page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
-            List<ObjectInfoPointListVo> list = new ArrayList<>();
-            for (BasicSystem basicSystem : page.getRecords()) {
-                ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
-                if (showInfoPoint) {
-                    objectInfoPointListVo = buildObjectListVo(basicSystem, true);
-                } else {
-                    BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
-                }
-                list.add(objectInfoPointListVo);
+    public Page<ObjectInfoPointListVo> list(QueryData queryData, boolean showInfoPoint) {
+        //参数转换
+        Map<String, String> params = queryData.getParams();
+        Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());
+        BasicSystem BasicSystemParams = new BasicSystem();
+        BasicSystemParams.setProjectId(params.get("projectId"));
+        BasicSystemParams.setClassCode(params.get("classCode"));
+        BasicSystemParams.setLocalId(params.get("localId"));
+        BasicSystemParams.setLocalName(params.get("localName"));
+        BasicSystemParams.setStatus(0);
+        page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
+        List<ObjectInfoPointListVo> list = new ArrayList<>();
+        for (BasicSystem basicSystem : page.getRecords()) {
+            ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
+            if (showInfoPoint) {
+                objectInfoPointListVo = buildObjectListVo(basicSystem, true);
+            } else {
+                BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
             }
-            Page<ObjectInfoPointListVo> objectInfoPointListVoPage = new Page();
-            BeanUtils.copyProperties(page, objectInfoPointListVoPage);
-            objectInfoPointListVoPage.setRecords(list);
-            jsonResult.setPageData(objectInfoPointListVoPage);
-            log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
-        } catch (Exception e) {
-            jsonResult.setSuccess(Boolean.FALSE);
-            log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("失败");
+            list.add(objectInfoPointListVo);
         }
-        return jsonResult;
+        Page<ObjectInfoPointListVo> objectInfoPointListVoPage = new Page();
+        BeanUtils.copyProperties(page, objectInfoPointListVoPage);
+        objectInfoPointListVoPage.setRecords(list);
+        return objectInfoPointListVoPage;
     }
 
     /**

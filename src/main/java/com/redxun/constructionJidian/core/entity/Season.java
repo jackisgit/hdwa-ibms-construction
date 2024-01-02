@@ -78,6 +78,7 @@ public class Season extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+
     @JsonCreator
     public Season() {
     }

@@ -91,6 +91,7 @@ public class SystemPhoto extends BaseExtEntity<String> {
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+
     @JsonCreator
     public SystemPhoto() {
     }

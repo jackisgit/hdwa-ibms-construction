@@ -98,6 +98,7 @@ public class BasicSystem extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "STATUS_")
     private Integer status;
+
     @JsonCreator
     public BasicSystem() {
     }
