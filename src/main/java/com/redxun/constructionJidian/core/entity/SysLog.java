@@ -108,6 +108,7 @@ public class SysLog extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "USER_NAME_")
     private String userName;
+
     @JsonCreator
     public SysLog() {
     }

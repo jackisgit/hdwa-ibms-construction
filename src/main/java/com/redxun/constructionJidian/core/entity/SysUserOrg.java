@@ -83,6 +83,7 @@ public class SysUserOrg extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "PATH_")
     private String path;
+
     @JsonCreator
     public SysUserOrg() {
     }

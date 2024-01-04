@@ -1,9 +1,6 @@
 package com.redxun.constructionJidian.core.service;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redxun.api.feign.DwdOrgClient;
-import com.redxun.api.feign.JpaasUserClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -15,6 +12,8 @@ import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.core.dto.UserOrgAddDto;
 import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
+import com.redxun.constructionJidian.core.feignHandlder.DwdOrgClientFeignHandler;
+import com.redxun.constructionJidian.core.feignHandlder.JpaasUserClientFeignHandler;
 import com.redxun.constructionJidian.core.mapper.sysUserOrgMapper;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
@@ -35,11 +34,11 @@ import java.util.stream.Collectors;
 public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, SysUserOrg> implements BaseService<SysUserOrg> {
 
     @Resource
-    DwdOrgClient dwdOrgClient;
+    private DwdOrgClientFeignHandler dwdOrgClientFeignHandler;
     @Resource
     private sysUserOrgMapper sysUserOrgMapper;
     @Resource
-    private JpaasUserClient jpaasUserClient;
+    private JpaasUserClientFeignHandler jpaasUserClientFeignHandler;
     @Resource
     private SysUserProjectServiceImpl userProjectService;
 
@@ -71,21 +70,8 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             orgId = orgIdStrings;
         }
         queryData.getParams().put("orgIds", orgId);
-        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(queryData));
-        JsonPageResult jsonPageResult = jpaasUserClient.queryByOrgAndRolePage(queryData);
-        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.queryByOrgAndRolePage", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.info("调用中台接口失败");
-            return jsonPageResult;
-        }
-        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-            log.error("调用中台接口结果为空");
-            return jsonPageResult;
-        }
+        JsonPageResult jsonPageResult = jpaasUserClientFeignHandler.queryByOrgAndRolePage(queryData);
         List<Map<String, Object>> userList = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-        if (CollectionUtils.isEmpty(userList)) {
-            return jsonPageResult;
-        }
         List<String> orgIdList = new ArrayList<>();
         for (Map<String, Object> map : userList) {
             List<SysUserOrg> userOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, map.get("userId")));
@@ -98,21 +84,12 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             map.put("jdUserOrgId", userOrgs.get(0).getId());
             map.put("path", userOrgs.get(0).getPath());
         }
-        if (CollectionUtils.isEmpty(orgIdList)) {
+        List<Map<String, Object>> dataList;
+        try {
+            dataList = dwdOrgClientFeignHandler.getByIdList(orgIdList);
+        } catch (CustomException e) {
             return jsonPageResult;
         }
-        log.info("调用中台接口:{},参数:{}", "dwdOrgClient.getByIdList", JSONObject.toJSONString(orgIdList));
-        JsonResult jsonResult = dwdOrgClient.getByIdList(orgIdList);
-        log.info("调用中台接口:{},返回:{}", "dwdOrgClient.getByIdList", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            log.error("调用中台接口失败");
-            return jsonPageResult;
-        }
-        if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return jsonPageResult;
-        }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonResult.getData();
         for (Map<String, Object> map : userList) {
             for (Map<String, Object> data : dataList) {
                 if (ObjectUtils.isEmpty(map.get("jdOrgId")) || ObjectUtils.isEmpty(data.get("orgId"))) {
@@ -142,9 +119,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         param.put("userIds", userOrgAddDto.getUserIds());
         param.put("roleIds", userOrgAddDto.getRoleIds());
         param.put("tenantId", ContextUtil.getCurrentTenantId());
-        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
-        JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
-        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
+        JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
         }
@@ -159,16 +134,13 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         param.put("userIds", userIds);
         if (StringUtils.isNotBlank(roleIds)) {
             param.put("roleIds", roleIds);
-
             param.put("tenantId", ContextUtil.getCurrentTenantId());
-            log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
-            JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
-            log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
+            JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
             if (!jsonResult.getSuccess()) {
                 throw new CustomException(jsonResult.getMessage());
             }
             return jsonResult;
-        }else {
+        } else {
             return JsonResult.Success("修改成功");
         }
     }
@@ -179,9 +151,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         Map<String, String> param = new HashMap<>();
         param.put("userIds", userOrgDelDto.getUserIds());
         param.put("tenantId", ContextUtil.getCurrentTenantId());
-        log.info("调用中台接口:{},参数:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(param));
-        JsonResult jsonResult = jpaasUserClient.updateUserRoleJd(param);
-        log.info("调用中台接口:{},返回:{}", "jpaasUserClient.updateUserRoleJd", JSONObject.toJSONString(jsonResult));
+        JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
         }

@@ -4,7 +4,6 @@ import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.JSONPath;
 import com.alibaba.fastjson.serializer.SerializerFeature;
@@ -12,19 +11,20 @@ import com.alibaba.fastjson.util.TypeUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.entity.JsonPage;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.*;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
-import com.redxun.constructionJidian.core.test.*;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
+import com.redxun.constructionJidian.core.ledger.*;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
@@ -62,7 +62,7 @@ public class MpObjectServiceImpl {
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
     @Resource
-    private SpaceClient spaceClient;
+    private SpaceClientFeignHandler spaceClientFeignHandler;
     @Resource
     private SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
     @Resource
@@ -77,16 +77,6 @@ public class MpObjectServiceImpl {
     private RedisTemplate redisTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
-
-    private String convertToDateTimeString(long timestamp) {
-        // 创建一个Date对象，将时间戳作为参数传递给构造函数
-        Date date = new Date(timestamp);
-        // 创建SimpleDateFormat对象，定义日期时间的格式
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        // 使用SimpleDateFormat对象的format()方法将Date对象格式化为字符串
-        String dateTimeString = sdf.format(date);
-        return dateTimeString;
-    }
 
     //表格分为项目、建筑、楼层、空间、系统、设备六个sheet页。
     //项目页字段包括：序号、项目名称、项目编码、项目ID（机电ID）、省市区、建筑层数、气候带、经度、纬度、开业时间。
@@ -136,7 +126,7 @@ public class MpObjectServiceImpl {
         long l7 = System.currentTimeMillis();
         log.info("处理设备耗时:{}", l7 - l6);
         //导出操作
-        FileUtil.exportExcel(sheetsList, "台账数据--" + new SimpleDateFormat("yyyy-MM-dd").format(new Date()) + ".xlsx", response);
+        FileUtil.exportExcel(sheetsList, "台账数据--" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx", response);
         long l8 = System.currentTimeMillis();
         log.info("导出数据总耗时:{}，导出耗时{}", l8 - l1, l8 - l7);
     }
@@ -150,19 +140,15 @@ public class MpObjectServiceImpl {
     private Map<String, Object> exportProjectDTO(String projectId) {
         List<String> projectIds = new ArrayList<>();
         projectIds.add(projectId);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
-        JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            log.error("调用中台接口失败");
+        List<Map<String, Object>> data;
+        try {
+            data = spaceClientFeignHandler.getObjectByJdProjectIdList(projectIds);
+        } catch (CustomException e) {
+            return null;
         }
-        if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            log.error("调用中台接口结果为空");
-        }
-        int size = ((Collection) jsonResult.getData()).size();
-        String jsonString = JSONObject.toJSONString(jsonResult.getData());
+        String jsonString = JSONObject.toJSONString(data);
         List<ProjectDTO> list = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < data.size(); i++) {
             ProjectDTO projectDTO = new ProjectDTO();
             //序号
             int index = i + 1;
@@ -214,20 +200,20 @@ public class MpObjectServiceImpl {
      * @return
      */
     private Map<String, Object> exportBuildingDTO(String projectId) {
-        Object building = getJsonPageResult(projectId, "building", null);
-        if (ObjectUtils.isEmpty(building)) {
+        List<Map<String, Object>> buildings = null;
+        try {
+            buildings = getJsonPageResult(projectId, "building", null);
+        } catch (CustomException e) {
             return null;
         }
-        int size = ((Collection) building).size();
-        String jsonString = JSONObject.toJSONString(building);
         List<BuildingDTO> list = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < buildings.size(); i++) {
             BuildingDTO buildingDTO = new BuildingDTO();
             int index = i + 1;
             buildingDTO.setIndex(index);
-            Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+            Object localId = buildings.get(i).get("localId");
             buildingDTO.setLocalId(localId);
-            Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+            Object localName = buildings.get(i).get("localName");
             buildingDTO.setLocalName(localName);
             list.add(buildingDTO);
         }
@@ -248,20 +234,20 @@ public class MpObjectServiceImpl {
      * @return
      */
     private Map<String, Object> exportFloorDTO(String projectId) {
-        Object floor = getJsonPageResult(projectId, "floor", null);
-        if (ObjectUtils.isEmpty(floor)) {
+        List<Map<String, Object>> floors = null;
+        try {
+            floors = getJsonPageResult(projectId, "floor", null);
+        } catch (CustomException e) {
             return null;
         }
-        int size = ((Collection) floor).size();
-        String jsonString = JSONObject.toJSONString(floor);
         List<FloorDTO> list = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < floors.size(); i++) {
             FloorDTO floorDTO = new FloorDTO();
             int index = i + 1;
             floorDTO.setIndex(index);
-            Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+            Object localId = floors.get(i).get("localId");
             floorDTO.setLocalId(localId);
-            Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+            Object localName = floors.get(i).get("localName");
             floorDTO.setLocalName(localName);
             list.add(floorDTO);
         }
@@ -288,19 +274,20 @@ public class MpObjectServiceImpl {
         }
         List<SpaceDTO> list = new ArrayList<>();
         for (ConstructionMapping constructionMapping : constructionMappings) {
-            Object space = getJsonPageResult(projectId, constructionMapping.getConstructionType(), constructionMapping.getConstructionClassCode());
-            if (ObjectUtils.isEmpty(space)) {
+            List<Map<String, Object>> spaces;
+            try {
+                spaces = getJsonPageResult(projectId, constructionMapping.getConstructionType(),
+                        constructionMapping.getConstructionClassCode());
+            } catch (CustomException e) {
                 continue;
             }
-            int size = ((Collection) space).size();
-            String jsonString = JSONObject.toJSONString(space);
-            for (int i = 0; i < size; i++) {
+            for (int i = 0; i < spaces.size(); i++) {
                 SpaceDTO spaceDTO = new SpaceDTO();
                 int index = i + 1;
                 spaceDTO.setIndex(index);
-                Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+                Object localId = spaces.get(0).get("localId");
                 spaceDTO.setLocalId(localId);
-                Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+                Object localName = spaces.get(0).get("localName");
                 spaceDTO.setLocalName(localName);
                 spaceDTO.setType(constructionMapping.getName());
                 list.add(spaceDTO);
@@ -323,27 +310,27 @@ public class MpObjectServiceImpl {
      * @return
      */
     private Map<String, Object> exportEquipmentDTO(String projectId) {
-        Object equipment = getJsonPageResult(projectId, "equipment", null);
-        if (ObjectUtils.isEmpty(equipment)) {
+        List<Map<String, Object>> equipments;
+        try {
+            equipments = getJsonPageResult(projectId, "equipment", null);
+        } catch (CustomException e) {
             return null;
         }
-        int size = ((Collection) equipment).size();
-        String jsonString = JSONObject.toJSONString(equipment);
         List<EquimentDTO> list = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < equipments.size(); i++) {
             EquimentDTO equimentDTO = new EquimentDTO();
             int index = i + 1;
             equimentDTO.setIndex(index);
-            Object classCode = JSONPath.read(jsonString, "$[" + i + "].classCode");
+            Object classCode = equipments.get(0).get("classCode");
             List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getClassCode, classCode).eq(SystemEquipmentType::getIfTree, 1)
             );
             equimentDTO.setType(CollectionUtils.isEmpty(systemEquipmentTypes) ? null : systemEquipmentTypes.get(0).getName());
-            Object localId = JSONPath.read(jsonString, "$[" + i + "].localId");
+            Object localId = equipments.get(0).get("localId");
             equimentDTO.setLocalId(localId);
-            Object localName = JSONPath.read(jsonString, "$[" + i + "].localName");
+            Object localName = equipments.get(0).get("localName");
             equimentDTO.setLocalName(localName);
-            Object id = JSONPath.read(jsonString, "$[" + i + "].id");
+            Object id = equipments.get(0).get("id");
             List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
                     .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ)
                     .eq(BasicRelation::getObjTo, id).eq(BasicRelation::getStatus, 0).select(BasicRelation::getObjFrom)
@@ -392,32 +379,19 @@ public class MpObjectServiceImpl {
     }
 
     /**
-     * 调用中台接口获取对象
+     * 获取对象
      *
      * @param projectId
      * @return
      */
-    private Object getJsonPageResult(String projectId, String objType, String classCode) {
+    private List<Map<String, Object>> getJsonPageResult(String projectId, String objType, String classCode) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", tenantId);
         params.put("objType", objType);
         params.put("classCode", classCode);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
-        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        long l1 = System.currentTimeMillis();
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
-        long l2 = System.currentTimeMillis();
-        log.info("打印日志消耗：{}", l2 - l1);
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口结果失败");
-            return null;
-        }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return null;
-        }
-        return jsonPageResult.getData();
+        List<Map<String, Object>> spaceList = spaceClientFeignHandler.getSpaceList(params);
+        return spaceList;
     }
 
     /**
@@ -433,7 +407,7 @@ public class MpObjectServiceImpl {
             HttpServletRequest request = servletRequestAttributes.getRequest();
             String url = request.getRequestURI();
             long start = System.currentTimeMillis();
-            List<Map<String, Object>> list = new ArrayList<>();
+            List<Map<String, String>> list = new ArrayList<>();
             //从中台查询项目、楼座（建筑）、楼层、空间
             getSpaceList(list, projectId);
             //从项目构建-机电查询系统
@@ -454,23 +428,17 @@ public class MpObjectServiceImpl {
      * @param list
      * @param projectId
      */
-    public void getSpaceList(List<Map<String, Object>> list, String projectId) {
+    public void getSpaceList(List<Map<String, String>> list, String projectId) {
         Map<String, String> params = new HashMap<>();
         params.put("jdProjectId", projectId);
         params.put("tenantId", tenantId);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
-        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口结果失败");
+        List<Map<String, Object>> data;
+        try {
+            data = spaceClientFeignHandler.getSpaceList(params);
+        } catch (CustomException e) {
             return;
         }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return;
-        }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
-        buildInfos(dataList, list);
+        buildInfos(data, list);
         return;
     }
 
@@ -480,15 +448,14 @@ public class MpObjectServiceImpl {
      * @param dataList
      * @param list
      */
-    private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, Object>> list) {
+    private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, String>> list) {
         if (CollectionUtils.isEmpty(dataList)) {
             return;
         }
         for (Map<String, Object> data : dataList) {
-            final Map<String, Object> infos = (Map<String, Object>) data.get("infos");
-            Object objType = data.get("objType");
-            Object classCode = data.get("classCode");
-            Object maxFloor = data.get("maxFloor");
+            String objType = String.valueOf(data.get("objType"));
+            String classCode = String.valueOf(data.get("classCode"));
+            String maxFloor = String.valueOf(data.get("maxFloor"));
             //如果classCode不为空，则根据对应关系表转换classCode
             if (ObjectUtils.isNotEmpty(classCode) && !"equipment".equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
@@ -499,17 +466,19 @@ public class MpObjectServiceImpl {
                     classCode = constructionMapping.getClassCode();
                 }
             }
-            Map<String, Object> map = new HashMap<>();
+            Map<String, String> map = new HashMap<>();
+            final Map<String, String> infos = (Map<String, String>) data.get("infos");
             if (CollectionUtils.isEmpty(infos)) {
                 continue;
             }
-            for (Map.Entry<String, Object> entry : infos.entrySet()) {
+            for (Map.Entry<String, String> entry : infos.entrySet()) {
                 map.put(entry.getKey(), entry.getValue());
             }
             if (ObjectUtils.isNotEmpty(data.get("maxFloor"))) {
                 map.put("maxFloor", maxFloor);
             }
-            buildBasicObject(map, data.get("id"), data.get("jdProjectId"), classCode, objType, data.get("localId"), data.get("localName"));
+            buildBasicObject(map, String.valueOf(data.get("id")), String.valueOf(data.get("jdProjectId")), classCode,
+                    objType, String.valueOf(data.get("localId")), String.valueOf(data.get("localName")));
             list.add(map);
 
         }
@@ -521,12 +490,12 @@ public class MpObjectServiceImpl {
      * @param list
      * @param projectId
      */
-    private void buildSystem(List<Map<String, Object>> list, String projectId) {
+    private void buildSystem(List<Map<String, String>> list, String projectId) {
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
                 .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0)
         );
         for (BasicSystem basicSystem : basicSystems) {
-            Map<String, Object> map = new HashMap<>();
+            Map<String, String> map = new HashMap<>();
             buildBasicObject(map, basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(),
                     "system", basicSystem.getLocalId(), basicSystem.getLocalName());
             list.add(map);
@@ -545,8 +514,8 @@ public class MpObjectServiceImpl {
      * @param localName  对象名称
      * @return
      */
-    private void buildBasicObject(Map<String, Object> map, Object id, Object projectId, Object classCode,
-                                  Object objectType, Object localId, Object localName) {
+    private void buildBasicObject(Map<String, String> map, String id, String projectId, String classCode,
+                                  String objectType, String localId, String localName) {
         map.put("id", id);
         map.put("projectId", projectId);
         map.put("classCode", classCode);
@@ -576,28 +545,15 @@ public class MpObjectServiceImpl {
      */
     public JsonPageResult list(QueryData queryData) {
         queryData.getParams().put("tenantId", tenantId);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(queryData));
-        JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.info("调用中台接口失败");
-            return jsonPageResult;
-        }
-        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-            log.error("调用中台接口结果为空");
-            return jsonPageResult;
-        }
-        List data = jsonPageResult.getResult().getData();
-        if (CollectionUtils.isEmpty(data)) {
-            return jsonPageResult;
-        }
+        List<Map<String, Object>> data = spaceClientFeignHandler.getSpacePage(queryData);
         List<ObjectInfoPointListVo> list = new ArrayList<>();
-        for (Object obj : data) {
-            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj, true);
+        for (Map<String, Object> map : data) {
+            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(map, true);
             if (!ObjectUtils.isEmpty(objectInfoPointListVo)) {
                 list.add(objectInfoPointListVo);
             }
         }
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
         jsonPageResult.getResult().setData(list);
         return jsonPageResult;
     }
@@ -624,33 +580,20 @@ public class MpObjectServiceImpl {
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
         params.put("localName", localNameParam);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
-        //请求中台全部数据
-        JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
-            return jsonPageResult;
-        }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return jsonPageResult;
-        }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+        List<Map<String, Object>> data = spaceClientFeignHandler.getSpaceList(params);
         List<ObjectInfoPointVo> list = new ArrayList<>();
-        for (Object obj : dataList) {
-            JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-            final String objectId = jsonObject.getString("id");
-            final String projectId = jsonObject.getString("jdProjectId");
-            final String localId = jsonObject.getString("localId");
-            final String localName = jsonObject.getString("localName");
-            String classCode = jsonObject.getString("classCode");
+        for (Map<String, Object> map : data) {
+            final String objectId = String.valueOf(map.get("id"));
+            final String projectId = String.valueOf(map.get("jdProjectId"));
+            final String localId = String.valueOf(map.get("localId"));
+            final String localName = String.valueOf(map.get("localName"));
+            String classCode = String.valueOf(map.get("classCode"));
             //主对象的从对象infos
-            JSONObject infos = (JSONObject) JSON.toJSON(jsonObject.get("infos"));
+            final Map<String, String> infos = (Map<String, String>) map.get("infos");
             //对象基础信息开始
-            final String buildingName = infos.getString("buildingName");
-            final String floorName = infos.getString("floorName");
-            final String objType = infos.getString("objType");
+            final String buildingName = infos.get("buildingName");
+            final String floorName = infos.get("floorName");
+            final String objType = infos.get("objType");
             String className = null;
             if (!"equipment".equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
@@ -726,20 +669,14 @@ public class MpObjectServiceImpl {
      * @return
      */
     public List<ObjectInfoPointListVo> getByIds(String id) {
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getByIds", id);
-        JsonResult jsonResult = spaceClient.getByIds(id);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getByIds", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            log.error("调用中台接口失败");
+        List<Map<String, Object>> mapList;
+        try {
+            mapList = spaceClientFeignHandler.getByIds(id);
+        } catch (CustomException e) {
             return null;
         }
-        if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return null;
-        }
-        List data = (List) jsonResult.getData();
         List<ObjectInfoPointListVo> list = new ArrayList<>();
-        for (Object obj : data) {
+        for (Map<String, Object> obj : mapList) {
             ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj, false);
             if (!ObjectUtils.isEmpty(objectInfoPointListVo)) {
                 list.add(objectInfoPointListVo);
@@ -773,32 +710,26 @@ public class MpObjectServiceImpl {
             final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
             objType = CollectionUtils.isEmpty(systemEquipmentTypes) ? classCode : systemEquipmentTypes.get(0).getName();
         } else {
-            log.info("调用中台接口:{},参数:{}", "spaceClient.getByIds", objectId);
-            final JsonResult jsonResult = spaceClient.getByIds(objectId);
-            log.info("调用中台接口:{},返回:{}", "spaceClient.getByIds", JSONObject.toJSONString(jsonResult));
-            if (!jsonResult.getSuccess()) {
-                log.error("调用中台接口失败");
-                return null;
-            }
-            if (ObjectUtils.isEmpty(jsonResult.getData())) {
-                log.error("调用中台接口结果为空");
-                return null;
-            }
-            List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
             objectDto = new ObjectDto();
             if (!flag) {
                 return objectDto;
             }
-            objectDto.setLocalName(mapList.get(0).get("localName"));
+            List<Map<String, Object>> mapList;
+            try {
+                mapList = spaceClientFeignHandler.getByIds(objectId);
+            } catch (Exception e) {
+                return null;
+            }
+            objectDto.setLocalName(String.valueOf(mapList.get(0).get("localName")));
             if (objectId.contains("Eq")) {
-                String classCode = mapList.get(0).get("classCode");
+                String classCode = String.valueOf(mapList.get(0).get("classCode"));
                 final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
                 objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
             } else if (objectId.contains("Sp")) {
-                String classCode = mapList.get(0).get("classCode");
+                String classCode = String.valueOf(mapList.get(0).get("classCode"));
                 final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
-                objType = CollectionUtils.isEmpty(constructionMappings) ? objType : constructionMappings.get(0).getName();
+                objType = CollectionUtils.isEmpty(constructionMappings) ? null : constructionMappings.get(0).getName();
             } else if (objectId.contains("Fl")) {
                 objType = "楼层";
             } else if (objectId.contains("Bd")) {
@@ -814,28 +745,29 @@ public class MpObjectServiceImpl {
     /**
      * 组装对象视图实体
      *
-     * @param obj
+     * @param map
      * @return
      */
-    private ObjectInfoPointListVo buildObjectListVo(Object obj, boolean flag) {
-        //主对象
-        JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-        String projectId = jsonObject.getString("jdProjectId");
-        //主对象的从对象infos
-        JSONObject infos = (JSONObject) JSON.toJSON(jsonObject.get("infos"));
-        String id = jsonObject.getString("id");
-        String localId = jsonObject.getString("localId");
-        String classCode = jsonObject.getString("classCode");
-        String objType = jsonObject.getString("objType");
-        //对象基础信息开始
+    private ObjectInfoPointListVo buildObjectListVo(Map<String, Object> map, boolean flag) {
         ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
-        objectInfoPointListVo.setBuildingName(infos.getString("buildingName"));
+        //主对象
+        String projectId = String.valueOf(map.get("jdProjectId"));
+        String id = String.valueOf(map.get("id"));
+        String localId = String.valueOf(map.get("localId"));
+        String classCode = String.valueOf(map.get("classCode"));
+        String objType = String.valueOf(map.get("objType"));
+        String localName = String.valueOf(map.get("localName"));
+        //对象基础信息开始
         objectInfoPointListVo.setId(id);
         objectInfoPointListVo.setLocalId(localId);
-        objectInfoPointListVo.setFloorName(infos.getString("floorName"));
-        objectInfoPointListVo.setLocalName(jsonObject.getString("localName"));
+        objectInfoPointListVo.setLocalName(localName);
         objectInfoPointListVo.setProjectId(projectId);
         objectInfoPointListVo.setClassCode(classCode);
+        //主对象的从对象infos
+        final Map<String, String> infos = (Map<String, String>) map.get("infos");
+
+        objectInfoPointListVo.setBuildingName(infos.get("buildingName"));
+        objectInfoPointListVo.setFloorName(infos.get("floorName"));
         if (!StringUtils.isEmpty(classCode) && !"equipment".equals(objType)) {
             List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                     new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
@@ -864,24 +796,16 @@ public class MpObjectServiceImpl {
     /**
      * 同步设备台账到大数据中心
      */
-    public void syncEquipmentLedger() {
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getJdProjectList", "JD");
-        final JsonResult jsonResult = spaceClient.getJdProjectList("JD");
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getJdProjectList", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            log.error("调用中台接口失败");
-        }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonResult.getData();
-        if (CollectionUtils.isEmpty(dataList)) {
-            log.error("调用中台接口结果为空");
-            return;
-        }
-        for (int i = 0; i < dataList.size(); i++) {
-            Map<String, String> obj = dataList.get(i);
+    public void syncLedger() {
+        List<Map<String, Object>> data = spaceClientFeignHandler.getJdProjectList();
+        for (int i = 0; i < data.size(); i++) {
+            Map<String, Object> map = data.get(i);
+            String projectId = String.valueOf(map.get("jdProjectId"));
+            String leaseProjectId = String.valueOf(map.get("leaseProjectId"));
             //同步设备台账
-            syncEquipmentLedgerByProjectId(obj.get("jdProjectId"), obj.get("leaseProjectId"));
+            syncEquipmentLedgerByProjectId(projectId, leaseProjectId);
             //同步系统级设备台账
-            syncSystemLedgerByProjectId(obj.get("jdProjectId"), obj.get("leaseProjectId"));
+            syncSystemLedgerByProjectId(projectId, leaseProjectId);
         }
 
     }
@@ -897,23 +821,17 @@ public class MpObjectServiceImpl {
         params.put("jdProjectId", projectId);
         params.put("tenantId", tenantId);
         params.put("objType", "equipment");
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
-        //请求中台全部设备数据
-        JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
+        List<Map<String, Object>> data;
+        try {
+            data = spaceClientFeignHandler.getSpaceList(params);
+        } catch (CustomException e) {
             return;
         }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return;
-        }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
         //遍历发送设备数据
-        for (int i = 0; i < dataList.size(); i++) {
-            Map<String, String> obj = dataList.get(i);
-            sendMsg(projectId, leaseProjectId, obj.get("classCode"), obj.get("id"), obj.get("localName"));
+        for (int i = 0; i < data.size(); i++) {
+            Map<String, Object> map = data.get(i);
+            sendMsg(projectId, leaseProjectId, String.valueOf(map.get("classCode")), String.valueOf(map.get("id")),
+                    String.valueOf(map.get("localName")));
         }
     }
 

@@ -83,6 +83,7 @@ public class SysUserProject extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "USER_ID_")
     private String userId;
+
     @JsonCreator
     public SysUserProject() {
     }

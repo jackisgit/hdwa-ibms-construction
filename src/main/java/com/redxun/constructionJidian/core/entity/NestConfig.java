@@ -61,6 +61,7 @@ public class NestConfig extends BaseExtEntity<java.lang.String> {
     //版本号
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+
     @JsonCreator
     public NestConfig() {
     }

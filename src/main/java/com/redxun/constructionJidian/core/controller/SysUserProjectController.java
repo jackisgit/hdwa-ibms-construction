@@ -1,23 +1,23 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.utils.ContextUtil;
+import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
 import com.redxun.constructionJidian.core.dto.UserProjectSaveDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.entity.SysUserProject;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
 import com.redxun.constructionJidian.core.service.SysUserProjectServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +26,7 @@ import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,7 +46,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
     SysUserOrgServiceImpl sysUserOrgService;
 
     @Resource
-    SpaceClient spaceClient;
+    SpaceClientFeignHandler spaceClientFeignHandlert;
 
 
     @Override
@@ -86,35 +87,33 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         if (!CollectionUtils.isEmpty(sysUserProjects)) {
             projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
         }
+        if (CollectionUtils.isEmpty(projectIds)) {
+            return JsonResult.Fail("所属项目不能为空");
+        }
+        List<Map<String, Object>> list = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
+            String tenantId = ContextUtil.getCurrentTenantId();
             sysUserOrgs.forEach(sysUserOrg -> {
                 String orgId = sysUserOrg.getOrgId();
-                log.info("调用中台接口:{},参数:{}", "spaceClient.getJdprojectIdByOrgIdList", orgId);
-                JsonResult getProjectIdByOrgIdJsonResult = spaceClient.getJdprojectIdByOrgIdList(orgId);
-                log.info("调用中台接口:{},返回:{}", "spaceClient.getJdprojectIdByOrgIdList", JSONObject.toJSONString(getProjectIdByOrgIdJsonResult));
-                if (!getProjectIdByOrgIdJsonResult.getSuccess()) {
-                    log.error("调用中台接口失败");
+                try {
+                    Map<String, String> param = new HashMap<>();
+                    param.put("tenantId", tenantId);
+                    param.put("orgId", orgId);
+                    List<Map<String, Object>> data;
+                    try {
+                        data = spaceClientFeignHandlert.getProjectListByOrgRangeId(param);
+                    } catch (Exception e) {
+                        return;
+                    }
+                    list.addAll(data);
+                } catch (CustomException e) {
                     return;
-                }
-                if (ObjectUtils.isEmpty(getProjectIdByOrgIdJsonResult.getData())) {
-                    log.error("调用中台接口结果为空");
-                    return;
-                }
-                Map<String, String> data = (Map<String, String>) getProjectIdByOrgIdJsonResult.getData();
-                if (!ObjectUtils.isEmpty(data.get(orgId))) {
-                    projectIds.add(data.get(orgId));
                 }
             });
         }
-        if(CollectionUtils.isEmpty(projectIds)){
-            return JsonResult.Fail("所属项目不能为空");
-        }
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
-        JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));
-        return jsonResult;
+        return JsonResult.Success("成功").setData(list);
     }
 
     /**

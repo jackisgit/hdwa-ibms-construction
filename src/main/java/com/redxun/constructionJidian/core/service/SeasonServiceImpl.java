@@ -1,16 +1,14 @@
 package com.redxun.constructionJidian.core.service;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
-import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.core.entity.Season;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.mapper.SeasonMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -31,7 +29,7 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
     private SeasonMapper seasonMapper;
 
     @Resource
-    private SpaceClient spaceClient;
+    private SpaceClientFeignHandler spaceClientFeignHandler;
 
     @Override
     public BaseDao<Season> getRepository() {
@@ -46,26 +44,20 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
      * @return
      */
     public List<Season> getByProjectId(String projectId) {
-        Map<String, String> mapFrom = new HashMap<>();
-        mapFrom.put("jdProjectId", projectId);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceByJdId", JSONObject.toJSONString(mapFrom));
-        final JsonResult jsonResult = spaceClient.getSpaceByJdId(mapFrom);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceByJdId", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            log.info("调用中台接口失败");
+        Map<String, String> params = new HashMap<>();
+        params.put("jdProjectId", projectId);
+        Map<String, Object> map;
+        try {
+            map = spaceClientFeignHandler.getSpaceByJdId(params);
+        } catch (CustomException e) {
             return null;
         }
-        JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(jsonResult.getData()));
-        if (ObjectUtils.isEmpty(jsonObject)) {
-            log.error("调用中台接口结果为空");
-            return null;
-        }
-        final JSONObject info = jsonObject.getJSONObject("infos");
-        if (info.isEmpty()) {
+        final Map<String, Object> infos = (Map<String, Object>) map.get("infos");
+        if (infos.isEmpty()) {
             log.error("info为空");
             return null;
         }
-        String climateZone = info.getString("climateZone");
+        String climateZone = String.valueOf(infos.get("climateZone"));
         final List<Season> list = list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
         return list;
     }
