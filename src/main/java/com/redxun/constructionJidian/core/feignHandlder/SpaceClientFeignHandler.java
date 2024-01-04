@@ -89,20 +89,19 @@ public class SpaceClientFeignHandler {
         return list;
     }
 
-    public Map<String, Object> getJdprojectIdByOrgIdList(String orgId) {
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getJdprojectIdByOrgIdList", orgId);
-        JsonResult jsonResult = spaceClient.getJdprojectIdByOrgIdList(orgId);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getJdprojectIdByOrgIdList", JSONObject.toJSONString(jsonResult));
+    public List<Map<String, Object>> getProjectListByOrgRangeId(Map<String, String> map) {
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getProjectListByOrgRangeId", JSONObject.toJSONString(map));
+        JsonResult jsonResult = spaceClient.getProjectListByOrgRangeId(map);
         ResultHandler.jsonResult(jsonResult);
-        Map<String, Object> data = (Map<String, Object>) jsonResult.getData();
-        return data;
+        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
+        return list;
     }
 
-    public JsonResult getObjectByJdProjectIdList(List<String> projectIds) {
+    public List<Map<String, Object>> getObjectByJdProjectIdList(List<String> projectIds) {
         log.info("调用中台接口:{},参数:{}", "spaceClient.getObjectByJdProjectIdList", projectIds);
         JsonResult jsonResult = spaceClient.getObjectByJdProjectIdList(projectIds);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getObjectByJdProjectIdList", JSONObject.toJSONString(jsonResult));
         ResultHandler.jsonResult(jsonResult);
-        return jsonResult;
+        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
+        return list;
     }
 }

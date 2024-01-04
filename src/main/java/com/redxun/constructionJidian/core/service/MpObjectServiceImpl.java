@@ -78,16 +78,6 @@ public class MpObjectServiceImpl {
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
 
-    private String convertToDateTimeString(long timestamp) {
-        // 创建一个Date对象，将时间戳作为参数传递给构造函数
-        Date date = new Date(timestamp);
-        // 创建SimpleDateFormat对象，定义日期时间的格式
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        // 使用SimpleDateFormat对象的format()方法将Date对象格式化为字符串
-        String dateTimeString = sdf.format(date);
-        return dateTimeString;
-    }
-
     //表格分为项目、建筑、楼层、空间、系统、设备六个sheet页。
     //项目页字段包括：序号、项目名称、项目编码、项目ID（机电ID）、省市区、建筑层数、气候带、经度、纬度、开业时间。
     //建筑页字段包括：序号、建筑名称、建筑编码（按建筑编码排序）
@@ -136,7 +126,7 @@ public class MpObjectServiceImpl {
         long l7 = System.currentTimeMillis();
         log.info("处理设备耗时:{}", l7 - l6);
         //导出操作
-        FileUtil.exportExcel(sheetsList, "台账数据--" + new SimpleDateFormat("yyyy-MM-dd").format(new Date()) + ".xlsx", response);
+        FileUtil.exportExcel(sheetsList, "台账数据--" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx", response);
         long l8 = System.currentTimeMillis();
         log.info("导出数据总耗时:{}，导出耗时{}", l8 - l1, l8 - l7);
     }
@@ -150,16 +140,15 @@ public class MpObjectServiceImpl {
     private Map<String, Object> exportProjectDTO(String projectId) {
         List<String> projectIds = new ArrayList<>();
         projectIds.add(projectId);
-        JsonResult jsonResult = null;
+        List<Map<String, Object>> data;
         try {
-            jsonResult = spaceClientFeignHandler.getObjectByJdProjectIdList(projectIds);
+            data = spaceClientFeignHandler.getObjectByJdProjectIdList(projectIds);
         } catch (CustomException e) {
             return null;
         }
-        int size = ((Collection) jsonResult.getData()).size();
-        String jsonString = JSONObject.toJSONString(jsonResult.getData());
+        String jsonString = JSONObject.toJSONString(data);
         List<ProjectDTO> list = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < data.size(); i++) {
             ProjectDTO projectDTO = new ProjectDTO();
             //序号
             int index = i + 1;

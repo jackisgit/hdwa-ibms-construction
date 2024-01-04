@@ -6,6 +6,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
 import com.redxun.constructionJidian.core.dto.UserProjectSaveDto;
@@ -17,7 +18,6 @@ import com.redxun.constructionJidian.core.service.SysUserProjectServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +26,7 @@ import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -86,26 +87,33 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         if (!CollectionUtils.isEmpty(sysUserProjects)) {
             projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
         }
+        if (CollectionUtils.isEmpty(projectIds)) {
+            return JsonResult.Fail("所属项目不能为空");
+        }
+        List<Map<String, Object>> list = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
+            String tenantId = ContextUtil.getCurrentTenantId();
             sysUserOrgs.forEach(sysUserOrg -> {
                 String orgId = sysUserOrg.getOrgId();
                 try {
-                    Map<String, Object> data = spaceClientFeignHandlert.getJdprojectIdByOrgIdList(orgId);
-                    if (!ObjectUtils.isEmpty(data.get(orgId))) {
-                        projectIds.add(String.valueOf(data.get(orgId)));
+                    Map<String, String> param = new HashMap<>();
+                    param.put("tenantId", tenantId);
+                    param.put("orgId", orgId);
+                    List<Map<String, Object>> data;
+                    try {
+                        data = spaceClientFeignHandlert.getProjectListByOrgRangeId(param);
+                    } catch (Exception e) {
+                        return;
                     }
+                    list.addAll(data);
                 } catch (CustomException e) {
                     return;
                 }
             });
         }
-        if (CollectionUtils.isEmpty(projectIds)) {
-            return JsonResult.Fail("所属项目不能为空");
-        }
-        JsonResult jsonResult = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
-        return jsonResult;
+        return JsonResult.Success("成功").setData(list);
     }
 
     /**

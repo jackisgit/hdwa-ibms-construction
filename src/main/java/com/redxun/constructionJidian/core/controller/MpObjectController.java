@@ -1,17 +1,17 @@
 package com.redxun.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.redxun.api.feign.*;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.utils.ContextUtil;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.service.PhotoServiceImpl;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
-import com.redxun.core.feign.DatacenterFeignClient;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,7 +26,6 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,36 +45,26 @@ public class MpObjectController {
     MpObjectServiceImpl basicObjectService;
     @Value("${tenant-id}")
     String tenantId;
-    @Resource
-    DwdOrgClient dwdOrgClient;
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate xkzxdmpKafkaTemplate;
     @Resource
-    private DatacenterFeignClient datacenterFeignClient;
-    @Resource
-    private SpaceClient spaceClient;
-    @Resource
     private InfoPointServiceImpl infoPointService;
-    @Resource
-    private OrgManageClient orgManageClient;
-    @Resource
-    private DeviceClient deviceClient;
-    @Resource
-    private OrgPosClient orgPosClient;
     @Resource
     private PhotoServiceImpl photoService;
     @Resource(name = "redisTemplate2")
     private RedisTemplate redisTemplate;
+    @Resource
+    private SpaceClientFeignHandler spaceClientFeignHandler;
 
     @GetMapping("test/{orgId}")
-    public JsonResult test(@PathVariable String orgId) {
-        List<String> list = new ArrayList<>();
-        list.add("66166");
-        list.add("532995304");
-        JsonResult jsonResult = spaceClient.getJdprojectIdByOrgIdList(orgId);
-        return jsonResult;
+    public Object test(@PathVariable String orgId) {
+        Map<String, String> param = new HashMap<>();
+        param.put("tenantId", ContextUtil.getCurrentTenantId());
+        param.put("orgId", orgId);
+        List<Map<String, Object>> data = spaceClientFeignHandler.getProjectListByOrgRangeId(param);
+        return data;
     }
 
 
