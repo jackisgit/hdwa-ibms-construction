@@ -11,7 +11,6 @@
  */
 package com.redxun.constructionJidian.core.entity;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -22,6 +21,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
+
 
 /**
  * 计算表达式
@@ -30,7 +31,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Accessors(chain = true)
 @TableName(value = "w_expression")
-public class Expression extends BaseExtEntity<String> {
+public class Expression extends BaseExtEntity<String> implements Serializable {
 
     @JsonCreator
     public Expression() {
@@ -53,21 +54,24 @@ public class Expression extends BaseExtEntity<String> {
      */
     @TableField(value = "EXPRESSION_NAME_")
     private String expressionName;
+
     /**
      * 输出变量名
      */
     @TableField(value = "OUTPUT_VARIABLE_")
     private String outputVariable;
+
     /**
      * 表达式值
      */
     @TableField(value = "EXPRESSION_VALUE_")
     private String expressionValue;
+
     /**
      * 变量
      */
     @TableField(value = "VARIABLE_")
-    private JSONObject variable;
+    private String variable;
 
 
     /**
@@ -75,6 +79,7 @@ public class Expression extends BaseExtEntity<String> {
      */
     @TableField(value = "INST_ID_")
     private String instId;
+
     /**
      * 状态
      */
@@ -92,11 +97,13 @@ public class Expression extends BaseExtEntity<String> {
      */
     @TableField(value = "REF_ID_")
     private String refId;
+
     /**
      * 更新人名称
      */
     @TableField(value = "UPDATE_BY_NAME")
     private String updateByName;
+
     /**
      * 版本号
      */
