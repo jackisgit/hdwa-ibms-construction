@@ -95,11 +95,12 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
             String tenantId = ContextUtil.getCurrentTenantId();
+            Map<String, String> param = new HashMap<>();
+            param.put("tenantId", tenantId);
+            param.put("onlineSystemCode", "JD");
             sysUserOrgs.forEach(sysUserOrg -> {
                 String orgId = sysUserOrg.getOrgId();
                 try {
-                    Map<String, String> param = new HashMap<>();
-                    param.put("tenantId", tenantId);
                     param.put("orgId", orgId);
                     List<Map<String, Object>> data;
                     try {
