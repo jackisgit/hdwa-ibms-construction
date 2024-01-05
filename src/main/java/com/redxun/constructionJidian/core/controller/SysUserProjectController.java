@@ -81,18 +81,23 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
      */
     @RequestMapping("/getProjectsByUserId")
     public JsonResult getProjectsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
-        List<String> projectIds = new ArrayList<>();
+        List<Map<String, Object>> list = new ArrayList<>();
         List<SysUserProject> sysUserProjects = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
-        if (!CollectionUtils.isEmpty(sysUserProjects)) {
-            projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
-        }
-        if (CollectionUtils.isEmpty(projectIds)) {
-            return JsonResult.Fail("所属项目不能为空");
-        }
-        List<Map<String, Object>> list = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>()
                 .eq(SysUserOrg::getUserId, userId).select(SysUserOrg::getOrgId));
+        if (CollectionUtils.isEmpty(sysUserProjects) && CollectionUtils.isEmpty(sysUserOrgs)) {
+            return JsonResult.Fail("请绑定用户权限");
+        }
+        if (!CollectionUtils.isEmpty(sysUserProjects)) {
+            List<String> projectIds = new ArrayList<>();
+            projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
+            try {
+                List<Map<String, Object>> data = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
+                list.addAll(data);
+            } catch (CustomException e) {
+            }
+        }
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
             String tenantId = ContextUtil.getCurrentTenantId();
             Map<String, String> param = new HashMap<>();
