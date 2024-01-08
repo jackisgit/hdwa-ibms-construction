@@ -161,4 +161,14 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         return jsonResult;
     }
 
+    public List<Map<String, Object>> getCurrentUserOrg() {
+        String currentUserId = ContextUtil.getCurrentUserId();
+        List<SysUserOrg> sysUserOrgs = list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
+        if (CollectionUtils.isEmpty(sysUserOrgs)) {
+            throw new CustomException("当前登陆人无已绑定组织");
+        }
+        List<String> orgIds = sysUserOrgs.stream().map(userOrg -> userOrg.getOrgId()).collect(Collectors.toList());
+        List<Map<String, Object>> dataList = dwdOrgClientFeignHandler.getByIdList(orgIds);
+        return dataList;
+    }
 }
