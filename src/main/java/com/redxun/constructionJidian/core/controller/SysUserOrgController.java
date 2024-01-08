@@ -6,7 +6,6 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.core.dto.UserOrgAddDto;
 import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
@@ -32,7 +31,6 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
 
     @Resource
     SysUserOrgServiceImpl sysUserOrgService;
-
 
     @Override
     public BaseService getBaseService() {
@@ -108,11 +106,10 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
      *
      * @return
      */
-    @GetMapping("/getCurrentUserOrgId")
-    public JsonResult getCurrentUserOrgId() {
-        String currentUserId = ContextUtil.getCurrentUserId();
-        List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
-        return JsonResult.Success().setData(sysUserOrgs);
+    @GetMapping("/getCurrentUserOrg")
+    public JsonResult getCurrentUserOrg() {
+        Object data = sysUserOrgService.getCurrentUserOrg();
+        return JsonResult.Success().setData(data);
     }
 }
 
