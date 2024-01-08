@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
@@ -217,40 +218,42 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     public void exportExcelByParam(QueryData queryData, String collectorCode, String code, String name, HttpServletResponse res) {
         final String objTypeParam = queryData.getParams().get("objType");
         final String classCodeParam = queryData.getParams().get("classCode");
-        final String projectIdParam;
+        String projectIdParam = null;
         List<InfoPointBasicObjectParamDto> data = new ArrayList<>();
-        if ("system".equals(objTypeParam)) {
-            projectIdParam = queryData.getParams().get("projectId");
-            Page<ObjectInfoPointListVo> page = basicSystemService.list(queryData, false);
-            List<ObjectInfoPointListVo> list = page.getRecords();
-            for (ObjectInfoPointListVo obj : list) {
-                buildData(data, obj.getClassCode(), obj.getProjectId(), code, name, obj.getId(), obj.getLocalName(), collectorCode);
-            }
-        } else {
-            projectIdParam = queryData.getParams().get("jdProjectId");
-            queryData.getParams().put("tenantId", tenantId);
-            List<Map<String, Object>> list;
-            try {
-                list = spaceClientFeignHandler.getSpacePage(queryData);
-            } catch (CustomException e) {
-                return;
-            }
-            for (Map<String, Object> obj : list) {
-                String classCode = String.valueOf(obj.get("classCode"));
-                if (StringUtils.isNotBlank(classCode)) {
-                    List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                            new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
-                    if (!CollectionUtils.isEmpty(constructionMappingList)) {
-                        classCode = constructionMappingList.get(0).getClassCode();
-                    }
+        try {
+            if ("system".equals(objTypeParam)) {
+                projectIdParam = queryData.getParams().get("projectId");
+                Page<ObjectInfoPointListVo> page = basicSystemService.list(queryData, false);
+                List<ObjectInfoPointListVo> list = page.getRecords();
+                for (ObjectInfoPointListVo obj : list) {
+                    buildData(data, obj.getClassCode(), obj.getProjectId(), code, name, obj.getId(), obj.getLocalName(), collectorCode);
                 }
-                buildData(data, classCode, String.valueOf(obj.get("jdProjectId")), code, name, String.valueOf(obj.get("id")),
-                        String.valueOf(obj.get("localName")), collectorCode);
+            } else {
+                projectIdParam = queryData.getParams().get("jdProjectId");
+                queryData.getParams().put("tenantId", tenantId);
+                JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpacePage(queryData);
+                if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+                    return;
+                }
+                List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+                for (Map<String, Object> obj : list) {
+                    String classCode = String.valueOf(obj.get("classCode"));
+                    if (StringUtils.isNotBlank(classCode)) {
+                        List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
+                                new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
+                        if (!CollectionUtils.isEmpty(constructionMappingList)) {
+                            classCode = constructionMappingList.get(0).getClassCode();
+                        }
+                    }
+                    buildData(data, classCode, String.valueOf(obj.get("jdProjectId")), code, name, String.valueOf(obj.get("id")),
+                            String.valueOf(obj.get("localName")), collectorCode);
+                }
             }
+        } finally {
+            //导出的excel的名称
+            String fileName = "对象点位";
+            FileUtil.exportExcel(data, fileName, fileName, InfoPointBasicObjectParamDto.class, fileName + projectIdParam + classCodeParam + ".xlsx", res);
         }
-        //导出的excel的名称
-        String fileName = "对象点位";
-        FileUtil.exportExcel(data, fileName, fileName, InfoPointBasicObjectParamDto.class, fileName + projectIdParam + classCodeParam + ".xlsx", res);
     }
 
     /**

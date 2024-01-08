@@ -28,13 +28,12 @@ public class SpaceClientFeignHandler {
         return data;
     }
 
-    public List<Map<String, Object>> getSpacePage(QueryData queryData) {
+    public JsonPageResult getSpacePage(QueryData queryData) {
         log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = spaceClient.getSpacePage(queryData);
         log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(jsonPageResult));
         ResultHandler.jsonPageResult(jsonPageResult);
-        List<Map<String, Object>> data = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-        return data;
+        return jsonPageResult;
     }
 
     public List<Map<String, Object>> getJdProjectList() {
@@ -63,13 +62,14 @@ public class SpaceClientFeignHandler {
         return data;
     }
 
-    public List<Map<String, Object>> getSpaceRelationListByJdIdPage(QueryData queryData) {
+    public JsonPageResult getSpaceRelationListByJdIdPage(QueryData queryData) {
         log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceRelationListByJdIdPage", JSONObject.toJSONString(queryData));
         JsonPageResult jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryData);
         log.info("调用中台接口:{}返回:{}", "spaceClient.getSpaceRelationListByJdIdPage", JSONObject.toJSONString(jsonPageResult));
         ResultHandler.jsonPageResult(jsonPageResult);
-        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-        return list;
+        return jsonPageResult;
+//        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+//        return list;
     }
 
     public List<Map<String, Object>> getSpacerRelationListByJdId(Map<String, String> map) {

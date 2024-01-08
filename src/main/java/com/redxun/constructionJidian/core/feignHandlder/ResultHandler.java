@@ -20,8 +20,5 @@ public class ResultHandler {
         if (!jsonPageResult.getSuccess()) {
             throw new CustomException("调用中台接口失败");
         }
-        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-            throw new CustomException("调用中台接口结果为空");
-        }
     }
 }

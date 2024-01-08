@@ -13,7 +13,6 @@ import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.RelationDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
@@ -183,11 +182,14 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             spaceParams.put("objFrom", objFrom);
             spaceParams.put("objTo", objTo);
             queryDataMp.setParams(spaceParams);
-            List<Map<String, Object>> list = spaceClientFeignHandler.getSpaceRelationListByJdIdPage(queryDataMp);
+            jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPage(queryDataMp);
+            if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+                return jsonPageResult;
+            }
+            List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
             relationDetailVos = basicRelationService.object2RelationDetailVo(list);
+            jsonPageResult.getResult().setData(relationDetailVos);
         }
-        jsonPageResult.getResult().setData(relationDetailVos);
-        jsonPageResult.setShow(false);
         this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         return jsonPageResult;
     }

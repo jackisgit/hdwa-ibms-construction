@@ -545,13 +545,11 @@ public class MpObjectServiceImpl {
      */
     public JsonPageResult list(QueryData queryData) {
         queryData.getParams().put("tenantId", tenantId);
-        List<Map<String, Object>> data;
-        try {
-            data = spaceClientFeignHandler.getSpacePage(queryData);
-        } catch (CustomException e) {
-            return JsonPageResult.getSuccess("成功");
+        JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpacePage(queryData);
+        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+            return jsonPageResult;
         }
-
+        List<Map<String, Object>> data = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
         List<ObjectInfoPointListVo> list = new ArrayList<>();
         for (Map<String, Object> map : data) {
             ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(map, true);
@@ -559,8 +557,6 @@ public class MpObjectServiceImpl {
                 list.add(objectInfoPointListVo);
             }
         }
-        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
-        jsonPageResult.getResult().setData(list);
         return jsonPageResult;
     }
 

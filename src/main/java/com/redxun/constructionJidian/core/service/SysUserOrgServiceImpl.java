@@ -71,6 +71,9 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         }
         queryData.getParams().put("orgIds", orgId);
         JsonPageResult jsonPageResult = jpaasUserClientFeignHandler.queryByOrgAndRolePage(queryData);
+        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+            return jsonPageResult;
+        }
         List<Map<String, Object>> userList = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
         List<String> orgIdList = new ArrayList<>();
         for (Map<String, Object> map : userList) {
