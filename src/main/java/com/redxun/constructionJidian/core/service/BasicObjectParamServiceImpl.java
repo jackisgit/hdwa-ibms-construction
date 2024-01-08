@@ -229,7 +229,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         } else {
             projectIdParam = queryData.getParams().get("jdProjectId");
             queryData.getParams().put("tenantId", tenantId);
-            List<Map<String, Object>> list = null;
+            List<Map<String, Object>> list;
             try {
                 list = spaceClientFeignHandler.getSpacePage(queryData);
             } catch (CustomException e) {

@@ -234,7 +234,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     private Map<String, Object> exportFloorDTO(String projectId) {
-        List<Map<String, Object>> floors = null;
+        List<Map<String, Object>> floors;
         try {
             floors = getJsonPageResult(projectId, "floor", null);
         } catch (CustomException e) {
@@ -545,7 +545,13 @@ public class MpObjectServiceImpl {
      */
     public JsonPageResult list(QueryData queryData) {
         queryData.getParams().put("tenantId", tenantId);
-        List<Map<String, Object>> data = spaceClientFeignHandler.getSpacePage(queryData);
+        List<Map<String, Object>> data;
+        try {
+            data = spaceClientFeignHandler.getSpacePage(queryData);
+        } catch (CustomException e) {
+            return JsonPageResult.getSuccess("成功");
+        }
+
         List<ObjectInfoPointListVo> list = new ArrayList<>();
         for (Map<String, Object> map : data) {
             ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(map, true);
@@ -580,7 +586,12 @@ public class MpObjectServiceImpl {
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
         params.put("localName", localNameParam);
-        List<Map<String, Object>> data = spaceClientFeignHandler.getSpaceList(params);
+        List<Map<String, Object>> data = null;
+        try {
+            data = spaceClientFeignHandler.getSpaceList(params);
+        } catch (CustomException e) {
+            return JsonPageResult.getSuccess("成功");
+        }
         List<ObjectInfoPointVo> list = new ArrayList<>();
         for (Map<String, Object> map : data) {
             final String objectId = String.valueOf(map.get("id"));
