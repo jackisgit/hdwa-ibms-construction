@@ -68,8 +68,6 @@ public class SpaceClientFeignHandler {
         log.info("调用中台接口:{}返回:{}", "spaceClient.getSpaceRelationListByJdIdPage", JSONObject.toJSONString(jsonPageResult));
         ResultHandler.jsonPageResult(jsonPageResult);
         return jsonPageResult;
-//        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-//        return list;
     }
 
     public List<Map<String, Object>> getSpacerRelationListByJdId(Map<String, String> map) {

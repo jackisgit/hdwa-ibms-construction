@@ -557,6 +557,7 @@ public class MpObjectServiceImpl {
                 list.add(objectInfoPointListVo);
             }
         }
+        jsonPageResult.getResult().setData(list);
         return jsonPageResult;
     }
 

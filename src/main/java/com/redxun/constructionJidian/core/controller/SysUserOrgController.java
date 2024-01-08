@@ -6,6 +6,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.core.dto.UserOrgAddDto;
 import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
@@ -100,6 +101,18 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
     @PostMapping("/delAll")
     public JsonResult delAll(@RequestBody @Validated UserOrgDelDto userOrgDelDto) {
         return sysUserOrgService.delAll(userOrgDelDto);
+    }
+
+    /**
+     * 获取当前登录人组织id
+     *
+     * @return
+     */
+    @GetMapping("/getCurrentUserOrgId")
+    public JsonResult getCurrentUserOrgId() {
+        String currentUserId = ContextUtil.getCurrentUserId();
+        List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
+        return JsonResult.Success().setData(sysUserOrgs);
     }
 }
 
