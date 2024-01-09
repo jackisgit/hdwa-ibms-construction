@@ -76,14 +76,18 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         if (type == 1) {
             final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getParentId, classCode).eq(SystemEquipmentType::getType, "equipment"));
-            for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
-                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, systemEquipmentType.getId(),
-                        systemEquipmentType.getClassCode(), systemEquipmentType.getName());
+            if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
+                for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
+                    buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, systemEquipmentType.getId(),
+                            systemEquipmentType.getClassCode(), systemEquipmentType.getName());
+                }
             }
         } else {
             final List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().eq(InfoPoint::getClassCode, classCode));
-            for (InfoPoint infoPoint : infoPoints) {
-                buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, infoPoint.getId(), infoPoint.getCode(), infoPoint.getName());
+            if (!CollectionUtils.isEmpty(infoPoints)) {
+                for (InfoPoint infoPoint : infoPoints) {
+                    buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, infoPoint.getId(), infoPoint.getCode(), infoPoint.getName());
+                }
             }
         }
         return JsonResult.Success().setData(subsystemOverviewModuleDtos);

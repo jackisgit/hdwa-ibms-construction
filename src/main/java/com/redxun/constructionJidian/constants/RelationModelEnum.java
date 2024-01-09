@@ -56,12 +56,29 @@ public enum RelationModelEnum {
      * @return
      * @description 根据关系编码获取关系
      */
-    public static RelationModelEnum getRelation(String relCode) {
+    public static RelationModelEnum getRelationByRelCode(String relCode) {
         if (StringUtils.isEmpty(relCode)) {
             return null;
         }
         for (RelationModelEnum relation : RelationModelEnum.values()) {
             if (relation.relCode.equals(relCode)) {
+                return relation;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param relName 关系名称
+     * @return
+     * @description 根据关系编码获取关系
+     */
+    public static RelationModelEnum getRelationByRelName(String relName) {
+        if (StringUtils.isEmpty(relName)) {
+            return null;
+        }
+        for (RelationModelEnum relation : RelationModelEnum.values()) {
+            if (relation.relName.equals(relName)) {
                 return relation;
             }
         }

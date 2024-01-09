@@ -6,8 +6,8 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.constructionJidian.core.dto.UserOrgAddDto;
 import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
-import com.redxun.constructionJidian.core.dto.UserOrgDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.service.SysUserOrgServiceImpl;
 import com.redxun.web.controller.BaseController;
@@ -31,7 +31,6 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
 
     @Resource
     SysUserOrgServiceImpl sysUserOrgService;
-
 
     @Override
     public BaseService getBaseService() {
@@ -72,12 +71,23 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
     /**
      * 保存
      *
-     * @param userOrgDto
+     * @param userOrgAddDto
      * @return
      */
     @PostMapping("/saveAll")
-    public JsonResult saveAll(@RequestBody @Validated UserOrgDto userOrgDto) {
-        return sysUserOrgService.saveAll(userOrgDto);
+    public JsonResult saveAll(@RequestBody @Validated UserOrgAddDto userOrgAddDto) {
+        return sysUserOrgService.saveAll(userOrgAddDto);
+    }
+
+    /**
+     * 保存
+     *
+     * @param sysUserOrgs
+     * @return
+     */
+    @PostMapping("/updateAll")
+    public JsonResult updateAll(@RequestBody @Validated List<SysUserOrg> sysUserOrgs, String roleIds) {
+        return sysUserOrgService.updateAll(sysUserOrgs, roleIds);
     }
 
     /**
@@ -89,6 +99,17 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
     @PostMapping("/delAll")
     public JsonResult delAll(@RequestBody @Validated UserOrgDelDto userOrgDelDto) {
         return sysUserOrgService.delAll(userOrgDelDto);
+    }
+
+    /**
+     * 获取当前登录人组织id
+     *
+     * @return
+     */
+    @GetMapping("/getCurrentUserOrg")
+    public JsonResult getCurrentUserOrg() {
+        Object data = sysUserOrgService.getCurrentUserOrg();
+        return JsonResult.Success().setData(data);
     }
 }
 

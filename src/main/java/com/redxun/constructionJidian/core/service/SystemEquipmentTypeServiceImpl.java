@@ -1,26 +1,24 @@
 package com.redxun.constructionJidian.core.service;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redxun.api.feign.ObjectClient;
-import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
-import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.XkzxClassCodeDto;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
-import com.redxun.constructionJidian.core.feign.IbmsMonitorFeignClient;
+import com.redxun.constructionJidian.core.feignHandlder.IbmsMonitorFeignHandler;
+import com.redxun.constructionJidian.core.feignHandlder.ObjectClientFeignHandler;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.mapper.SystemEquipmentTypeMapper;
 import com.redxun.constructionJidian.core.vo.OverviewVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -49,11 +47,11 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
     @Resource
-    private ObjectClient objectClient;
+    private SpaceClientFeignHandler spaceClientFeignHandler;
     @Resource
-    private SpaceClient spaceClient;
+    private ObjectClientFeignHandler objectClientFeignHandler;
     @Resource
-    private IbmsMonitorFeignClient ibmsMonitorFeignClient;
+    private IbmsMonitorFeignHandler ibmsMonitorFeignHandler;
 
     @Override
     public BaseDao<SystemEquipmentType> getRepository() {
@@ -86,12 +84,11 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
             return result;
         }
-        final JsonResult jsonResult = ibmsMonitorFeignClient.queryDmpData(projectId);
         Map<String, Integer> map = new HashMap<>();
-        if (jsonResult.getSuccess() && !ObjectUtils.isEmpty(jsonResult.getData())) {
-            map = (Map<String, Integer>) jsonResult.getData();
+        try {
+            map = ibmsMonitorFeignHandler.queryDmpData(projectId);
+        } catch (CustomException e) {
         }
-
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             OverviewVo overviewVo = new OverviewVo();
             overviewVo.setName(systemEquipmentType.getName());
@@ -101,8 +98,13 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
             if (!CollectionUtils.isEmpty(equipmentTypes)) {
                 //设备信息开始
                 String classCodes = equipmentTypes.stream().map(SystemEquipmentType::getClassCode).collect(Collectors.joining(","));
-                final Integer equipmentAll = countObject(projectId, "equipment", classCodes, null);
-                final Integer equipmentDotted = countObject(projectId, "equipment", classCodes, "1");
+                Integer equipmentAll = 0;
+                Integer equipmentDotted = 0;
+                try {
+                    equipmentAll = objectClientFeignHandler.countObject(projectId, "equipment", classCodes, null);
+                    equipmentDotted = objectClientFeignHandler.countObject(projectId, "equipment", classCodes, "1");
+                } catch (CustomException e) {
+                }
                 overviewVo.setEquipmentAll(equipmentAll);
                 overviewVo.setEquipmentDotted(equipmentDotted);
                 //设备信息结束
@@ -139,6 +141,9 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         Map<String, Object> data = new HashMap<>();
         final List<SystemEquipmentType> systemEquipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
                 .eq(SystemEquipmentType::getType, "system").select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
+        if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
+            return data;
+        }
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             final List<SystemEquipmentType> equipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getParentId, systemEquipmentType.getClassCode()).select(SystemEquipmentType::getClassCode));
@@ -159,22 +164,16 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         params.put("tenantId", tenantId);
         params.put("objType", "equipment");
         params.put("classCode", classCodes);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
-        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
+        List<Map<String, Object>> data;
+        try {
+            data = spaceClientFeignHandler.getSpaceList(params);
+        } catch (CustomException e) {
             return list;
         }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return list;
-        }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
-        for (Map<String, String> data : dataList) {
+        for (Map<String, Object> dataMap : data) {
             Map<String, Object> map = new HashMap<>();
-            final String id = data.get("id");
-            final String classCode = data.get("classCode");
+            final String id = String.valueOf(dataMap.get("id"));
+            final String classCode = String.valueOf(dataMap.get("classCode"));
             String key = prefix + projectId + "." + id;
             InfoPointDto infoPointDtoParam = new InfoPointDto();
             infoPointDtoParam.setClassCode(classCode);
@@ -185,31 +184,6 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
             list.add(map);
         }
         return list;
-    }
-
-    /**
-     * 调用中台获取对象数量
-     *
-     * @param projectId
-     * @param objectType
-     * @param classCode
-     * @param tracingPointStatus
-     * @return
-     */
-    private Integer countObject(String projectId, String objectType, String classCode, String tracingPointStatus) {
-        Map<String, String> param = new HashMap<>();
-        param.put("jdProjectId", projectId);
-        param.put("objType", objectType);
-        param.put("classCode", classCode);
-        param.put("tracingPointStatus", tracingPointStatus);
-        log.info("调用中台接口:{},参数:{}", "objectClient.queryObjectNum", JSONObject.toJSONString(param));
-        final JsonResult jsonResult = objectClient.queryObjectNum(param);
-        log.info("调用中台接口:{},返回:{}", "objectClient.queryObjectNum", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            log.error("调用中台接口失败");
-            return 0;
-        }
-        return (Integer) jsonResult.getData();
     }
 
     /**

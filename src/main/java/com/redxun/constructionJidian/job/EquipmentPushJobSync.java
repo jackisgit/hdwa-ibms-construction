@@ -22,6 +22,6 @@ public class EquipmentPushJobSync extends IJobHandler {
     @Override
     public void execute() {
         log.info("定时任务执行：设备台账数据");
-        basicObjectService.syncEquipmentLedger();
+        basicObjectService.syncLedger();
     }
 }

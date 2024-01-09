@@ -28,22 +28,16 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_subsystem_overview")
 public class SubsystemOverview extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public SubsystemOverview() {
-    }
-
     /**
      * 主键
      */
     @TableId(value = "ID_", type = IdType.ASSIGN_ID)
     private String id;
-
     /**
      * 类型编码
      */
     @TableField(value = "CLASS_CODE_")
     private String classCode;
-
     /**
      * 类型名称
      */
@@ -125,6 +119,9 @@ public class SubsystemOverview extends BaseExtEntity<java.lang.String> {
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
 
+    @JsonCreator
+    public SubsystemOverview() {
+    }
 
     @Override
     public String getPkId() {

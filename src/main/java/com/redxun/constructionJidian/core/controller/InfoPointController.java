@@ -152,6 +152,7 @@ public class InfoPointController extends BaseController<InfoPoint> {
             result = JsonResult.getSuccessResult(str);
             result.setData(entity);
         } catch (Exception e) {
+            log.error("保存数据异常", e);
             fieldInfo = ExceptionUtil.getExceptionMessage(e);
             if (BeanUtil.isEmpty(pkId)) {
                 str = "添加" + this.getComment() + "失败!";

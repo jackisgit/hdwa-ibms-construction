@@ -1,9 +1,7 @@
 package com.redxun.constructionJidian.core.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.annotation.ParamDefine;
@@ -19,6 +17,7 @@ import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.RelationDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.service.BasicRelationServiceImpl;
 import com.redxun.constructionJidian.core.service.ConstructionMappingServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
@@ -86,7 +85,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @Resource
     BasicRelationServiceImpl basicRelationService;
     @Resource
-    SpaceClient spaceClient;
+    SpaceClientFeignHandler spaceClientFeignHandler;
     @Resource
     private MpObjectServiceImpl mpObjectService;
     @Resource
@@ -130,7 +129,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         final String objFrom = params.get("objFrom");
         final String objTo = params.get("objTo");
         //根据relCode判断查询中台还是机电
-        final RelationModelEnum relation = RelationModelEnum.getRelation(relCode);
+        final RelationModelEnum relation = RelationModelEnum.getRelationByRelCode(relCode);
         if (ObjectUtils.isEmpty(relation)) {
             return JsonPageResult.getFail("关系类型有误");
         }
@@ -183,22 +182,14 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             spaceParams.put("objFrom", objFrom);
             spaceParams.put("objTo", objTo);
             queryDataMp.setParams(spaceParams);
-            log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceRelationListByJdIdPage", JSONObject.toJSONString(queryDataMp));
-            jsonPageResult = spaceClient.getSpaceRelationListByJdIdPage(queryDataMp);
-            log.info("调用中台接口:{}返回:{}", "spaceClient.getSpaceRelationListByJdIdPage", JSONObject.toJSONString(jsonPageResult));
-            if (!jsonPageResult.getSuccess()) {
-                log.error("调用中台接口失败");
-                return jsonPageResult;
-            }
+            jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPage(queryDataMp);
             if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-                log.error("调用中台接口结果为空");
                 return jsonPageResult;
             }
             List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
             relationDetailVos = basicRelationService.object2RelationDetailVo(list);
+            jsonPageResult.getResult().setData(relationDetailVos);
         }
-        jsonPageResult.getResult().setData(relationDetailVos);
-        jsonPageResult.setShow(false);
         this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
         return jsonPageResult;
     }
@@ -231,6 +222,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         String operation = "";
 
         String fieldInfo;
+
+        RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(entity.getRelCode());
+        entity.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? entity.getRelCode() : relationModelEnum.getRelCode());
         try {
             //判断主对象是否有效
             if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjFrom(), false))) {
@@ -240,20 +234,24 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo(), false))) {
                 return JsonResult.Fail("从对象不存在");
             }
-            if (listObject.contains(entity.getRelCode())) {
-                //判断主对象是否重复
-                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-                if (count > 0) {
-                    return JsonResult.Fail("主对象重复");
-                }
-            } else if (listTo.contains(entity.getRelCode())) {
-                //判断从对象是否重复
-                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-                if (count > 0) {
-                    return JsonResult.Fail("从对象重复");
-                }
+//            if (listObject.contains(entity.getRelCode())) {
+//                //判断主对象是否重复
+//                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+//                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+//                if (count > 0) {
+//                    return JsonResult.Fail("主对象重复");
+//                }
+//            } else if (listTo.contains(entity.getRelCode())) {
+//                //判断从对象是否重复
+//                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+//                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+//                if (count > 0) {
+//                    return JsonResult.Fail("从对象重复");
+//                }
+//            }
+            JsonResult jsonResult = checkObjFromAndObjTo(entity);
+            if (!ObjectUtils.isEmpty(jsonResult)) {
+                return jsonResult;
             }
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
@@ -286,6 +284,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             result = JsonResult.getSuccessResult(str);
             result.setData(entity);
         } catch (Exception e) {
+            log.error("保存数据异常", e);
             fieldInfo = ExceptionUtil.getExceptionMessage(e);
             if (BeanUtil.isEmpty(pkId)) {
                 str = "添加" + this.getComment() + "失败!";
@@ -300,6 +299,61 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         }
 
         return result;
+    }
+
+    /**
+     * 判断是否重复
+     * 1.新增：仅根据主对象或者从对对象是否重复
+     * 2.编辑：先根据id查数据库看新、老数据是否相同，排除未修改点报错的情况。
+     * 如果新老数据相同则不做任何判断，反之根据relCode判断主对象或从对象。
+     *
+     * @param entity
+     */
+    private JsonResult checkObjFromAndObjTo(BasicRelation entity) {
+        if (StringUtils.isEmpty(entity.getId())) {
+            if (listObject.contains(entity.getRelCode())) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode())) {
+                return checkObjTo(entity);
+            }
+            return null;
+        } else {
+            BasicRelation basicRelation = basicRelationService.get(entity.getId());
+            boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
+            if (!objRelCodeFlag) {
+                return JsonResult.Fail("关系类型不能变化");
+            }
+            boolean objFromFlag = basicRelation.getObjFrom().equals(entity.getObjFrom());
+            boolean objToFlag = basicRelation.getObjTo().equals(entity.getObjTo());
+            if (objFromFlag && objFromFlag) {
+                return null;
+            } else if (listObject.contains(entity.getRelCode()) && !objFromFlag) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode()) && !objToFlag) {
+                return checkObjTo(entity);
+            }
+            return null;
+        }
+    }
+
+    private JsonResult checkObjFrom(BasicRelation entity) {
+        //判断主对象是否重复
+        int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+        if (count > 0) {
+            return JsonResult.Fail("主对象重复");
+        }
+        return null;
+    }
+
+    private JsonResult checkObjTo(BasicRelation entity) {
+        //判断从对象是否重复
+        int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
+        if (count > 0) {
+            return JsonResult.Fail("从对象重复");
+        }
+        return null;
     }
 
     /**
@@ -347,17 +401,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     public JsonResult groupByRelCode(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         final JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationCountVo> relationCountVos = basicRelationService.groupByRelCode(projectId);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getRelationNum", projectId);
-        JsonResult jsonResult = spaceClient.getRelationNum(projectId);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getRelationNum", JSONObject.toJSONString(jsonResult));
-        if (!jsonResult.getSuccess()) {
-            return result.setData(relationCountVos).setMessage("调用中台接口失败");
-        }
-        if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            return result.setData(relationCountVos).setMessage("调用中台接口结果为空");
-        }
+        List<Map<String, Object>> list = spaceClientFeignHandler.getRelationNum(projectId);
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
-        List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
         for (Map<String, Object> map : list) {
             RelationCountVo relationCountVo = new RelationCountVo();
             String relCode = String.valueOf(map.get("relCode"));
@@ -405,10 +450,12 @@ public class BasicRelationController extends BaseController<BasicRelation> {
 
     @RequestMapping({"/listRelationByProjectId"})
     public JsonResult<RelationDto> listRelationByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
-        JsonResult result = JsonResult.Success("成功").setShow(false);
         List<RelationDto> data = new ArrayList<>();
         final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
                 .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getStatus, 0));
+        if (CollectionUtils.isEmpty(list)) {
+            return JsonResult.Fail("数据不能为空");
+        }
         for (BasicRelation basicRelation : list) {
             RelationDto relationDto = new RelationDto();
             BeanUtils.copyProperties(basicRelation, relationDto);
@@ -416,32 +463,23 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         }
         Map<String, String> map = new HashMap<>();
         map.put("jdProjectId", projectId);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacerRelationListByJdId", JSONObject.toJSONString(map));
-        final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacerRelationListByJdId", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
-            return result.setMessage("调用中台接口失败").setData(data);
-        }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return result.setMessage("调用中台接口结果为空").setData(data);
-        }
+        List<Map<String, Object>> dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
-        for (Map<String, String> relation : dataList) {
+        for (Map<String, Object> relation : dataList) {
             RelationDto relationDto = new RelationDto();
-            relationDto.setId(relation.get("id"));
-            String type = relation.get("type");
-            for (ConstructionMapping constructionMapping : constructionMappings) {
-                if (type.contains(constructionMapping.getConstructionType())) {
-                    type = type.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
+            relationDto.setId(String.valueOf(relation.get("id")));
+            String type = String.valueOf(relation.get("type"));
+            if (!CollectionUtils.isEmpty(constructionMappings)) {
+                for (ConstructionMapping constructionMapping : constructionMappings) {
+                    if (type.contains(constructionMapping.getConstructionType())) {
+                        type = type.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
+                    }
                 }
             }
             relationDto.setRelCode(type);
-            relationDto.setObjFrom(relation.get("objFrom"));
-            relationDto.setObjTo(relation.get("objTo"));
-            relationDto.setProjectId(relation.get("projectId"));
+            relationDto.setObjFrom(String.valueOf(relation.get("objFrom")));
+            relationDto.setObjTo(String.valueOf(relation.get("objTo")));
+            relationDto.setProjectId(String.valueOf(relation.get("projectId")));
             data.add(relationDto);
         }
         return JsonResult.Success().setData(data);

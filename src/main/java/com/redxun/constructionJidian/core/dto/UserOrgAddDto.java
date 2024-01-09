@@ -8,7 +8,7 @@ import javax.validation.constraints.NotBlank;
  * @author 孙率众
  */
 @Data
-public class UserProjectDto {
+public class UserOrgAddDto {
     /**
      * 用户id，多个用逗号隔开
      */
@@ -20,9 +20,14 @@ public class UserProjectDto {
     @NotBlank(message = "请选择角色")
     private String roleIds;
     /**
-     * 项目id
+     * 组织id
      */
-    @NotBlank(message = "请选择项目")
-    private String projectId;
+    @NotBlank(message = "请选择组织")
+    private String orgId;
+
+    /**
+     * 组织树
+     */
+    private String path;
 
 }

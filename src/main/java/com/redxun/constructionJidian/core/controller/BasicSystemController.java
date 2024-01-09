@@ -119,6 +119,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
             result = JsonResult.getSuccessResult(str);
             result.setData(entity);
         } catch (Exception e) {
+            log.error("保存数据异常", e);
             fieldInfo = ExceptionUtil.getExceptionMessage(e);
             if (BeanUtil.isEmpty(pkId)) {
                 str = "添加" + this.getComment() + "失败!";
@@ -185,7 +186,9 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @Override
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
-        return basicSystemService.list(queryData, true);
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
+        jsonPageResult.setPageData(basicSystemService.list(queryData, true));
+        return jsonPageResult;
     }
 
     /**
@@ -196,8 +199,10 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      * @throws Exception
      */
     @PostMapping({"/queryNoParam"})
-    public JsonPageResult queryNoParam(@RequestBody QueryData queryData) throws Exception {
-        return basicSystemService.list(queryData, false);
+    public JsonPageResult queryNoParam(@RequestBody QueryData queryData) {
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
+        jsonPageResult.setPageData(basicSystemService.list(queryData, false));
+        return jsonPageResult;
     }
 
     /**
@@ -209,7 +214,8 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      */
     @RequestMapping({"/count"})
     public JsonResult count(@RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
-        final int count = basicSystemService.count(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        final int count = basicSystemService.count(new LambdaQueryWrapper<BasicSystem>()
+                .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0));
         return JsonResult.Success("成功").setData(count).setShow(false);
     }
 
@@ -240,7 +246,8 @@ public class BasicSystemController extends BaseController<BasicSystem> {
      */
     @GetMapping({"/queryByProjectId"})
     public JsonResult queryByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
-        final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>().eq(BasicSystem::getProjectId, projectId));
+        final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
+                .eq(BasicSystem::getProjectId, projectId).eq(BasicSystem::getStatus, 0).orderByAsc(BasicSystem::getLocalId));
         return JsonResult.Success("成功").setData(basicSystems);
     }
 

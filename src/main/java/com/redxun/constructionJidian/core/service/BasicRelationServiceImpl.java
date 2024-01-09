@@ -3,17 +3,17 @@ package com.redxun.constructionJidian.core.service;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redxun.api.feign.SpaceClient;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
-import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.SystemDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.mapper.BasicRelationMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.RelationCountVo;
@@ -41,7 +41,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     private BasicRelationMapper basicRelationMapper;
 
     @Resource
-    private SpaceClient spaceClient;
+    private SpaceClientFeignHandler spaceClientFeignHandler;
 
     @Resource
     private MpObjectServiceImpl mpObjectService;
@@ -113,18 +113,12 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             relCode = newRelCode.substring(0, newRelCode.length() - 1);
         }
         map.put("type", relCode);
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacerRelationListByJdId", JSONObject.toJSONString(map));
-        final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacerRelationListByJdId", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
+        List<Map<String, Object>> dataList;
+        try {
+            dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
+        } catch (CustomException e) {
             return data;
         }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return data;
-        }
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
         data.addAll(object2RelationDetailVo(dataList));
         return data;
     }
@@ -154,6 +148,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         for (RelationDetailVo relationDetailVo : list) {
             BeanUtils.copyProperties(relationDetailVo, basicRelation);
             if (StringUtils.isEmpty(basicRelation.getId())) {
+                RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(relationDetailVo.getRelCode());
+                basicRelation.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? relationDetailVo.getRelCode() : relationModelEnum.getRelCode());
                 basicRelation.setStatus(0);
                 basicRelation.setProjectId(projectId);
             }
@@ -185,6 +181,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @return
      */
     public List<RelationDetailVo> basicRelation2RelationDetailVo(List<BasicRelation> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
         List<RelationDetailVo> data = new ArrayList<>();
         for (BasicRelation basicRelation : list) {
             data.add(getRelationDetailVo(basicRelation));
@@ -199,6 +198,9 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @return
      */
     public List<RelationDetailVo> object2RelationDetailVo(List<Map<String, Object>> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
         List<RelationDetailVo> data = new ArrayList<>();
         for (Map<String, Object> map : list) {
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
@@ -239,7 +241,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         final String objFrom = basicRelation.getObjFrom();
         final String objTo = basicRelation.getObjTo();
         String fromName = null, toName = null;
-        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelation(basicRelation.getRelCode());
+        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelCode(basicRelation.getRelCode());
         String fromType = null;
         String toType = null;
         if (ObjectUtils.isNotEmpty(relationModelEnum)) {
@@ -309,8 +311,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      */
     private void buildTypeSet(String relCode, Set<String> constructionTypeSet) {
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
-                .select(ConstructionMapping::getType)
-                .eq(ConstructionMapping::getConstructionType, relCode));
+                .select(ConstructionMapping::getType).eq(ConstructionMapping::getConstructionType, relCode));
         if (!CollectionUtils.isEmpty(constructionMappings)) {
             final List<String> types = constructionMappings.stream().distinct().map(ConstructionMapping::getType).collect(Collectors.toList());
             for (String type : types) {
