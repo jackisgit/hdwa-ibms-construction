@@ -28,16 +28,11 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_season")
 public class Season extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public Season() {
-    }
-
     /**
      * 主键
      */
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     /**
      * 创建人名称
      */
@@ -84,6 +79,9 @@ public class Season extends BaseExtEntity<java.lang.String> {
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
 
+    @JsonCreator
+    public Season() {
+    }
 
     @Override
     public String getPkId() {

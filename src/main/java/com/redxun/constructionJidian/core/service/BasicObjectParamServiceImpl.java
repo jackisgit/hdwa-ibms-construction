@@ -1,23 +1,25 @@
 package com.redxun.constructionJidian.core.service;
 
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redxun.api.feign.SpaceClient;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.DataSourceDto;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.dto.ParamDto;
 import com.redxun.constructionJidian.core.entity.*;
+import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.mapper.BasicObjectParamMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
+import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.core.feign.DatacenterFeignClient;
@@ -61,7 +63,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     private BasicSystemServiceImpl basicSystemService;
 
     @Resource
-    private SpaceClient spaceClient;
+    private SpaceClientFeignHandler spaceClientFeignHandler;
 
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate<String, String> iepcKafkaTemplate;
@@ -77,12 +79,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
 
     @Resource
     private CollectorServiceImpl collectorService;
-
-    public static void main(String[] args) {
-        String str1 = null;
-        String str2 = null;
-        System.out.println(str1 + str2);
-    }
 
     @Override
     public BaseDao<BasicObjectParam> getRepository() {
@@ -102,19 +98,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         }
         String systemId = basicObjectParam.getObjectId();
         if (!basicObjectParam.getObjectId().startsWith("Sy")) {
-            log.info("调用中台接口:{},参数:{}", "spaceClient.getByIds", basicObjectParam.getObjectId());
-            final JsonResult jsonResult = spaceClient.getByIds(basicObjectParam.getObjectId());
-            log.info("调用中台接口:{},返回:{}", "spaceClient.getByIds", JSONObject.toJSONString(jsonResult));
-            if (!jsonResult.getSuccess()) {
-                log.error("调用中台接口失败");
+            List<Map<String, Object>> mapList;
+            try {
+                mapList = spaceClientFeignHandler.getByIds(basicObjectParam.getObjectId());
+            } catch (CustomException e) {
                 return null;
             }
-            if (ObjectUtils.isEmpty(jsonResult.getData())) {
-                log.error("调用中台接口结果为空");
-                return null;
-            }
-            List<Map<String, String>> mapList = (List<Map<String, String>>) jsonResult.getData();
-            String classCode = mapList.get(0).get("classCode");
+            String classCode = String.valueOf(mapList.get(0).get("classCode"));
             final String equipmentCollectorCode = getCollectorCodeByClassCodeAndSystemId(classCode, basicObjectParam.getObjectId());
             if (!StringUtils.isEmpty(equipmentCollectorCode)) {
                 return equipmentCollectorCode;
@@ -226,61 +216,62 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param res
      */
     public void exportExcelByParam(QueryData queryData, String collectorCode, String code, String name, HttpServletResponse res) {
-        List<InfoPointBasicObjectParamDto> data = new ArrayList<>();
         final String objTypeParam = queryData.getParams().get("objType");
         final String classCodeParam = queryData.getParams().get("classCode");
-        final String projectIdParam;
-        final JsonPageResult jsonPageResult;
-        if ("system".equals(objTypeParam)) {
-            projectIdParam = queryData.getParams().get("projectId");
-            jsonPageResult = basicSystemService.list(queryData, false);
-        } else {
-            projectIdParam = queryData.getParams().get("jdProjectId");
-            queryData.getParams().put("tenantId", tenantId);
-            log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(queryData));
-            jsonPageResult = spaceClient.getSpacePage(queryData);
-            log.info("调用中台接口:{},返回:{}", "spaceClient.getSpacePage", JSONObject.toJSONString(jsonPageResult));
-        }
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
-            return;
-        }
-        if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
-            log.error("调用中台接口结果为空");
-            return;
-        }
-        List list = jsonPageResult.getResult().getData();
-        if (!CollectionUtils.isEmpty(list)) {
-            for (Object obj : list) {
-                JSONObject jsonObject = (JSONObject) JSON.toJSON(obj);
-                String id = jsonObject.getString("id");
-                String localName = jsonObject.getString("localName");
-                String projectId = StringUtils.isNotBlank(jsonObject.getString("jdProjectId"))
-                        ? jsonObject.getString("jdProjectId") : jsonObject.getString("projectId");
-                String classCode = jsonObject.getString("classCode");
-                if (StringUtils.isNotBlank(classCode)) {
-                    List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                            new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
-                    if (!CollectionUtils.isEmpty(constructionMappingList)) {
-                        classCode = constructionMappingList.get(0).getClassCode();
-                    }
+        String projectIdParam = null;
+        List<InfoPointBasicObjectParamDto> data = new ArrayList<>();
+        try {
+            if ("system".equals(objTypeParam)) {
+                projectIdParam = queryData.getParams().get("projectId");
+                Page<ObjectInfoPointListVo> page = basicSystemService.list(queryData, false);
+                List<ObjectInfoPointListVo> list = page.getRecords();
+                for (ObjectInfoPointListVo obj : list) {
+                    buildData(data, obj.getClassCode(), obj.getProjectId(), code, name, obj.getId(), obj.getLocalName(), collectorCode);
                 }
-                InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
-                infoPointObjectParamDto.setClassCode(classCode);
-                infoPointObjectParamDto.setProjectId(projectId);
-                infoPointObjectParamDto.setConstructionShow("1");
-                infoPointObjectParamDto.setCode(code);
-                infoPointObjectParamDto.setName(name);
-                infoPointObjectParamDto.setObjectId(id);
-                infoPointObjectParamDto.setLocalName(localName);
-                infoPointObjectParamDto.setCollectorCode(collectorCode);
-                final List<InfoPointBasicObjectParamDto> infoPointBasicObjectParamDtoList = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
-                data.addAll(infoPointBasicObjectParamDtoList);
+            } else {
+                projectIdParam = queryData.getParams().get("jdProjectId");
+                queryData.getParams().put("tenantId", tenantId);
+                JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpacePage(queryData);
+                if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+                    return;
+                }
+                List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+                for (Map<String, Object> obj : list) {
+                    String classCode = String.valueOf(obj.get("classCode"));
+                    if (StringUtils.isNotBlank(classCode)) {
+                        List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
+                                new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
+                        if (!CollectionUtils.isEmpty(constructionMappingList)) {
+                            classCode = constructionMappingList.get(0).getClassCode();
+                        }
+                    }
+                    buildData(data, classCode, String.valueOf(obj.get("jdProjectId")), code, name, String.valueOf(obj.get("id")),
+                            String.valueOf(obj.get("localName")), collectorCode);
+                }
             }
+        } finally {
+            //导出的excel的名称
+            String fileName = "对象点位";
+            FileUtil.exportExcel(data, fileName, fileName, InfoPointBasicObjectParamDto.class, fileName + projectIdParam + classCodeParam + ".xlsx", res);
         }
-        //导出的excel的名称
-        String fileName = "对象点位";
-        FileUtil.exportExcel(data, fileName, fileName, InfoPointBasicObjectParamDto.class, fileName + projectIdParam + classCodeParam + ".xlsx", res);
+    }
+
+    /**
+     * 构建导出数据
+     */
+    private void buildData(List<InfoPointBasicObjectParamDto> data, String classCode, String projectId, String code, String name,
+                           String objectId, String localName, String collectorCode) {
+        InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
+        infoPointObjectParamDto.setClassCode(classCode);
+        infoPointObjectParamDto.setProjectId(projectId);
+        infoPointObjectParamDto.setConstructionShow("1");
+        infoPointObjectParamDto.setCode(code);
+        infoPointObjectParamDto.setName(name);
+        infoPointObjectParamDto.setObjectId(objectId);
+        infoPointObjectParamDto.setLocalName(localName);
+        infoPointObjectParamDto.setCollectorCode(collectorCode);
+        final List<InfoPointBasicObjectParamDto> infoPointBasicObjectParamDtoList = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
+        data.addAll(infoPointBasicObjectParamDtoList);
     }
 
     /**
@@ -337,6 +328,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param dynamicInfoPointBasicObjectParamDtos
      */
     private void buildReading(String projectId, String objectId, List<InfoPointBasicObjectParamDto> dynamicInfoPointBasicObjectParamDtos) {
+        if (CollectionUtils.isEmpty(dynamicInfoPointBasicObjectParamDtos)) {
+            return;
+        }
         try {
             ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
             projectDeviceDto.setProjectId(projectId);
@@ -350,7 +344,9 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             }
             projectDeviceDto.setData(list);
             final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
-
+            if (CollectionUtils.isEmpty(projectPointDtos)) {
+                return;
+            }
             for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : dynamicInfoPointBasicObjectParamDtos) {
                 for (ProjectPointDto projectPointDto : projectPointDtos) {
                     if (projectPointDto.getData() == null) {
@@ -390,20 +386,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (StringUtils.isNotBlank(classCode)) {
             params.put("classCode", classCode);
         }
-        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(params));
-        final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
-        log.info("调用中台接口:{},返回:{}", "spaceClient.getSpaceList", JSONObject.toJSONString(jsonPageResult));
-        if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败");
+        List<Map<String, Object>> data;
+        try {
+            data = spaceClientFeignHandler.getSpaceList(params);
+        } catch (CustomException e) {
             return;
         }
-        if (ObjectUtils.isEmpty(jsonPageResult.getData())) {
-            log.error("调用中台接口结果为空");
-            return;
-        }
-        List<Map<String, String>> dataList = (List<Map<String, String>>) jsonPageResult.getData();
-        for (Map<String, String> map : dataList) {
-            syncSingle(map.get("id"));
+        for (Map<String, Object> map : data) {
+            syncSingle(String.valueOf(map.get("id")));
         }
     }
 
@@ -420,7 +410,10 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             basicSystemParam.setClassCode(classCode);
         }
         final List<BasicSystem> basicSystems = basicSystemService.list(new LambdaQueryWrapper<BasicSystem>()
-                .setEntity(basicSystemParam).select(BasicSystem::getId));
+                .setEntity(basicSystemParam).select(BasicSystem::getId).orderByAsc(BasicSystem::getLocalId));
+        if (CollectionUtils.isEmpty(basicSystems)) {
+            return;
+        }
         for (BasicSystem basicSystem : basicSystems) {
             syncSingle(basicSystem.getId());
         }

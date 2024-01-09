@@ -28,10 +28,6 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_sys_user_org")
 public class SysUserOrg extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public SysUserOrg() {
-    }
-
     /**
      * 主键
      */
@@ -82,7 +78,15 @@ public class SysUserOrg extends BaseExtEntity<java.lang.String> {
      */
     @TableField(value = "USER_ID_")
     private String userId;
+    /**
+     * 路径
+     */
+    @TableField(value = "PATH_")
+    private String path;
 
+    @JsonCreator
+    public SysUserOrg() {
+    }
 
     @Override
     public String getPkId() {

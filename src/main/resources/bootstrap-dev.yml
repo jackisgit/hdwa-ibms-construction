@@ -12,7 +12,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        register-enabled: false
+        register-enabled: true
 
 #  生产
 #nacos:

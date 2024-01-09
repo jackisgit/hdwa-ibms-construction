@@ -33,23 +33,18 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Service
-public class XinKeUserServiceImpl  {
-
-    @Autowired
-    private ConfigFeignClient configFeignClient;
+public class XinKeUserServiceImpl {
 
     @Autowired
     sysUserProjectMapper sysUserProjectMapper;
-
     @Autowired
     RedisTemplate redisTemplate;
-
     @Autowired
     UserInfoUtil userInfoUtil;
-
     @Autowired
     JpaasUserClient userClient;
-
+    @Autowired
+    private ConfigFeignClient configFeignClient;
     @NacosValue(value = "${wzt.huiyun.appId}", autoRefreshed = true)
     private String wztHuiyunAppId;
 
@@ -58,6 +53,7 @@ public class XinKeUserServiceImpl  {
 
     /**
      * 查询用户信息
+     *
      * @return
      */
     public List<UserSendMessage> queryUserLogList() {

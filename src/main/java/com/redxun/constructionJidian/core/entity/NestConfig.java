@@ -28,15 +28,9 @@ import lombok.experimental.Accessors;
 @TableName(value = "w_nest_config")
 public class NestConfig extends BaseExtEntity<java.lang.String> {
 
-    @JsonCreator
-    public NestConfig() {
-    }
-
     //主键
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
-
     //创建人名称
     @TableField(value = "CREATE_BY_NAME")
     private String createByName;
@@ -68,6 +62,9 @@ public class NestConfig extends BaseExtEntity<java.lang.String> {
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
 
+    @JsonCreator
+    public NestConfig() {
+    }
 
     @Override
     public String getPkId() {
