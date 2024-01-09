@@ -68,6 +68,7 @@ public class SubsystemOverviewServiceImpl extends SuperServiceImpl<SubsystemOver
             return;
         }
         for (SubsystemOverview subsystemOverview : list) {
+            subsystemOverview.setId(null);
             subsystemOverview.setProjectId(projectId);
         }
         this.saveBatch(list);
