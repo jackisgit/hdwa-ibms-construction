@@ -52,9 +52,11 @@ public class ExpressionServiceImpl extends SuperServiceImpl<ExpressionMapper, Ex
      * @return
      */
     public IPage<Expression> listPage(ExpressionDto expressionDto) {
-        return super.page(new Page<>(expressionDto.getCurrent(), expressionDto.getPageSize()), new QueryWrapper<Expression>().lambda()
-                .eq(Expression::getProjectId, expressionDto.getProjectId())
-                .like(StringUtils.isNotBlank(expressionDto.getExpressionName()), Expression::getExpressionName, expressionDto.getExpressionName()));
+        JSONObject params = expressionDto.getParams();
+        String expressionName = params.getString("expressionName");
+        return super.page(new Page<>(expressionDto.getPageNo(), expressionDto.getPageSize()), new QueryWrapper<Expression>().lambda()
+                .eq(Expression::getProjectId, params.getString("projectId"))
+                .like(StringUtils.isNotBlank(expressionName), Expression::getExpressionName, expressionName));
     }
 
 
@@ -158,6 +160,7 @@ public class ExpressionServiceImpl extends SuperServiceImpl<ExpressionMapper, Ex
 
     /**
      * 发送消息
+     *
      * @param projectId
      * @param jsonObject
      */

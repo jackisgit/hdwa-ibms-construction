@@ -37,7 +37,7 @@ public class ExpressionController {
      * @return
      */
     @PostMapping("/listPage")
-    public JsonPageResult listExpression(@Validated @RequestBody ExpressionDto expressionDto) {
+    public JsonPageResult listExpression(@RequestBody ExpressionDto expressionDto) {
         JsonPageResult jsonPageResult = new JsonPageResult();
         jsonPageResult.setPageData(expressionService.listPage(expressionDto));
         return jsonPageResult;

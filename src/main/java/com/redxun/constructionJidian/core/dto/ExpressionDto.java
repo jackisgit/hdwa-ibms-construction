@@ -1,6 +1,7 @@
 package com.redxun.constructionJidian.core.dto;
 
 import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
@@ -16,7 +17,6 @@ public class ExpressionDto {
     /**
      * 项目id
      */
-    @NotBlank(message = "请选择项目")
     private String projectId;
 
     /**
@@ -37,9 +37,14 @@ public class ExpressionDto {
      */
     private JSONArray variable;
 
+    /**
+     * 条件
+     */
+    private JSONObject params;
+
 
     private Integer pageSize;
 
-    private Integer current;
+    private Integer pageNo;
 
 }
