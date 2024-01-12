@@ -1,7 +1,6 @@
 package com.redxun.constructionJidian.core.service;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
@@ -132,14 +131,14 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     public JsonResult importExcel(MultipartFile file, String projectId) {
         // 先将excel数据转换为list集合数据
         List<RelationDetailVo> list = FileUtil.importExcel(file, 1, 1, RelationDetailVo.class);
-        log.info("从Excel导入数据到数据库的详细为 ：{}", JSONObject.toJSONString(list));
         if (CollectionUtils.isEmpty(list)) {
             return JsonResult.Fail("Excel数据为空，excel转化失败！");
         }
-
+        int size = list.size();
+        log.info("从Excel导入数据到数据库的数量为 ：{}", size);
         // 申请提示返回对象
         StringBuffer lastMsg = new StringBuffer();
-        lastMsg.append("共计【" + list.size() + "】条！");
+        lastMsg.append("共计【" + size + "】条！");
 
         // 当前行索引
         int successIndex = 0;
