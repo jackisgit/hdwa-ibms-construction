@@ -105,7 +105,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 return null;
             }
             String classCode = String.valueOf(mapList.get(0).get("classCode"));
-            final String equipmentCollectorCode = getCollectorCodeByClassCodeAndSystemId(classCode, basicObjectParam.getObjectId());
+            String jdProjectId = String.valueOf(mapList.get(0).get("jdProjectId"));
+            final String equipmentCollectorCode = getCollectorCodeByClassCodeAndSystemId(jdProjectId, classCode, basicObjectParam.getObjectId());
             if (!StringUtils.isEmpty(equipmentCollectorCode)) {
                 return equipmentCollectorCode;
             }
@@ -120,7 +121,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             systemId = basicRelations.get(0).getObjFrom();
         }
         final BasicSystem basicSystem = basicSystemService.getById(systemId);
-        final String systemCollectorCode = getCollectorCodeByClassCodeAndSystemId(basicSystem.getClassCode(), systemId);
+        final String systemCollectorCode = getCollectorCodeByClassCodeAndSystemId(basicSystem.getProjectId(), basicSystem.getClassCode(), systemId);
         return systemCollectorCode;
     }
 
@@ -131,7 +132,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param objectId
      * @return
      */
-    private String getCollectorCodeByClassCodeAndSystemId(String classCode, String objectId) {
+    private String getCollectorCodeByClassCodeAndSystemId(String projectId, String classCode, String objectId) {
         final List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().eq(InfoPoint::getClassCode, classCode)
                 .eq(InfoPoint::getCode, "collectorCode").select(InfoPoint::getId));
         //如果点位为空则返回
@@ -139,7 +140,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return null;
         }
         final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
-                .eq(BasicObjectParam::getObjectId, objectId).eq(BasicObjectParam::getInfoPointId, infoPoints.get(0).getId()));
+                .eq(BasicObjectParam::getProjectId, projectId).eq(BasicObjectParam::getObjectId, objectId)
+                .eq(BasicObjectParam::getInfoPointId, infoPoints.get(0).getId()));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
             return null;
         }
@@ -155,14 +157,14 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     public JsonResult importExcel(MultipartFile file, String projectId) {
         // 先将excel数据转换为list集合数据
         List<InfoPointBasicObjectParamDto> list = FileUtil.importExcel(file, 1, 1, InfoPointBasicObjectParamDto.class);
-        log.info("从Excel导入数据到数据库的详细为 ：{}", JSONObject.toJSONString(list));
         if (CollectionUtils.isEmpty(list)) {
             return JsonResult.Fail("Excel数据为空，excel转化失败！");
         }
-
+        int size = list.size();
+        log.info("从Excel导入数据到数据库的数量为 ：{}", size);
         // 申请提示返回对象
         StringBuffer lastMsg = new StringBuffer();
-        lastMsg.append("共计【" + list.size() + "】条！");
+        lastMsg.append("共计【" + size + "】条！");
 
         // 当前行索引
         int successIndex = 0;
