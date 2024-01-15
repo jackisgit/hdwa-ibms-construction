@@ -234,30 +234,15 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo(), false))) {
                 return JsonResult.Fail("从对象不存在");
             }
-//            if (listObject.contains(entity.getRelCode())) {
-//                //判断主对象是否重复
-//                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-//                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-//                if (count > 0) {
-//                    return JsonResult.Fail("主对象重复");
-//                }
-//            } else if (listTo.contains(entity.getRelCode())) {
-//                //判断从对象是否重复
-//                int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-//                        .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-//                if (count > 0) {
-//                    return JsonResult.Fail("从对象重复");
-//                }
-//            }
             JsonResult jsonResult = checkObjFromAndObjTo(entity);
             if (!ObjectUtils.isEmpty(jsonResult)) {
                 return jsonResult;
             }
             if (BeanUtil.isEmpty(pkId)) {
                 fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
-                final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                        .eq(BasicRelation::getRelCode, entity.getRelCode()).eq(BasicRelation::getObjFrom, entity.getObjFrom())
-                        .eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 1));
+                final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
+                        .eq(BasicRelation::getProjectId, entity.getProjectId()).eq(BasicRelation::getRelCode, entity.getRelCode())
+                        .eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 1));
                 if (!CollectionUtils.isEmpty(basicRelations)) {
                     entity = basicRelations.get(0);
                 }
