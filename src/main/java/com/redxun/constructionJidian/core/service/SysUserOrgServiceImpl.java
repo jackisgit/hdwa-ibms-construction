@@ -14,6 +14,7 @@ import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
 import com.redxun.constructionJidian.core.feignHandlder.DwdOrgClientFeignHandler;
 import com.redxun.constructionJidian.core.feignHandlder.JpaasUserClientFeignHandler;
+import com.redxun.constructionJidian.core.feignHandlder.OrgManageClientFeignHandler;
 import com.redxun.constructionJidian.core.mapper.sysUserOrgMapper;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
@@ -40,7 +41,9 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
     @Resource
     private JpaasUserClientFeignHandler jpaasUserClientFeignHandler;
     @Resource
-    private SysUserProjectServiceImpl userProjectService;
+    private OrgManageClientFeignHandler orgManageClientFeignHandler;
+    @Resource
+    private SysUserOrgServiceImpl sysUserOrgService;
 
     @Override
     public BaseDao<SysUserOrg> getRepository() {
@@ -111,7 +114,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
     public JsonResult saveAll(UserOrgAddDto userOrgAddDto) {
         String[] userIds = userOrgAddDto.getUserIds().split(",");
         for (String userId : userIds) {
-            userProjectService.judgeRelation(userId);
+            judgeRelation(userId);
             SysUserOrg sysUserOrg = new SysUserOrg();
             sysUserOrg.setOrgId(userOrgAddDto.getOrgId());
             sysUserOrg.setUserId(userId);
@@ -170,5 +173,33 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         List<String> orgIds = sysUserOrgs.stream().map(userOrg -> userOrg.getOrgId()).collect(Collectors.toList());
         List<Map<String, Object>> dataList = dwdOrgClientFeignHandler.getByIdList(orgIds);
         return dataList;
+    }
+
+    /**
+     * 比对组织
+     *
+     * @param userId
+     */
+    private void judgeRelation(String userId) {
+        String currentUserId = ContextUtil.getCurrentUserId();
+        List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
+        if (CollectionUtils.isEmpty(sysUserOrgs)) {
+            throw new CustomException("当前登陆人未绑定组织");
+        }
+        String orgId1 = sysUserOrgs.get(0).getOrgId();
+        List<String> userIdList = new ArrayList<>();
+        userIdList.add(userId);
+        userIdList.add(currentUserId);
+        List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
+        String orgId2 = null;
+        for (Map<String, String> map : mapList) {
+            if (userId.equals(map.get("user"))) {
+                orgId2 = map.get("org");
+            }
+        }
+        Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, orgId2);
+        if (!b) {
+            throw new CustomException("组织比对异常");
+        }
     }
 }
