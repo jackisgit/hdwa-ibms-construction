@@ -111,8 +111,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 return equipmentCollectorCode;
             }
             final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
-                    .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId())
-                    .eq(BasicRelation::getStatus, 0));
+                    .eq(BasicRelation::getProjectId, jdProjectId).eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ)
+                    .eq(BasicRelation::getObjTo, basicObjectParam.getObjectId()).eq(BasicRelation::getStatus, 0));
             //如果系统下设备为空则返回
             if (CollectionUtils.isEmpty(basicRelations)) {
                 return null;

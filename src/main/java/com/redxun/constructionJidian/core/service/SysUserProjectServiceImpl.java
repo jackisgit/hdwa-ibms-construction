@@ -151,9 +151,10 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
             }
         }
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
-        if (!CollectionUtils.isEmpty(sysUserOrgs)) {
-            orgId1 = sysUserOrgs.get(0).getOrgId();
+        if (CollectionUtils.isEmpty(sysUserOrgs)) {
+            throw new CustomException("当前登陆人未绑定组织");
         }
+        orgId1 = sysUserOrgs.get(0).getOrgId();
         Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, orgId2);
         if (!b) {
             throw new CustomException("组织比对异常");
