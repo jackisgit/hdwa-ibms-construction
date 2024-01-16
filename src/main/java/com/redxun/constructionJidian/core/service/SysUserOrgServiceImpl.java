@@ -187,9 +187,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             throw new CustomException("当前登陆人未绑定组织");
         }
         String orgId1 = sysUserOrgs.get(0).getOrgId();
-        List<String> userIdList = new ArrayList<>();
-        userIdList.add(userId);
-        userIdList.add(currentUserId);
+        List<String> userIdList = Arrays.asList(userId, currentUserId);
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
         String orgId2 = null;
         for (Map<String, String> map : mapList) {
