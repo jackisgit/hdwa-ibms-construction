@@ -11,7 +11,6 @@ import com.alibaba.fastjson.util.TypeUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.redxun.common.base.entity.JsonPage;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
@@ -25,6 +24,7 @@ import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.ledger.*;
+import com.redxun.constructionJidian.core.util.CommonUtil;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
@@ -567,7 +567,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
-        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
         final Map<String, String> queryDataParams = queryData.getParams();
         String jdProjectIdParam = queryDataParams.get("jdProjectId");
         String objTypeParam = queryDataParams.get("objType");
@@ -587,7 +587,7 @@ public class MpObjectServiceImpl {
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
-            return JsonPageResult.getSuccess("成功");
+            return jsonPageResult;
         }
         List<ObjectInfoPointVo> list = new ArrayList<>();
         for (Map<String, Object> map : data) {
@@ -645,29 +645,8 @@ public class MpObjectServiceImpl {
                 list.add(objectInfoPointVo);
             }
         }
-        // 一共多少条记录
-        int totalRecord = list.size();
-        if (totalRecord == 0) {
-            return jsonPageResultReturn;
-        }
-        // 一共多少页
-        int totalPage = totalRecord % pageSize;
-        if (totalPage > 0) {
-            totalPage = totalRecord / pageSize + 1;
-        } else {
-            totalPage = totalRecord / pageSize;
-        }
-        // 当前第几页数据
-        int currentPage = totalPage < pageNo ? totalPage : pageNo;
-        // 起始索引
-        int fromIndex = pageSize * (currentPage - 1);
-        // 结束索引
-        int toIndex = pageSize * currentPage > totalRecord ? totalRecord : pageSize * currentPage;
-        List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
-        JsonPage jsonPage = new JsonPage(
-                Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
-        jsonPageResultReturn.setResult(jsonPage);
-        return jsonPageResultReturn;
+        jsonPageResult.setResult(CommonUtil.page(list, pageNo, pageSize));
+        return jsonPageResult;
     }
 
     /**
