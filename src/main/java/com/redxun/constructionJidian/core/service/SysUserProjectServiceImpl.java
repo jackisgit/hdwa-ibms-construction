@@ -23,10 +23,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * [用户和角色关系表]业务服务类
@@ -141,9 +138,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         String jsonResultString = JSONObject.toJSONString(jsonResult);
         Object orgId1 = JSONPath.read(jsonResultString, "$.infos.group.value");
         String currentUserId = ContextUtil.getCurrentUserId();
-        List<String> userIdList = new ArrayList<>();
-        userIdList.add(userId);
-        userIdList.add(currentUserId);
+        List<String> userIdList = Arrays.asList(userId, currentUserId);
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
         String orgId2 = null;
         for (Map<String, String> map : mapList) {
@@ -156,4 +151,5 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
             throw new CustomException("组织比对异常");
         }
     }
+
 }
