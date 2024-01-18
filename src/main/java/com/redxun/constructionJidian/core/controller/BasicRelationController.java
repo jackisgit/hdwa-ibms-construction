@@ -66,11 +66,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     /**
      * 主对象需要判断是否重复
      */
-    static List<String> listObject = Arrays.asList(RelationModelEnum.EQ2BD.getRelCode(),RelationModelEnum.EQ2FL.getRelCode(),RelationModelEnum.EQ2SP.getRelCode());
+    static List<String> listObject = Arrays.asList(RelationModelEnum.EQ2BD.getRelCode(), RelationModelEnum.EQ2FL.getRelCode(), RelationModelEnum.EQ2SP.getRelCode());
     /**
      * 从对象需要判断是否重复
      */
-    static List<String> listTo = Arrays.asList(RelationModelEnum.BD2FL.getRelCode(),RelationModelEnum.BD2SP.getRelCode(),RelationModelEnum.FL2SP.getRelCode(),RelationModelEnum.SY2EQ.getRelCode());
+    static List<String> listTo = Arrays.asList(RelationModelEnum.BD2FL.getRelCode(), RelationModelEnum.BD2SP.getRelCode(), RelationModelEnum.FL2SP.getRelCode(), RelationModelEnum.SY2EQ.getRelCode());
 
     @Resource
     BasicRelationServiceImpl basicRelationService;

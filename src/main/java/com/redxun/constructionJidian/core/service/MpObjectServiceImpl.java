@@ -14,7 +14,6 @@ import com.google.common.collect.Maps;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.*;
@@ -38,11 +37,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.util.concurrent.ListenableFuture;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -402,23 +398,12 @@ public class MpObjectServiceImpl {
      */
     public JsonResult listObjectByProjectId(String projectId) {
         JsonResult jsonResult = JsonResult.Success("返回数据成功!");
-        try {
-            ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest request = servletRequestAttributes.getRequest();
-            String url = request.getRequestURI();
-            long start = System.currentTimeMillis();
-            List<Map<String, String>> list = new ArrayList<>();
-            //从中台查询项目、楼座（建筑）、楼层、空间
-            getSpaceList(list, projectId);
-            //从项目构建-机电查询系统
-            buildSystem(list, projectId);
-            jsonResult.setData(list);
-            log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
-        } catch (Exception e) {
-            jsonResult.setSuccess(Boolean.FALSE);
-            log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("失败");
-        }
+        List<Map<String, String>> list = new ArrayList<>();
+        //从中台查询项目、楼座（建筑）、楼层、空间
+        getSpaceList(list, projectId);
+        //从项目构建-机电查询系统
+        buildSystem(list, projectId);
+        jsonResult.setData(list);
         return jsonResult;
     }
 
@@ -583,7 +568,7 @@ public class MpObjectServiceImpl {
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
         params.put("localName", localNameParam);
-        List<Map<String, Object>> data = null;
+        List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
@@ -704,7 +689,7 @@ public class MpObjectServiceImpl {
             List<Map<String, Object>> mapList;
             try {
                 mapList = spaceClientFeignHandler.getByIds(objectId);
-            } catch (Exception e) {
+            } catch (CustomException e) {
                 return null;
             }
             objectDto.setLocalName(String.valueOf(mapList.get(0).get("localName")));

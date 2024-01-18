@@ -8,9 +8,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
-import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
@@ -22,11 +20,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -117,13 +112,6 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
             if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
                 className = systemEquipmentTypes.get(0).getName();
             }
-            InfoPointDto infoPointDto = new InfoPointDto();
-            infoPointDto.setClassCode(basicSystem.getClassCode());
-            infoPointDto.setProjectId(basicSystem.getProjectId());
-            infoPointDto.setCode(infoPointCode);
-            infoPointDto.setName(infoPointName);
-            infoPointDto.setConstructionShow("1");
-
             InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
             infoPointObjectParamDto.setClassCode(basicSystem.getClassCode());
             infoPointObjectParamDto.setProjectId(basicSystem.getProjectId());
@@ -156,29 +144,18 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      */
     public JsonResult getByIds(String ids) {
         JsonResult jsonResult = new JsonResult();
-        try {
-            ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest request = servletRequestAttributes.getRequest();
-            String url = request.getRequestURI();
-            long start = System.currentTimeMillis();
-            List<String> listId = Arrays.asList(ids.split(","));
-            List<BasicSystem> basicSystems = listByIds(listId);
-            List<ObjectInfoPointListVo> list = new ArrayList<>();
-            if (!CollectionUtils.isEmpty(basicSystems)) {
-                for (BasicSystem basicSystem : basicSystems) {
-                    ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem, false);
-                    list.add(objectInfoPointListVo);
-                }
+        List<String> listId = Arrays.asList(ids.split(","));
+        List<BasicSystem> basicSystems = listByIds(listId);
+        List<ObjectInfoPointListVo> list = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(basicSystems)) {
+            for (BasicSystem basicSystem : basicSystems) {
+                ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem, false);
+                list.add(objectInfoPointListVo);
             }
-            jsonResult.setData(list);
-            jsonResult.setMessage("成功");
-            jsonResult.setShow(false);
-            log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
-        } catch (Exception e) {
-            jsonResult.setSuccess(Boolean.FALSE);
-            log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("失败");
         }
+        jsonResult.setData(list);
+        jsonResult.setMessage("成功");
+        jsonResult.setShow(false);
         return jsonResult;
 
     }
