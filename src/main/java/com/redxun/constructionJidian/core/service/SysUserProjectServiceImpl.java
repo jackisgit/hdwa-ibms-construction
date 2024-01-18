@@ -137,19 +137,18 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
      * @param userId
      */
     private void judgeRelation(String userId, String projectId) {
-        String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);
-        String jsonResultString = JSONObject.toJSONString(jsonResult);
-        Object orgId1 = JSONPath.read(jsonResultString, "$.infos.group.value");
-        String currentUserId = ContextUtil.getCurrentUserId();
-        List<String> userIdList = Arrays.asList(userId, currentUserId);
+        List<String> userIdList = Arrays.asList(userId);
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
-        String orgId2 = null;
+        String orgId1 = null;
         for (Map<String, String> map : mapList) {
             if (userId.equals(map.get("user"))) {
-                orgId2 = map.get("org");
+                orgId1 = map.get("org");
             }
         }
-        Boolean b = dwdOrgClientFeignHandler.judgeRelation(String.valueOf(orgId1), orgId2);
+        String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);
+        String jsonResultString = JSONObject.toJSONString(jsonResult);
+        Object orgId2 = JSONPath.read(jsonResultString, "$.infos.group.value");
+        Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, String.valueOf(orgId2));
         if (!b) {
             throw new CustomException("组织比对异常");
         }
