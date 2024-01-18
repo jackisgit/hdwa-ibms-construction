@@ -199,20 +199,20 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
      * @param userId
      */
     private void judgeRelation(String userId) {
+        List<String> userIdList = Arrays.asList(userId);
+        List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
+        String orgId1 = null;
+        for (Map<String, String> map : mapList) {
+            if (userId.equals(map.get("user"))) {
+                orgId1 = map.get("org");
+            }
+        }
         String currentUserId = ContextUtil.getCurrentUserId();
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
         if (CollectionUtils.isEmpty(sysUserOrgs)) {
             throw new CustomException("当前登陆人未绑定组织");
         }
-        String orgId1 = sysUserOrgs.get(0).getOrgId();
-        List<String> userIdList = Arrays.asList(userId, currentUserId);
-        List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
-        String orgId2 = null;
-        for (Map<String, String> map : mapList) {
-            if (userId.equals(map.get("user"))) {
-                orgId2 = map.get("org");
-            }
-        }
+        String orgId2 = sysUserOrgs.get(0).getOrgId();
         Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, orgId2);
         if (!b) {
             throw new CustomException("组织比对异常");
