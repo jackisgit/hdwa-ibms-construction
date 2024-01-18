@@ -215,7 +215,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         String orgId2 = sysUserOrgs.get(0).getOrgId();
         Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, orgId2);
         if (!b) {
-            throw new CustomException("组织比对异常");
+            throw new CustomException("无此人员添加权限，请联系上级管理人员添加。");
         }
     }
 }

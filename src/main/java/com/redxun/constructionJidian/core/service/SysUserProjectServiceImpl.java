@@ -150,7 +150,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         Object orgId2 = JSONPath.read(jsonResultString, "$.infos.group.value");
         Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, String.valueOf(orgId2));
         if (!b) {
-            throw new CustomException("组织比对异常");
+            throw new CustomException("无此人员添加权限，请联系上级管理人员添加。");
         }
     }
 
