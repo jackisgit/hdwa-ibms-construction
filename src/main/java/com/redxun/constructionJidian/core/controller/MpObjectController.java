@@ -5,8 +5,8 @@ import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.utils.ContextUtil;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.core.feignHandlder.JpaasUserClientFeignHandler;
 import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
@@ -57,14 +57,16 @@ public class MpObjectController {
     private RedisTemplate redisTemplate;
     @Resource
     private SpaceClientFeignHandler spaceClientFeignHandler;
+    @Resource
+    private JpaasUserClientFeignHandler jpaasUserClientFeignHandler;
 
-    @GetMapping("test/{orgId}")
-    public Object test(@PathVariable String orgId) {
+    @GetMapping("test")
+    public Object test() {
         Map<String, String> param = new HashMap<>();
-        param.put("tenantId", ContextUtil.getCurrentTenantId());
-        param.put("orgId", orgId);
-        List<Map<String, Object>> data = spaceClientFeignHandler.getProjectListByOrgRangeId(param);
-        return data;
+        param.put("roleIds", "1706994972197568514,1706994894208679937,1706994814558846977,1706994730484023298,1706994646623109121");
+        param.put("orgIds", "66166");
+        List<Map<String, Object>> list = jpaasUserClientFeignHandler.queryByOrgAndRoleList(param);
+        return list;
     }
 
 
