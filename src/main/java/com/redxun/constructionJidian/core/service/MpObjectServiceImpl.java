@@ -11,11 +11,9 @@ import com.alibaba.fastjson.util.TypeUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.redxun.common.base.entity.JsonPage;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.*;
@@ -25,6 +23,7 @@ import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.ledger.*;
+import com.redxun.constructionJidian.core.util.CommonUtil;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointVo;
@@ -38,11 +37,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.util.concurrent.ListenableFuture;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -402,23 +398,12 @@ public class MpObjectServiceImpl {
      */
     public JsonResult listObjectByProjectId(String projectId) {
         JsonResult jsonResult = JsonResult.Success("返回数据成功!");
-        try {
-            ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest request = servletRequestAttributes.getRequest();
-            String url = request.getRequestURI();
-            long start = System.currentTimeMillis();
-            List<Map<String, String>> list = new ArrayList<>();
-            //从中台查询项目、楼座（建筑）、楼层、空间
-            getSpaceList(list, projectId);
-            //从项目构建-机电查询系统
-            buildSystem(list, projectId);
-            jsonResult.setData(list);
-            log.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
-        } catch (Exception e) {
-            jsonResult.setSuccess(Boolean.FALSE);
-            log.error(ExceptionUtil.getExceptionMessage(e));
-            jsonResult.setMessage("失败");
-        }
+        List<Map<String, String>> list = new ArrayList<>();
+        //从中台查询项目、楼座（建筑）、楼层、空间
+        getSpaceList(list, projectId);
+        //从项目构建-机电查询系统
+        buildSystem(list, projectId);
+        jsonResult.setData(list);
         return jsonResult;
     }
 
@@ -567,7 +552,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
-        JsonPageResult jsonPageResultReturn = JsonPageResult.getSuccess("成功");
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
         final Map<String, String> queryDataParams = queryData.getParams();
         String jdProjectIdParam = queryDataParams.get("jdProjectId");
         String objTypeParam = queryDataParams.get("objType");
@@ -583,11 +568,11 @@ public class MpObjectServiceImpl {
         params.put("classCode", classCodeParam);
         params.put("localId", localIdParam);
         params.put("localName", localNameParam);
-        List<Map<String, Object>> data = null;
+        List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
-            return JsonPageResult.getSuccess("成功");
+            return jsonPageResult;
         }
         List<ObjectInfoPointVo> list = new ArrayList<>();
         for (Map<String, Object> map : data) {
@@ -645,29 +630,8 @@ public class MpObjectServiceImpl {
                 list.add(objectInfoPointVo);
             }
         }
-        // 一共多少条记录
-        int totalRecord = list.size();
-        if (totalRecord == 0) {
-            return jsonPageResultReturn;
-        }
-        // 一共多少页
-        int totalPage = totalRecord % pageSize;
-        if (totalPage > 0) {
-            totalPage = totalRecord / pageSize + 1;
-        } else {
-            totalPage = totalRecord / pageSize;
-        }
-        // 当前第几页数据
-        int currentPage = totalPage < pageNo ? totalPage : pageNo;
-        // 起始索引
-        int fromIndex = pageSize * (currentPage - 1);
-        // 结束索引
-        int toIndex = pageSize * currentPage > totalRecord ? totalRecord : pageSize * currentPage;
-        List<ObjectInfoPointVo> pageList = list.subList(fromIndex, toIndex);
-        JsonPage jsonPage = new JsonPage(
-                Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
-        jsonPageResultReturn.setResult(jsonPage);
-        return jsonPageResultReturn;
+        jsonPageResult.setResult(CommonUtil.page(list, pageNo, pageSize));
+        return jsonPageResult;
     }
 
     /**
@@ -725,7 +689,7 @@ public class MpObjectServiceImpl {
             List<Map<String, Object>> mapList;
             try {
                 mapList = spaceClientFeignHandler.getByIds(objectId);
-            } catch (Exception e) {
+            } catch (CustomException e) {
                 return null;
             }
             objectDto.setLocalName(String.valueOf(mapList.get(0).get("localName")));

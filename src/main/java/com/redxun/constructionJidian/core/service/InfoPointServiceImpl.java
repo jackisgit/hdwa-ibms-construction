@@ -60,10 +60,6 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
         infoPoint.setId(idStr);
         infoPoint.setProjectId(projectId);
         this.save(infoPoint);
-//        //同步点位，暂时用不到，redis中存储的数据不含infoPoint的更改项
-//        for (BasicObjectParam basicObjectParam : basicObjectParams) {
-//            basicObjectParamService.buildParamDtoAndSend(basicObjectParam, false);
-//        }
     }
 
     /**

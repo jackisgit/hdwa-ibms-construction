@@ -20,11 +20,10 @@ import com.redxun.constructionJidian.core.mapper.sysUserProjectMapper;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,7 +72,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
             throw new CustomException("该用户已绑定组织");
         }
         for (String userId : userIds) {
-            judgeRelation(userId);
+            judgeRelation(userId, userProjectSaveDto.getProjectId());
             SysUserProject sysUserProject = new SysUserProject();
             sysUserProject.setProjectId(userProjectSaveDto.getProjectId());
             sysUserProject.setUserId(userId);
@@ -137,26 +136,22 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
      *
      * @param userId
      */
-    public void judgeRelation(String userId) {
-        String currentUserId = ContextUtil.getCurrentUserId();
-        List<String> userIdList = new ArrayList<>();
-        userIdList.add(userId);
-        userIdList.add(currentUserId);
+    private void judgeRelation(String userId, String projectId) {
+        List<String> userIdList = Arrays.asList(userId);
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
         String orgId1 = null;
-        String orgId2 = null;
         for (Map<String, String> map : mapList) {
             if (userId.equals(map.get("user"))) {
-                orgId2 = map.get("org");
+                orgId1 = map.get("org");
             }
         }
-        List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
-        if (!CollectionUtils.isEmpty(sysUserOrgs)) {
-            orgId1 = sysUserOrgs.get(0).getOrgId();
-        }
-        Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, orgId2);
+        String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);
+        String jsonResultString = JSONObject.toJSONString(jsonResult);
+        Object orgId2 = JSONPath.read(jsonResultString, "$.infos.group.value");
+        Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, String.valueOf(orgId2));
         if (!b) {
-            throw new CustomException("组织比对异常");
+            throw new CustomException("无此人员添加权限，请联系上级管理人员添加。");
         }
     }
+
 }

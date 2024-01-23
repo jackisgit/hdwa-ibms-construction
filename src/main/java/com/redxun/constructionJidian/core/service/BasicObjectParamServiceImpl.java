@@ -111,8 +111,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 return equipmentCollectorCode;
             }
             final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
-                    .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, basicObjectParam.getObjectId())
-                    .eq(BasicRelation::getStatus, 0));
+                    .eq(BasicRelation::getProjectId, jdProjectId).eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ)
+                    .eq(BasicRelation::getObjTo, basicObjectParam.getObjectId()).eq(BasicRelation::getStatus, 0));
             //如果系统下设备为空则返回
             if (CollectionUtils.isEmpty(basicRelations)) {
                 return null;
@@ -333,46 +333,49 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (CollectionUtils.isEmpty(dynamicInfoPointBasicObjectParamDtos)) {
             return;
         }
+
+        ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
+        projectDeviceDto.setProjectId(projectId);
+        List<ProjectPointDto> list = new ArrayList<>();
+        for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : dynamicInfoPointBasicObjectParamDtos) {
+            final String infoPointCode = infoPointBasicObjectParamDto.getInfoPointCode();
+            ProjectPointDto projectPointDto = new ProjectPointDto();
+            projectPointDto.setObjectId(objectId);
+            projectPointDto.setInfoCode(infoPointCode);
+            list.add(projectPointDto);
+        }
+        projectDeviceDto.setData(list);
+        final List<ProjectPointDto> projectPointDtos;
         try {
-            ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
-            projectDeviceDto.setProjectId(projectId);
-            List<ProjectPointDto> list = new ArrayList<>();
-            for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : dynamicInfoPointBasicObjectParamDtos) {
-                final String infoPointCode = infoPointBasicObjectParamDto.getInfoPointCode();
-                ProjectPointDto projectPointDto = new ProjectPointDto();
-                projectPointDto.setObjectId(objectId);
-                projectPointDto.setInfoCode(infoPointCode);
-                list.add(projectPointDto);
-            }
-            projectDeviceDto.setData(list);
-            final List<ProjectPointDto> projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
-            if (CollectionUtils.isEmpty(projectPointDtos)) {
-                return;
-            }
-            for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : dynamicInfoPointBasicObjectParamDtos) {
-                for (ProjectPointDto projectPointDto : projectPointDtos) {
-                    if (projectPointDto.getData() == null) {
-                        continue;
-                    }
-                    String data = String.valueOf(projectPointDto.getData());
-                    if (!objectId.equals(projectPointDto.getObjectId()) || !infoPointBasicObjectParamDto.getInfoPointCode().equals(projectPointDto.getInfoCode())) {
-                        continue;
-                    }
-                    infoPointBasicObjectParamDto.setReading(data);
-                    final String dataSource = infoPointBasicObjectParamDto.getDataSource();
-                    if (StringUtils.isEmpty(dataSource)) {
-                        continue;
-                    }
-                    List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(dataSource, DataSourceDto.class);
-                    for (DataSourceDto dataSourceDto : dataSourceDtos) {
-                        if (data.replace(".0", "").equals(dataSourceDto.getCode())) {
-                            infoPointBasicObjectParamDto.setReading(dataSourceDto.getName());
-                        }
+            projectPointDtos = datacenterFeignClient.findDevicePointListFeign(projectDeviceDto);
+        } catch (Exception e) {
+            log.error("调用findDevicePointListFeign失败", e);
+            return;
+        }
+        if (CollectionUtils.isEmpty(projectPointDtos)) {
+            return;
+        }
+        for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : dynamicInfoPointBasicObjectParamDtos) {
+            for (ProjectPointDto projectPointDto : projectPointDtos) {
+                if (projectPointDto.getData() == null) {
+                    continue;
+                }
+                String data = String.valueOf(projectPointDto.getData());
+                if (!objectId.equals(projectPointDto.getObjectId()) || !infoPointBasicObjectParamDto.getInfoPointCode().equals(projectPointDto.getInfoCode())) {
+                    continue;
+                }
+                infoPointBasicObjectParamDto.setReading(data);
+                final String dataSource = infoPointBasicObjectParamDto.getDataSource();
+                if (StringUtils.isEmpty(dataSource)) {
+                    continue;
+                }
+                List<DataSourceDto> dataSourceDtos = JSONObject.parseArray(dataSource, DataSourceDto.class);
+                for (DataSourceDto dataSourceDto : dataSourceDtos) {
+                    if (data.replace(".0", "").equals(dataSourceDto.getCode())) {
+                        infoPointBasicObjectParamDto.setReading(dataSourceDto.getName());
                     }
                 }
             }
-        } catch (Exception e) {
-            log.error("调用findDevicePointListFeign失败", e);
         }
     }
 
@@ -483,6 +486,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             topic = basicObjectParam.getProjectId() + "_iepc_sync_add";
         }
         value = JSONObject.toJSONString(paramDto);
+        //转译\\为\
+        value = value.replace("\\\\", "\\");
         log.info("同步点位到边端数据为：{}", value);
         ListenableFuture<SendResult<String, String>> future = iepcKafkaTemplate.send(topic, value);
         future.addCallback(okResult -> log.info("同步点位到边端数据成功，offset:{} ", okResult.getRecordMetadata().offset()),
