@@ -486,6 +486,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             topic = basicObjectParam.getProjectId() + "_iepc_sync_add";
         }
         value = JSONObject.toJSONString(paramDto);
+        //转译\\为\
+        value = value.replace("\\\\", "\\");
         log.info("同步点位到边端数据为：{}", value);
         ListenableFuture<SendResult<String, String>> future = iepcKafkaTemplate.send(topic, value);
         future.addCallback(okResult -> log.info("同步点位到边端数据成功，offset:{} ", okResult.getRecordMetadata().offset()),

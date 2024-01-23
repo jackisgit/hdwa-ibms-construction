@@ -1,12 +1,16 @@
 package com.redxun.constructionJidian.core.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.constructionJidian.core.entity.BasicObjectParam;
 import com.redxun.constructionJidian.core.feignHandlder.JpaasUserClientFeignHandler;
 import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
+import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
 import com.redxun.constructionJidian.core.service.MpObjectServiceImpl;
 import com.redxun.constructionJidian.core.service.PhotoServiceImpl;
@@ -55,16 +59,26 @@ public class MpObjectController {
     private SpaceClientFeignHandler spaceClientFeignHandler;
     @Resource
     private JpaasUserClientFeignHandler jpaasUserClientFeignHandler;
+    @Resource
+    private BasicObjectParamServiceImpl basicObjectParamService;
+
+    public static void main(String[] args) {
+        BasicObjectParam basicObjectParam = new BasicObjectParam();
+        basicObjectParam.setOutParamId("\\NETxKNX\\BROADCAST\\01/3/095");
+        String value = JSON.toJSONString(basicObjectParam, SerializerFeature.WriteSlashAsSpecial);
+        String value2 = JSONObject.toJSONString(basicObjectParam);
+        System.out.println(value);
+        System.out.println(value2);
+    }
 
     @GetMapping("test")
     public Object test() {
-        Map<String, String> param = new HashMap<>();
-        param.put("roleIds", "1706994972197568514,1706994894208679937,1706994814558846977,1706994730484023298,1706994646623109121");
-        param.put("orgIds", "66166");
-        List<Map<String, Object>> list = jpaasUserClientFeignHandler.queryByOrgAndRoleList(param);
-        return list;
+        String id = "Eq1101050001fc8754e2bbb54884a2ded495822b18b4-4142";
+        BasicObjectParam basicObjectParam = basicObjectParamService.get(id);
+        String value2 = JSONObject.toJSONString(basicObjectParam);
+        String value = value2.replace("\\\\", "\\");
+        return value;
     }
-
 
     @GetMapping("exportExcel")
     public void exportExcel(@RequestParam @NotBlank(message = "请选择项目") String projectId, HttpServletResponse response) {
