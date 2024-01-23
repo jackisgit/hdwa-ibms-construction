@@ -72,12 +72,7 @@ public class MpObjectController {
     }
 
     @GetMapping("test")
-    public Object test() {
-        String id = "Eq1101050001fc8754e2bbb54884a2ded495822b18b4-4142";
-        BasicObjectParam basicObjectParam = basicObjectParamService.get(id);
-        String value2 = JSONObject.toJSONString(basicObjectParam);
-        String value = value2.replace("\\\\", "\\");
-        return value;
+    public void test() {
     }
 
     @GetMapping("exportExcel")
