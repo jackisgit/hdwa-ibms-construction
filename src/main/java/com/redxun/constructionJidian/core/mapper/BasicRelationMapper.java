@@ -31,5 +31,5 @@ public interface BasicRelationMapper extends BaseDao<BasicRelation> {
      * @param objectId
      * @return
      */
-    SystemDto getSystemDtoByObjectId(@Param("objectId") String objectId);
+    List<SystemDto> getSystemDtoByObjectId(@Param("projectId") String projectId, @Param("objectId") String objectId);
 }

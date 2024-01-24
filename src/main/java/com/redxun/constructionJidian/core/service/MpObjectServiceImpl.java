@@ -165,7 +165,7 @@ public class MpObjectServiceImpl {
             String shengshiqu = addrProvince + addrCity + addrCounty;
             projectDTO.setShengshiqu(shengshiqu);
             //建筑层数
-            Object maxFloor = JSONPath.read(jsonString, "$[" + i + "].infos.maxFloor");
+            Object maxFloor = JSONPath.read(jsonString, "$[" + i + "].totalFloorNum");
             projectDTO.setMaxFloor(maxFloor);
             //气候带
             Object climateZone = JSONPath.read(jsonString, "$[" + i + "].infos.climateZone");
@@ -440,7 +440,7 @@ public class MpObjectServiceImpl {
         for (Map<String, Object> data : dataList) {
             String objType = String.valueOf(data.get("objType"));
             String classCode = String.valueOf(data.get("classCode"));
-            String maxFloor = String.valueOf(data.get("maxFloor"));
+            String maxFloor = String.valueOf(data.get("totalFloorNum"));
             //如果classCode不为空，则根据对应关系表转换classCode
             if (ObjectUtils.isNotEmpty(classCode) && !"equipment".equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
@@ -459,7 +459,7 @@ public class MpObjectServiceImpl {
             for (Map.Entry<String, String> entry : infos.entrySet()) {
                 map.put(entry.getKey(), entry.getValue());
             }
-            if (ObjectUtils.isNotEmpty(data.get("maxFloor"))) {
+            if (!StringUtils.isEmpty(maxFloor)) {
                 map.put("maxFloor", maxFloor);
             }
             buildBasicObject(map, String.valueOf(data.get("id")), String.valueOf(data.get("jdProjectId")), classCode,
@@ -754,9 +754,9 @@ public class MpObjectServiceImpl {
             }
         }
         if ("equipment".equals(objType)) {
-            SystemDto systemDto = basicRelationService.getSystemDtoByObjectId(id);
-            if (ObjectUtils.isNotEmpty(systemDto)) {
-                objectInfoPointListVo.setSystemName(systemDto.getLocalName());
+            List<SystemDto> systemDtos = basicRelationService.getSystemDtoByObjectId(projectId, id);
+            if (!CollectionUtils.isEmpty(systemDtos)) {
+                objectInfoPointListVo.setSystemName(systemDtos.get(0).getLocalName());
             }
         }
         //对象基础信息结束

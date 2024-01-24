@@ -270,8 +270,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @param objectId
      * @return
      */
-    public SystemDto getSystemDtoByObjectId(String objectId) {
-        return basicRelationMapper.getSystemDtoByObjectId(objectId);
+    public List<SystemDto> getSystemDtoByObjectId(String projectId, String objectId) {
+        return basicRelationMapper.getSystemDtoByObjectId(projectId, objectId);
     }
 
     /**
