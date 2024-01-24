@@ -754,9 +754,9 @@ public class MpObjectServiceImpl {
             }
         }
         if ("equipment".equals(objType)) {
-            SystemDto systemDto = basicRelationService.getSystemDtoByObjectId(id);
-            if (ObjectUtils.isNotEmpty(systemDto)) {
-                objectInfoPointListVo.setSystemName(systemDto.getLocalName());
+            List<SystemDto> systemDtos = basicRelationService.getSystemDtoByObjectId(projectId, id);
+            if (!CollectionUtils.isEmpty(systemDtos)) {
+                objectInfoPointListVo.setSystemName(systemDtos.get(0).getLocalName());
             }
         }
         //对象基础信息结束
