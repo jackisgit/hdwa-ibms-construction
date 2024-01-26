@@ -25,8 +25,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.List;
@@ -76,6 +78,21 @@ public class InfoPointController extends BaseController<InfoPoint> {
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(infoPoints);
         return jsonResult;
+    }
+
+    @RequestMapping({"/exportExcel"})
+    public void exportExcel(String projectId, String classCode, String code, String name, HttpServletResponse res) {
+        infoPointService.exportExcel(projectId, classCode, code, name, res);
+    }
+
+    @RequestMapping({"/importExcel"})
+    public JsonResult importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file,
+                                  @RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
+        // 参数过滤
+        if (file == null || file.getBytes() == null) {
+            return JsonResult.Fail("文件不能为空！");
+        }
+        return infoPointService.importExcel(file, projectId);
     }
 
     /**
