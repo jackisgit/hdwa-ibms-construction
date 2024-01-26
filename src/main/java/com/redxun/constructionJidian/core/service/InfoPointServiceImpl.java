@@ -16,13 +16,9 @@ import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.mapper.InfoPointMapper;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -81,7 +77,6 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
 
     /**
      * 通过参数导出excel
-     *
      */
     public void exportExcel(String projectId, String classCode, String code, String name, HttpServletResponse res) {
         InfoPointDto infoPointDto = new InfoPointDto();
@@ -92,21 +87,16 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
         List<InfoPoint> list = infoPointMapper.queryByInfoPointDto(infoPointDto);
         //导出的excel的名称
         String fileName = "点位";
-        FileUtil.exportExcel(list, fileName+("导入时仅导入修改数据"), fileName, InfoPoint.class, fileName + projectId + ".xlsx", res);
+        FileUtil.exportExcel(list, fileName + ("导入时仅导入修改数据"), fileName, InfoPoint.class, fileName + projectId + ".xlsx", res);
     }
 
     /**
      * excel导入
      *
-     * @param file 文件
+     * @param list
      * @throws Exception
      */
-    public JsonResult importExcel(MultipartFile file, String projectId) {
-        // 先将excel数据转换为list集合数据
-        List<InfoPoint> list = FileUtil.importExcel(file, 1, 1, InfoPoint.class);
-        if (CollectionUtils.isEmpty(list)) {
-            return JsonResult.Fail("Excel数据为空，excel转化失败！");
-        }
+    public JsonResult importExcel(List<InfoPoint> list, String projectId) {
         int size = list.size();
         log.info("从Excel导入数据到数据库的数量为 ：{}", size);
         // 申请提示返回对象
