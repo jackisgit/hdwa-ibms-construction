@@ -62,15 +62,6 @@ public class MpObjectController {
     @Resource
     private BasicObjectParamServiceImpl basicObjectParamService;
 
-    public static void main(String[] args) {
-        BasicObjectParam basicObjectParam = new BasicObjectParam();
-        basicObjectParam.setOutParamId("\\NETxKNX\\BROADCAST\\01/3/095");
-        String value = JSON.toJSONString(basicObjectParam, SerializerFeature.WriteSlashAsSpecial);
-        String value2 = JSONObject.toJSONString(basicObjectParam);
-        System.out.println(value);
-        System.out.println(value2);
-    }
-
     @GetMapping("test")
     public void test() {
     }
