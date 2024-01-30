@@ -13,6 +13,7 @@ import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
 import com.redxun.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.redxun.constructionJidian.core.service.InfoPointServiceImpl;
+import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.log.annotation.AuditLog;
 import com.redxun.log.model.LogContext;
 import com.redxun.log.util.EntityUtil;
@@ -21,12 +22,15 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.List;
@@ -76,6 +80,32 @@ public class InfoPointController extends BaseController<InfoPoint> {
         JsonResult jsonResult = JsonResult.Success();
         jsonResult.setData(infoPoints);
         return jsonResult;
+    }
+
+    @RequestMapping({"/exportExcel"})
+    public void exportExcel(String projectId, String classCode, String code, String name, HttpServletResponse res) {
+        infoPointService.exportExcel(projectId, classCode, code, name, res);
+    }
+
+    @RequestMapping({"/importExcel"})
+    public JsonResult importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file,
+                                  @RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
+        // 参数过滤
+        if (file == null || file.getBytes() == null) {
+            return JsonResult.Fail("文件不能为空！");
+        }
+        // 先将excel数据转换为list集合数据
+        List<InfoPoint> list = FileUtil.importExcel(file, 1, 1, InfoPoint.class);
+        if (CollectionUtils.isEmpty(list)) {
+            return JsonResult.Fail("Excel数据为空，excel转化失败！");
+        }
+        return infoPointService.importExcel(list, projectId);
+    }
+
+    @RequestMapping({"/importList"})
+    public JsonResult importList(@RequestParam List<InfoPoint> list,
+                                 @RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
+        return infoPointService.importExcel(list, projectId);
     }
 
     /**

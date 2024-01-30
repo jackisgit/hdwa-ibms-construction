@@ -67,7 +67,7 @@
         </if>
     </select>
 
-    <select id="queryByInfoPointDto" resultMap="InfoPoint"
+    <select id="queryByInfoPointDto" resultType="com.redxun.constructionJidian.core.entity.InfoPoint"
             parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
         SELECT t1.*
         FROM w_info_point t1

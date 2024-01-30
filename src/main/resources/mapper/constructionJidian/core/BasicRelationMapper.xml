@@ -46,11 +46,11 @@
     <select id="groupByRelCode" resultType="com.redxun.constructionJidian.core.vo.RelationCountVo"
             parameterType="java.lang.String">
         select REL_CODE_ as relCode,count(*) as count
-        from w_basic_relation
+        from w_basic_relation where 1=1
         <if test="projectId !=null and projectId !=''">
             and PROJECT_ID_=#{projectId}
         </if>
-        where STATUS_='0'
+        and STATUS_='0'
         group BY REL_CODE_
     </select>
     <select id="getSystemDtoByObjectId" resultType="com.redxun.constructionJidian.core.dto.SystemDto"
