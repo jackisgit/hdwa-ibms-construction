@@ -210,7 +210,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         String currentUserId = ContextUtil.getCurrentUserId();
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
         if (CollectionUtils.isEmpty(sysUserOrgs)) {
-            throw new CustomException("当前登陆人未绑定组织");
+            throw new CustomException("当前登陆人未绑定组织:" + currentUserId);
         }
         String orgId2 = sysUserOrgs.get(0).getOrgId();
         Boolean b = dwdOrgClientFeignHandler.judgeRelation(orgId1, orgId2);
