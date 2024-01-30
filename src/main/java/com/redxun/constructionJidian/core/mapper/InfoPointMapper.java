@@ -22,10 +22,10 @@ public interface InfoPointMapper extends BaseDao<InfoPoint> {
     /**
      * 根据条件查询信息点列表
      *
-     * @param allInfoPointDto
+     * @param infoPointDto
      * @return
      */
-    List<InfoPoint> queryByInfoPointDto(InfoPointDto allInfoPointDto);
+    List<InfoPoint> queryByInfoPointDto(InfoPointDto infoPointDto);
 
     /**
      * 根据条件统计信息点列表
