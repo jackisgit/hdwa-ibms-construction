@@ -96,7 +96,9 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             user.put("path", userOrgs.get(0).getPath());
         }
         JsonPage jsonPage = CommonUtil.page(userList, queryData.getPageNo(), queryData.getPageSize());
-        addJdOrgName(orgIdList, jsonPage.getData());
+        if (!CollectionUtils.isEmpty(jsonPage.getData())) {
+            addJdOrgName(orgIdList, jsonPage.getData());
+        }
         jsonPageResult.setResult(jsonPage);
         return jsonPageResult;
     }
