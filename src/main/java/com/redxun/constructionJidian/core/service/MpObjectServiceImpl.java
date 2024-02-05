@@ -507,7 +507,7 @@ public class MpObjectServiceImpl {
                     map.put(basicObjectParamInfoPointDto.getCode(), objectId + "-" + basicObjectParamInfoPointDto.getGnh());
                 }
             } catch (Exception e) {
-                log.error("构建对象基础信息失败,项目id为:{},对象id为:{}", projectId, objectId);
+                log.error("构建对象基础信息失败,项目id为:{},对象id为:{},数据为:{}", projectId, objectId,JSONObject.toJSONString(basicObjectParamInfoPointDtos));
             }
         }
 
