@@ -7,6 +7,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.entity.Photo;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.mapper.PhotoMapper;
@@ -46,9 +47,9 @@ public class PhotoServiceImpl extends SuperServiceImpl<PhotoMapper, Photo> imple
         Map<String, String> params = queryData.getParams();
         Page<Photo> page = new Page(queryData.getPageNo(), queryData.getPageSize());
         Photo photoParam = new Photo();
-        photoParam.setProjectId(params.get("projectId"));
-        final String className = params.get("className");
-        final String classCodeParam = params.get("classCode");
+        photoParam.setProjectId(params.get(Constant.PROJECT_ID));
+        final String className = params.get(Constant.CLASS_NAME);
+        final String classCodeParam = params.get(Constant.CLASS_CODE);
         photoParam.setClassCode(classCodeParam);
         final LambdaQueryWrapper<Photo> lambdaQueryWrapper = new LambdaQueryWrapper<Photo>().setEntity(photoParam);
         if (!StringUtils.isEmpty(className)) {

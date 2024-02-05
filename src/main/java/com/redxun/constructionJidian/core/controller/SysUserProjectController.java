@@ -8,6 +8,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
 import com.redxun.constructionJidian.core.dto.UserProjectSaveDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
@@ -101,12 +102,12 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
             String tenantId = ContextUtil.getCurrentTenantId();
             Map<String, String> param = new HashMap<>();
-            param.put("tenantId", tenantId);
-            param.put("onlineSystemCode", "JD");
+            param.put(Constant.TENANT_ID, tenantId);
+            param.put(Constant.ONLINE_SYSTEM_CODE, Constant.JD);
             sysUserOrgs.forEach(sysUserOrg -> {
                 String orgId = sysUserOrg.getOrgId();
                 try {
-                    param.put("orgId", orgId);
+                    param.put(Constant.ORG_ID, orgId);
                     List<Map<String, Object>> data;
                     try {
                         data = spaceClientFeignHandlert.getProjectListByOrgRangeId(param);

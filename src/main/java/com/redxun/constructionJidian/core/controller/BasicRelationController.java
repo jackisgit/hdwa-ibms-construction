@@ -13,6 +13,7 @@ import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.tool.BeanUtil;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.RelationDto;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
@@ -63,15 +64,6 @@ import java.util.*;
 @ClassDefine(title = "关系", alias = "BasicRelationController", path = "/constructionJidian/core/basicRelation", packages = "core", packageName = "项目构建-机电")
 public class BasicRelationController extends BaseController<BasicRelation> {
 
-    /**
-     * 主对象需要判断是否重复
-     */
-    static List<String> listObject = Arrays.asList(RelationModelEnum.EQ2BD.getRelCode(), RelationModelEnum.EQ2FL.getRelCode(), RelationModelEnum.EQ2SP.getRelCode());
-    /**
-     * 从对象需要判断是否重复
-     */
-    static List<String> listTo = Arrays.asList(RelationModelEnum.BD2FL.getRelCode(), RelationModelEnum.BD2SP.getRelCode(), RelationModelEnum.FL2SP.getRelCode(), RelationModelEnum.SY2EQ.getRelCode());
-
     @Resource
     BasicRelationServiceImpl basicRelationService;
     @Resource
@@ -80,6 +72,23 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     private MpObjectServiceImpl mpObjectService;
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
+
+    public static void main(String[] args) {
+        boolean a = true;
+        boolean b = false;
+        boolean c = true;
+        test(a, b, c);
+    }
+
+    private static void test(boolean a, boolean b, boolean c) {
+        if (a && b) {
+            System.out.println(1);
+        } else if (c && !a) {
+            System.out.println(2);
+        } else if (c && !b) {
+            System.out.println(3);
+        }
+    }
 
     @Override
     public BaseService getBaseService() {
@@ -101,23 +110,23 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @Override
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
-        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("返回数据成功!");
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
         ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         HttpServletRequest request = servletRequestAttributes.getRequest();
         String url = request.getRequestURI();
 
         long start = System.currentTimeMillis();
         final Map<String, String> params = queryData.getParams();
-        final String projectId = params.get("projectId");
+        final String projectId = params.get(Constant.PROJECT_ID);
         if (StringUtils.isEmpty(projectId)) {
             return JsonPageResult.getFail("请选择项目");
         }
-        String relCode = params.get("relCode");
+        String relCode = params.get(Constant.REL_CODE);
         if (StringUtils.isEmpty(relCode)) {
             return JsonPageResult.getFail("请选择空间类型");
         }
-        final String objFrom = params.get("objFrom");
-        final String objTo = params.get("objTo");
+        final String objFrom = params.get(Constant.OBJ_FROM);
+        final String objTo = params.get(Constant.OBJ_TO);
         //根据relCode判断查询中台还是机电
         final RelationModelEnum relation = RelationModelEnum.getRelationByRelCode(relCode);
         if (ObjectUtils.isEmpty(relation)) {
@@ -152,7 +161,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                     if (classCode.endsWith(",")) {
                         classCode = classCode.substring(0, classCode.length() - 1);
                     }
-                    spaceParams.put("classCode", classCode);
+                    spaceParams.put(Constant.CLASS_CODE, classCode);
                 }
 
                 Iterator<String> oneIterator = oneSet.iterator();
@@ -167,10 +176,10 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                 }
                 relCode = newRelCode.substring(0, newRelCode.length() - 1);
             }
-            spaceParams.put("type", relCode);
-            spaceParams.put("jdProjectId", projectId);
-            spaceParams.put("objFrom", objFrom);
-            spaceParams.put("objTo", objTo);
+            spaceParams.put(Constant.TYPE, relCode);
+            spaceParams.put(Constant.JD_PROJECT_ID, projectId);
+            spaceParams.put(Constant.OBJ_FROM, objFrom);
+            spaceParams.put(Constant.OBJ_TO, objTo);
             queryDataMp.setParams(spaceParams);
             jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPage(queryDataMp);
             if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
@@ -224,7 +233,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo(), false))) {
                 return JsonResult.Fail("从对象不存在");
             }
-            JsonResult jsonResult = checkObjFromAndObjTo(entity);
+            JsonResult jsonResult = basicRelationService.checkObjFromAndObjTo(entity);
             if (!ObjectUtils.isEmpty(jsonResult)) {
                 return jsonResult;
             }
@@ -277,61 +286,6 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     }
 
     /**
-     * 判断是否重复
-     * 1.新增：仅根据主对象或者从对对象是否重复
-     * 2.编辑：先根据id查数据库看新、老数据是否相同，排除未修改点报错的情况。
-     * 如果新老数据相同则不做任何判断，反之根据relCode判断主对象或从对象。
-     *
-     * @param entity
-     */
-    private JsonResult checkObjFromAndObjTo(BasicRelation entity) {
-        if (StringUtils.isEmpty(entity.getId())) {
-            if (listObject.contains(entity.getRelCode())) {
-                return checkObjFrom(entity);
-            } else if (listTo.contains(entity.getRelCode())) {
-                return checkObjTo(entity);
-            }
-            return null;
-        } else {
-            BasicRelation basicRelation = basicRelationService.get(entity.getId());
-            boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
-            if (!objRelCodeFlag) {
-                return JsonResult.Fail("关系类型不能变化");
-            }
-            boolean objFromFlag = basicRelation.getObjFrom().equals(entity.getObjFrom());
-            boolean objToFlag = basicRelation.getObjTo().equals(entity.getObjTo());
-            if (objFromFlag && objFromFlag) {
-                return null;
-            } else if (listObject.contains(entity.getRelCode()) && !objFromFlag) {
-                return checkObjFrom(entity);
-            } else if (listTo.contains(entity.getRelCode()) && !objToFlag) {
-                return checkObjTo(entity);
-            }
-            return null;
-        }
-    }
-
-    private JsonResult checkObjFrom(BasicRelation entity) {
-        //判断主对象是否重复
-        int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-        if (count > 0) {
-            return JsonResult.Fail("主对象重复");
-        }
-        return null;
-    }
-
-    private JsonResult checkObjTo(BasicRelation entity) {
-        //判断从对象是否重复
-        int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
-                .eq(BasicRelation::getStatus, 0).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getRelCode, entity.getRelCode()));
-        if (count > 0) {
-            return JsonResult.Fail("从对象重复");
-        }
-        return null;
-    }
-
-    /**
      * 删除
      *
      * @param ids 1,2
@@ -380,14 +334,14 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (Map<String, Object> map : list) {
             RelationCountVo relationCountVo = new RelationCountVo();
-            String relCode = String.valueOf(map.get("relCode"));
+            String relCode = String.valueOf(map.get(Constant.REL_CODE));
             for (ConstructionMapping constructionMapping : constructionMappings) {
                 if (relCode.contains(constructionMapping.getConstructionType())) {
                     relCode = relCode.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
                 }
             }
             relationCountVo.setRelCode(relCode);
-            Integer number = (Integer) map.get("number");
+            Integer number = (Integer) map.get(Constant.NUMBER);
             relationCountVo.setCount(number);
             boolean flag = true;
             for (RelationCountVo data : relationCountVos) {
@@ -437,13 +391,13 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             data.add(relationDto);
         }
         Map<String, String> map = new HashMap<>();
-        map.put("jdProjectId", projectId);
+        map.put(Constant.JD_PROJECT_ID, projectId);
         List<Map<String, Object>> dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (Map<String, Object> relation : dataList) {
             RelationDto relationDto = new RelationDto();
-            relationDto.setId(String.valueOf(relation.get("id")));
-            String type = String.valueOf(relation.get("type"));
+            relationDto.setId(String.valueOf(relation.get(Constant.ID)));
+            String type = String.valueOf(relation.get(Constant.TYPE));
             if (!CollectionUtils.isEmpty(constructionMappings)) {
                 for (ConstructionMapping constructionMapping : constructionMappings) {
                     if (type.contains(constructionMapping.getConstructionType())) {
@@ -452,9 +406,9 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                 }
             }
             relationDto.setRelCode(type);
-            relationDto.setObjFrom(String.valueOf(relation.get("objFrom")));
-            relationDto.setObjTo(String.valueOf(relation.get("objTo")));
-            relationDto.setProjectId(String.valueOf(relation.get("projectId")));
+            relationDto.setObjFrom(String.valueOf(relation.get(Constant.OBJ_FROM)));
+            relationDto.setObjTo(String.valueOf(relation.get(Constant.OBJ_TO)));
+            relationDto.setProjectId(String.valueOf(relation.get(Constant.PROJECT_ID)));
             data.add(relationDto);
         }
         return JsonResult.Success().setData(data);

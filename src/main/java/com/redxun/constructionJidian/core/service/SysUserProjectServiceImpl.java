@@ -11,6 +11,7 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.dto.UserProjectDelDto;
 import com.redxun.constructionJidian.core.dto.UserProjectSaveDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
@@ -79,9 +80,9 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
             this.save(sysUserProject);
         }
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userProjectSaveDto.getUserIds());
-        param.put("roleIds", userProjectSaveDto.getRoleIds());
-        param.put("tenantId", ContextUtil.getCurrentTenantId());
+        param.put(Constant.USER_IDS, userProjectSaveDto.getUserIds());
+        param.put(Constant.ROLE_IDS, userProjectSaveDto.getRoleIds());
+        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -104,8 +105,8 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
             this.remove(new LambdaQueryWrapper<SysUserProject>().setEntity(sysUserProject));
         }
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userProjectDelDto.getUserIds());
-        param.put("tenantId", ContextUtil.getCurrentTenantId());
+        param.put(Constant.USER_IDS, userProjectDelDto.getUserIds());
+        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -120,13 +121,13 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
      * @return
      */
     public JsonPageResult query(QueryData queryData) {
-        String projectId = queryData.getParams().get("projectId");
+        String projectId = queryData.getParams().get(Constant.PROJECT_ID);
         String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);
         String jsonResultString = JSONObject.toJSONString(jsonResult);
         Object orgId = JSONPath.read(jsonResultString, "$.infos.group.value");
         String tenantId = ContextUtil.getCurrentTenantId();
-        queryData.getParams().put("tenantId", tenantId);
-        queryData.getParams().put("orgId", String.valueOf(orgId));
+        queryData.getParams().put(Constant.TENANT_ID, tenantId);
+        queryData.getParams().put(Constant.ORG_ID, String.valueOf(orgId));
         JsonPageResult jsonPageResult = orgPosClientFeignHandler.getUserPageByJd(queryData);
         return jsonPageResult;
     }
@@ -141,8 +142,8 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<sysUserProjectMa
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
         String orgId1 = null;
         for (Map<String, String> map : mapList) {
-            if (userId.equals(map.get("user"))) {
-                orgId1 = map.get("org");
+            if (userId.equals(map.get(Constant.USER))) {
+                orgId1 = map.get(Constant.ORG);
             }
         }
         String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);

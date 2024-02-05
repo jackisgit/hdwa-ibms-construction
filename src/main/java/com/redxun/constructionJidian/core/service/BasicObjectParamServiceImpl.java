@@ -10,6 +10,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.DataSourceDto;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
@@ -58,8 +59,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Resource
     private InfoPointServiceImpl infoPointService;
     @Resource
-    private BasicObjectParamServiceImpl basicObjectParamService;
-    @Resource
     private BasicSystemServiceImpl basicSystemService;
 
     @Resource
@@ -97,15 +96,15 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return basicObjectParam.getCollectorCode();
         }
         String systemId = basicObjectParam.getObjectId();
-        if (!basicObjectParam.getObjectId().startsWith("Sy")) {
+        if (!basicObjectParam.getObjectId().startsWith(Constant.SY)) {
             List<Map<String, Object>> mapList;
             try {
                 mapList = spaceClientFeignHandler.getByIds(basicObjectParam.getObjectId());
             } catch (CustomException e) {
                 return null;
             }
-            String classCode = String.valueOf(mapList.get(0).get("classCode"));
-            String jdProjectId = String.valueOf(mapList.get(0).get("jdProjectId"));
+            String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
+            String jdProjectId = String.valueOf(mapList.get(0).get(Constant.JD_PROJECT_ID));
             final String equipmentCollectorCode = getCollectorCodeByClassCodeAndSystemId(jdProjectId, classCode, basicObjectParam.getObjectId());
             if (!StringUtils.isEmpty(equipmentCollectorCode)) {
                 return equipmentCollectorCode;
@@ -134,12 +133,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      */
     private String getCollectorCodeByClassCodeAndSystemId(String projectId, String classCode, String objectId) {
         final List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().eq(InfoPoint::getClassCode, classCode)
-                .eq(InfoPoint::getCode, "collectorCode").select(InfoPoint::getId));
+                .eq(InfoPoint::getCode, Constant.COLLECTOR_CODE).select(InfoPoint::getId));
         //如果点位为空则返回
         if (CollectionUtils.isEmpty(infoPoints)) {
             return null;
         }
-        final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
+        final List<BasicObjectParam> basicObjectParams = list(new LambdaQueryWrapper<BasicObjectParam>()
                 .eq(BasicObjectParam::getProjectId, projectId).eq(BasicObjectParam::getObjectId, objectId)
                 .eq(BasicObjectParam::getInfoPointId, infoPoints.get(0).getId()));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
@@ -218,28 +217,28 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param res
      */
     public void exportExcelByParam(QueryData queryData, String collectorCode, String code, String name, HttpServletResponse res) {
-        final String objTypeParam = queryData.getParams().get("objType");
-        final String classCodeParam = queryData.getParams().get("classCode");
+        final String objTypeParam = queryData.getParams().get(Constant.OBJ_TYPE);
+        final String classCodeParam = queryData.getParams().get(Constant.CLASS_CODE);
         String projectIdParam = null;
         List<InfoPointBasicObjectParamDto> data = new ArrayList<>();
         try {
-            if ("system".equals(objTypeParam)) {
-                projectIdParam = queryData.getParams().get("projectId");
+            if (Constant.SYSTEM.equals(objTypeParam)) {
+                projectIdParam = queryData.getParams().get(Constant.PROJECT_ID);
                 Page<ObjectInfoPointListVo> page = basicSystemService.list(queryData, false);
                 List<ObjectInfoPointListVo> list = page.getRecords();
                 for (ObjectInfoPointListVo obj : list) {
                     buildData(data, obj.getClassCode(), obj.getProjectId(), code, name, obj.getId(), obj.getLocalName(), collectorCode);
                 }
             } else {
-                projectIdParam = queryData.getParams().get("jdProjectId");
-                queryData.getParams().put("tenantId", tenantId);
+                projectIdParam = queryData.getParams().get(Constant.JD_PROJECT_ID);
+                queryData.getParams().put(Constant.TENANT_ID, tenantId);
                 JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpacePage(queryData);
                 if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
                     return;
                 }
                 List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
                 for (Map<String, Object> obj : list) {
-                    String classCode = String.valueOf(obj.get("classCode"));
+                    String classCode = String.valueOf(obj.get(Constant.CLASS_CODE));
                     if (StringUtils.isNotBlank(classCode)) {
                         List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                                 new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
@@ -247,8 +246,8 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                             classCode = constructionMappingList.get(0).getClassCode();
                         }
                     }
-                    buildData(data, classCode, String.valueOf(obj.get("jdProjectId")), code, name, String.valueOf(obj.get("id")),
-                            String.valueOf(obj.get("localName")), collectorCode);
+                    buildData(data, classCode, String.valueOf(obj.get(Constant.JD_PROJECT_ID)), code, name, String.valueOf(obj.get("id")),
+                            String.valueOf(obj.get(Constant.LOCAL_NAME)), collectorCode);
                 }
             }
         } finally {
@@ -299,14 +298,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (!CollectionUtils.isEmpty(staticInfoPointBasicObjectParamDtos)) {
             for (InfoPointBasicObjectParamDto infoPointBasicObjectParamDto : staticInfoPointBasicObjectParamDtos) {
                 String infoPointCode = infoPointBasicObjectParamDto.getInfoPointCode();
-                if ("collectorCode".equals(infoPointCode)) {
+                if (Constant.COLLECTOR_CODE.equals(infoPointCode)) {
                     List<Collector> list = collectorService.list(new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, projectId));
                     infoPointBasicObjectParamDto.setDataSource(JSONObject.toJSONString(list));
                 }
-
             }
         }
-        objectVoInfoPointVo.put("static", staticInfoPointBasicObjectParamDtos);
+        objectVoInfoPointVo.put(Constant.STATIC, staticInfoPointBasicObjectParamDtos);
         //对象静态信息结束
 
         //对象动态态信息开始
@@ -317,7 +315,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (flag) {
             buildReading(projectId, objectId, dynamicInfoPointBasicObjectParamDtos);
         }
-        objectVoInfoPointVo.put("dynamic", dynamicInfoPointBasicObjectParamDtos);
+        objectVoInfoPointVo.put(Constant.DYNAMIC, dynamicInfoPointBasicObjectParamDtos);
         //组合reading结束
         return objectVoInfoPointVo;
     }
@@ -333,7 +331,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (CollectionUtils.isEmpty(dynamicInfoPointBasicObjectParamDtos)) {
             return;
         }
-
         ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
         projectDeviceDto.setProjectId(projectId);
         List<ProjectPointDto> list = new ArrayList<>();
@@ -386,10 +383,10 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      */
     public void syncObjectParam(String projectId, String classCode) {
         Map<String, String> params = new HashMap<>();
-        params.put("jdProjectId", projectId);
-        params.put("tenantId", tenantId);
+        params.put(Constant.JD_PROJECT_ID, projectId);
+        params.put(Constant.TENANT_ID, tenantId);
         if (StringUtils.isNotBlank(classCode)) {
-            params.put("classCode", classCode);
+            params.put(Constant.CLASS_CODE, classCode);
         }
         List<Map<String, Object>> data;
         try {
@@ -474,7 +471,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         paramDto.setCollectCode(basicObjectParam.getCollectorCode());
         paramDto.setParamId(Integer.valueOf(infoPoint.getGnh()));
         if (delFlag) {
-            topic = basicObjectParam.getProjectId() + "iepc_sync_del";
+            topic = basicObjectParam.getProjectId() + Constant.IEPC_SYNC_DEL;
         } else {
             if (StringUtils.isNotBlank(basicObjectParam.getOperator()) && StringUtils.isNotBlank(basicObjectParam.getOperatorParam())) {
                 paramDto.setFormula(basicObjectParam.getOperator() + basicObjectParam.getOperatorParam());
@@ -483,7 +480,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             paramDto.setOpratorControlString(basicObjectParam.getOperatorControl());
             paramDto.setOpratorStatusString(basicObjectParam.getOperatorStatus());
             paramDto.setParamName(infoPoint.getCode());
-            topic = basicObjectParam.getProjectId() + "_iepc_sync_add";
+            topic = basicObjectParam.getProjectId() + Constant.IEPC_SYNC_ADD;
         }
         value = JSONObject.toJSONString(paramDto);
         log.info("同步点位到边端数据为：{}", value);
