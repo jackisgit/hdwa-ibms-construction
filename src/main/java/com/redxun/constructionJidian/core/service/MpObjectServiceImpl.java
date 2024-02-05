@@ -18,12 +18,12 @@ import com.redxun.constructionJidian.Exception.CustomException;
 import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.*;
+import com.redxun.constructionJidian.core.dto.ledger.*;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
 import com.redxun.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.constructionJidian.core.entity.SystemEquipmentType;
 import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
-import com.redxun.constructionJidian.core.dto.ledger.*;
 import com.redxun.constructionJidian.core.util.CommonUtil;
 import com.redxun.constructionJidian.core.util.FileUtil;
 import com.redxun.constructionJidian.core.vo.ObjectInfoPointListVo;
@@ -495,15 +495,19 @@ public class MpObjectServiceImpl {
         map.put(Constant.LOCAL_NAME, localName);
         String objectId = String.valueOf(id);
         List<BasicObjectParamInfoPointDto> basicObjectParamInfoPointDtos =
-                infoPointService.getBasicObjectParamInfoPointDto(String.valueOf(projectId), objectId, "");
+                infoPointService.getBasicObjectParamInfoPointDto(projectId, objectId, "");
         if (CollectionUtils.isEmpty(basicObjectParamInfoPointDtos)) {
             return;
         }
         for (BasicObjectParamInfoPointDto basicObjectParamInfoPointDto : basicObjectParamInfoPointDtos) {
-            if ("1".equals(basicObjectParamInfoPointDto.getType())) {
-                map.put(basicObjectParamInfoPointDto.getCode(), basicObjectParamInfoPointDto.getOutParamId());
-            } else if ("2".equals(basicObjectParamInfoPointDto.getType())) {
-                map.put(basicObjectParamInfoPointDto.getCode(), objectId + "-" + basicObjectParamInfoPointDto.getGnh());
+            try {
+                if ("1".equals(basicObjectParamInfoPointDto.getType())) {
+                    map.put(basicObjectParamInfoPointDto.getCode(), basicObjectParamInfoPointDto.getOutParamId());
+                } else if ("2".equals(basicObjectParamInfoPointDto.getType())) {
+                    map.put(basicObjectParamInfoPointDto.getCode(), objectId + "-" + basicObjectParamInfoPointDto.getGnh());
+                }
+            } catch (Exception e) {
+                log.error("构建对象基础信息失败,项目id为:{},对象id为:{}", projectId, objectId);
             }
         }
 
