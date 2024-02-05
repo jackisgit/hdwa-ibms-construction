@@ -7,6 +7,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.entity.SystemPhoto;
 import com.redxun.constructionJidian.core.mapper.SystemPhotoMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -41,8 +42,8 @@ public class SystemPhotoServiceImpl extends SuperServiceImpl<SystemPhotoMapper, 
         Map<String, String> params = queryData.getParams();
         Page<SystemPhoto> page = new Page(queryData.getPageNo(), queryData.getPageSize());
         SystemPhoto photoParam = new SystemPhoto();
-        photoParam.setProjectId(params.get("projectId"));
-        photoParam.setObjectId(params.get("objectId"));
+        photoParam.setProjectId(params.get(Constant.PROJECT_ID));
+        photoParam.setObjectId(params.get(Constant.OBJECT_ID));
         final LambdaQueryWrapper<SystemPhoto> lambdaQueryWrapper = new LambdaQueryWrapper<SystemPhoto>().setEntity(photoParam);
         page = this.page(page, lambdaQueryWrapper);
         final List<SystemPhoto> listPhoto = page.getRecords();

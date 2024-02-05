@@ -1,11 +1,13 @@
 package com.redxun.constructionJidian.core.service;
 
+import com.alibaba.druid.sql.visitor.functions.Concat;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.dto.InfoPointDto;
 import com.redxun.constructionJidian.core.dto.XkzxClassCodeDto;
 import com.redxun.constructionJidian.core.entity.BasicObjectParam;
@@ -34,10 +36,6 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquipmentTypeMapper, SystemEquipmentType> implements BaseService<SystemEquipmentType> {
 
-    /**
-     * 返回给数据中心的前缀
-     */
-    private static final String prefix = "root.wanda.";
     @Value("${tenant-id}")
     String tenantId;
     @Resource
@@ -79,7 +77,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     public JsonResult getOverview(String projectId) {
         JsonResult result = JsonResult.Success("成功").setShow(false);
         final List<SystemEquipmentType> systemEquipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
-                .eq(SystemEquipmentType::getType, "system").select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
+                .eq(SystemEquipmentType::getType, Constant.SYSTEM).select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
         List<OverviewVo> data = new ArrayList<>();
         if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
             return result;
@@ -101,8 +99,8 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                 Integer equipmentAll = 0;
                 Integer equipmentDotted = 0;
                 try {
-                    equipmentAll = objectClientFeignHandler.countObject(projectId, "equipment", classCodes, null);
-                    equipmentDotted = objectClientFeignHandler.countObject(projectId, "equipment", classCodes, "1");
+                    equipmentAll = objectClientFeignHandler.countObject(projectId, Constant.EQUIPMENT, classCodes, null);
+                    equipmentDotted = objectClientFeignHandler.countObject(projectId, Constant.EQUIPMENT, classCodes, "1");
                 } catch (CustomException e) {
                 }
                 overviewVo.setEquipmentAll(equipmentAll);
@@ -140,7 +138,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     public Map<String, Object> multipleObjectParam(String projectId) {
         Map<String, Object> data = new HashMap<>();
         final List<SystemEquipmentType> systemEquipmentTypes = this.list(new LambdaQueryWrapper<SystemEquipmentType>()
-                .eq(SystemEquipmentType::getType, "system").select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
+                .eq(SystemEquipmentType::getType, Constant.SYSTEM).select(SystemEquipmentType::getName, SystemEquipmentType::getClassCode));
         if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
             return data;
         }
@@ -160,10 +158,10 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
     public List<Map<String, Object>> singleObjectParam(String projectId, String classCodes) {
         List<Map<String, Object>> list = new ArrayList<>();
         Map<String, String> params = new HashMap<>();
-        params.put("jdProjectId", projectId);
-        params.put("tenantId", tenantId);
-        params.put("objType", "equipment");
-        params.put("classCode", classCodes);
+        params.put(Constant.JD_PROJECT_ID, projectId);
+        params.put(Constant.TENANT_ID, tenantId);
+        params.put(Constant.OBJ_TYPE, Constant.EQUIPMENT);
+        params.put(Constant.CLASS_CODE, classCodes);
         List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
@@ -172,9 +170,9 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         }
         for (Map<String, Object> dataMap : data) {
             Map<String, Object> map = new HashMap<>();
-            final String id = String.valueOf(dataMap.get("id"));
-            final String classCode = String.valueOf(dataMap.get("classCode"));
-            String key = prefix + projectId + "." + id;
+            final String id = String.valueOf(dataMap.get(Constant.ID));
+            final String classCode = String.valueOf(dataMap.get(Constant.CLASS_CODE));
+            String key = Constant.PREFIX + projectId + "." + id;
             InfoPointDto infoPointDtoParam = new InfoPointDto();
             infoPointDtoParam.setClassCode(classCode);
             infoPointDtoParam.setProjectId(projectId);

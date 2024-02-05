@@ -5,6 +5,7 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.entity.Season;
 import com.redxun.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.redxun.constructionJidian.core.mapper.SeasonMapper;
@@ -45,19 +46,19 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
      */
     public List<Season> getByProjectId(String projectId) {
         Map<String, String> params = new HashMap<>();
-        params.put("jdProjectId", projectId);
+        params.put(Constant.JD_PROJECT_ID, projectId);
         Map<String, Object> map;
         try {
             map = spaceClientFeignHandler.getSpaceByJdId(params);
         } catch (CustomException e) {
             return null;
         }
-        final Map<String, Object> infos = (Map<String, Object>) map.get("infos");
+        final Map<String, Object> infos = (Map<String, Object>) map.get(Constant.INFOS);
         if (infos.isEmpty()) {
             log.error("info为空");
             return null;
         }
-        String climateZone = String.valueOf(infos.get("climateZone"));
+        String climateZone = String.valueOf(infos.get(Constant.CLIMATE_ZONE));
         final List<Season> list = list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
         return list;
     }

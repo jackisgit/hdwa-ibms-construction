@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.dto.SomClassDto;
 import com.redxun.constructionJidian.core.dto.SubsystemOverviewModuleDto;
 import com.redxun.constructionJidian.core.entity.InfoPoint;
@@ -75,7 +76,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
         List<SubsystemOverviewModuleDto> subsystemOverviewModuleDtos = new ArrayList<>();
         if (type == 1) {
             final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
-                    .eq(SystemEquipmentType::getParentId, classCode).eq(SystemEquipmentType::getType, "equipment"));
+                    .eq(SystemEquipmentType::getParentId, classCode).eq(SystemEquipmentType::getType, Constant.EQUIPMENT));
             if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
                 for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
                     buildSubsystemOverviewModuleDtos(soId, subsystemOverviewModuleDtos, systemEquipmentType.getId(),
@@ -119,7 +120,7 @@ public class SubsystemOverviewModuleController extends BaseController<SubsystemO
             return;
         }
         final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
-                .in(SystemEquipmentType::getId, fkIds).eq(SystemEquipmentType::getType, "equipment"));
+                .in(SystemEquipmentType::getId, fkIds).eq(SystemEquipmentType::getType, Constant.EQUIPMENT));
         if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
             return;
         }

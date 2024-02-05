@@ -8,6 +8,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto;
 import com.redxun.constructionJidian.core.entity.BasicSystem;
@@ -63,10 +64,10 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
         Map<String, String> params = queryData.getParams();
         Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());
         BasicSystem BasicSystemParams = new BasicSystem();
-        BasicSystemParams.setProjectId(params.get("projectId"));
-        BasicSystemParams.setClassCode(params.get("classCode"));
-        BasicSystemParams.setLocalId(params.get("localId"));
-        BasicSystemParams.setLocalName(params.get("localName"));
+        BasicSystemParams.setProjectId(params.get(Constant.PROJECT_ID));
+        BasicSystemParams.setClassCode(params.get(Constant.CLASS_CODE));
+        BasicSystemParams.setLocalId(params.get(Constant.LOCAL_ID));
+        BasicSystemParams.setLocalName(params.get(Constant.LOCAL_NAME));
         BasicSystemParams.setStatus(0);
         page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
         List<ObjectInfoPointListVo> list = new ArrayList<>();
@@ -91,14 +92,14 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      * @return
      */
     public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
-        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("返回数据成功!");
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
         //参数转换
         Map<String, String> params = queryData.getParams();
         BasicSystem BasicSystemParams = new BasicSystem();
-        BasicSystemParams.setProjectId(params.get("projectId"));
-        BasicSystemParams.setClassCode(params.get("classCode"));
-        BasicSystemParams.setLocalId(params.get("localId"));
-        BasicSystemParams.setLocalName(params.get("localName"));
+        BasicSystemParams.setProjectId(params.get(Constant.PROJECT_ID));
+        BasicSystemParams.setClassCode(params.get(Constant.CLASS_CODE));
+        BasicSystemParams.setLocalId(params.get(Constant.LOCAL_ID));
+        BasicSystemParams.setLocalName(params.get(Constant.LOCAL_NAME));
         BasicSystemParams.setStatus(0);
         final List<BasicSystem> data = this.list(new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
         if (CollectionUtils.isEmpty(data)) {

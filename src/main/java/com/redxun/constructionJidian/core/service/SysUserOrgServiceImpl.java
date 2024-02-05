@@ -10,6 +10,7 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.utils.ContextUtil;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.core.dto.UserOrgAddDto;
 import com.redxun.constructionJidian.core.dto.UserOrgDelDto;
 import com.redxun.constructionJidian.core.entity.SysUserOrg;
@@ -65,15 +66,15 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         if (CollectionUtils.isEmpty(sysUserOrgs)) {
             return JsonPageResult.getFail("当前登陆人无已绑定组织");
         }
-        queryData.getParams().put("tenantId", ContextUtil.getCurrentTenantId());
+        queryData.getParams().put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
         String orgIdStrings = sysUserOrgs.stream().map(SysUserOrg::getOrgId).collect(Collectors.joining(","));
-        String orgId = queryData.getParams().get("orgId");
+        String orgId = queryData.getParams().get(Constant.ORG_ID);
         if (StringUtils.isNotBlank(orgId)) {
             orgId = orgIdStrings + "," + orgId;
         } else {
             orgId = orgIdStrings;
         }
-        queryData.getParams().put("orgIds", orgId);
+        queryData.getParams().put(Constant.ORG_IDS, orgId);
         List<Map<String, Object>> userList;
         try {
             userList = jpaasUserClientFeignHandler.queryByOrgAndRoleList(queryData.getParams());
@@ -91,9 +92,9 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             }
             List<String> orgIds = userOrgs.stream().map(userOrg -> userOrg.getOrgId()).collect(Collectors.toList());
             orgIdList.addAll(orgIds);
-            user.put("jdOrgId", userOrgs.get(0).getOrgId());
-            user.put("jdUserOrgId", userOrgs.get(0).getId());
-            user.put("path", userOrgs.get(0).getPath());
+            user.put(Constant.JD_ORG_ID, userOrgs.get(0).getOrgId());
+            user.put(Constant.JD_USER_ORG_ID, userOrgs.get(0).getId());
+            user.put(Constant.PATH, userOrgs.get(0).getPath());
         }
         JsonPage jsonPage = CommonUtil.page(userList, queryData.getPageNo(), queryData.getPageSize());
         if (!CollectionUtils.isEmpty(jsonPage.getData())) {
@@ -119,11 +120,11 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         for (Object user : userList) {
             Map<String, Object> map = (Map<String, Object>) user;
             for (Map<String, Object> data : dataList) {
-                if (ObjectUtils.isEmpty(map.get("jdOrgId")) || ObjectUtils.isEmpty(data.get("orgId"))) {
+                if (ObjectUtils.isEmpty(map.get(Constant.JD_ORG_ID)) || ObjectUtils.isEmpty(data.get(Constant.ORG_ID))) {
                     continue;
                 }
-                if (map.get("jdOrgId").equals(data.get("orgId"))) {
-                    map.put("jdOrgName", data.get("name"));
+                if (map.get(Constant.JD_ORG_ID).equals(data.get(Constant.ORG_ID))) {
+                    map.put(Constant.JD_ORG_NAME, data.get(Constant.NAME));
                     continue;
                 }
             }
@@ -142,9 +143,9 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
             this.save(sysUserOrg);
         }
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userOrgAddDto.getUserIds());
-        param.put("roleIds", userOrgAddDto.getRoleIds());
-        param.put("tenantId", ContextUtil.getCurrentTenantId());
+        param.put(Constant.USER_IDS, userOrgAddDto.getUserIds());
+        param.put(Constant.ROLE_IDS, userOrgAddDto.getRoleIds());
+        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -157,17 +158,17 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         String userIds = sysUserOrgs.stream().map(SysUserOrg::getUserId).collect(Collectors.joining(","));
         this.updateBatchById(sysUserOrgs);
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userIds);
+        param.put(Constant.USER_IDS, userIds);
         if (StringUtils.isNotBlank(roleIds)) {
-            param.put("roleIds", roleIds);
-            param.put("tenantId", ContextUtil.getCurrentTenantId());
+            param.put(Constant.ROLE_IDS, roleIds);
+            param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
             JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
             if (!jsonResult.getSuccess()) {
                 throw new CustomException(jsonResult.getMessage());
             }
             return jsonResult;
         } else {
-            return JsonResult.Success("修改成功");
+            return JsonResult.Success("成功");
         }
     }
 
@@ -175,8 +176,8 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
     public JsonResult delAll(UserOrgDelDto userOrgDelDto) {
         this.removeByIds(Arrays.asList(userOrgDelDto.getJdUserOrgIds().split(",")));
         Map<String, String> param = new HashMap<>();
-        param.put("userIds", userOrgDelDto.getUserIds());
-        param.put("tenantId", ContextUtil.getCurrentTenantId());
+        param.put(Constant.USER_IDS, userOrgDelDto.getUserIds());
+        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -205,8 +206,8 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<sysUserOrgMapper, Sy
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
         String orgId1 = null;
         for (Map<String, String> map : mapList) {
-            if (userId.equals(map.get("user"))) {
-                orgId1 = map.get("org");
+            if (userId.equals(map.get(Constant.USER))) {
+                orgId1 = map.get(Constant.ORG);
             }
         }
         String currentUserId = ContextUtil.getCurrentUserId();

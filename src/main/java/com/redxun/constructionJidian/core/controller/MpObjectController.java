@@ -136,7 +136,7 @@ public class MpObjectController {
         Map<String, String> map = new HashMap<>();
         map.put("projectId", projectId);
         iepcKafkaTemplate.send("buildToDmp", JSONObject.toJSONString(map));
-        return JsonResult.Success("同步成功");
+        return JsonResult.Success("成功");
     }
 
     /**
