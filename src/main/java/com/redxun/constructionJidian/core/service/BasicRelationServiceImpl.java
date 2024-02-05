@@ -7,6 +7,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.ObjectDto;
 import com.redxun.constructionJidian.core.dto.SystemDto;
@@ -85,7 +86,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             data.addAll(basicRelation2RelationDetailVo(list));
         }
         Map<String, String> map = new HashMap<>();
-        map.put("jdProjectId", projectId);
+        map.put(Constant.JD_PROJECT_ID, projectId);
         String classCode = "";
         String[] splitRelCode = relCode.split("2");
         Set<String> oneSet = new HashSet<>();
@@ -97,7 +98,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 if (classCode.endsWith(",")) {
                     classCode = classCode.substring(0, classCode.length() - 1);
                 }
-                map.put("classCode", classCode);
+                map.put(Constant.CLASS_CODE, classCode);
             }
             Iterator<String> oneIterator = oneSet.iterator();
             Iterator<String> twoIterator = twoSet.iterator();
@@ -111,7 +112,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             }
             relCode = newRelCode.substring(0, newRelCode.length() - 1);
         }
-        map.put("type", relCode);
+        map.put(Constant.TYPE, relCode);
         List<Map<String, Object>> dataList;
         try {
             dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
@@ -203,8 +204,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         List<RelationDetailVo> data = new ArrayList<>();
         for (Map<String, Object> map : list) {
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
-            if (ObjectUtils.isNotEmpty(map.get("type"))) {
-                String relCode = String.valueOf(map.get("type"));
+            if (ObjectUtils.isNotEmpty(map.get(Constant.TYPE))) {
+                String relCode = String.valueOf(map.get(Constant.TYPE));
                 String[] splitRelCode = relCode.split("2");
                 Set<String> oneSet = new HashSet<>();
                 Set<String> twoSet = new HashSet<>();

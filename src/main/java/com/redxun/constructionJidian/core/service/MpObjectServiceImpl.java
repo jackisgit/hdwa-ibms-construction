@@ -15,6 +15,7 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.constructionJidian.Exception.CustomException;
+import com.redxun.constructionJidian.constants.Constant;
 import com.redxun.constructionJidian.constants.RelationModelEnum;
 import com.redxun.constructionJidian.core.dto.*;
 import com.redxun.constructionJidian.core.entity.BasicRelation;
@@ -84,47 +85,32 @@ public class MpObjectServiceImpl {
     public void exportExcel(String projectId, HttpServletResponse response) {
         final List<Map<String, Object>> sheetsList = Lists.newArrayList();
         // 加入多sheet配置列表
-        long l1 = System.currentTimeMillis();
         Map<String, Object> exportProjectDTO = exportProjectDTO(projectId);
         if (!ObjectUtils.isEmpty(exportProjectDTO)) {
             sheetsList.add(exportProjectDTO);
         }
-        long l2 = System.currentTimeMillis();
-        log.info("处理项目耗时:{}", l2 - l1);
         Map<String, Object> exportBuildingDTO = exportBuildingDTO(projectId);
         if (!ObjectUtils.isEmpty(exportBuildingDTO)) {
             sheetsList.add(exportBuildingDTO);
         }
-        long l3 = System.currentTimeMillis();
-        log.info("处理建筑耗时:{}", l3 - l2);
         Map<String, Object> exportFloorDTO = exportFloorDTO(projectId);
         if (!ObjectUtils.isEmpty(exportFloorDTO)) {
             sheetsList.add(exportFloorDTO);
         }
-        long l4 = System.currentTimeMillis();
-        log.info("处理楼层耗时:{}", l4 - l3);
         Map<String, Object> exportSpaceDTO = exportSpaceDTO(projectId);
         if (!ObjectUtils.isEmpty(exportSpaceDTO)) {
             sheetsList.add(exportSpaceDTO);
         }
-        long l5 = System.currentTimeMillis();
-        log.info("处理空间耗时:{}", l5 - l4);
         Map<String, Object> exportSystemDTO = exportSystemDTO(projectId);
         if (!ObjectUtils.isEmpty(exportSystemDTO)) {
             sheetsList.add(exportSystemDTO);
         }
-        long l6 = System.currentTimeMillis();
-        log.info("处理系统耗时:{}", l6 - l5);
         Map<String, Object> exportEquipmentDTO = exportEquipmentDTO(projectId);
         if (!ObjectUtils.isEmpty(exportEquipmentDTO)) {
             sheetsList.add(exportEquipmentDTO);
         }
-        long l7 = System.currentTimeMillis();
-        log.info("处理设备耗时:{}", l7 - l6);
         //导出操作
         FileUtil.exportExcel(sheetsList, "台账数据--" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx", response);
-        long l8 = System.currentTimeMillis();
-        log.info("导出数据总耗时:{}，导出耗时{}", l8 - l1, l8 - l7);
     }
 
     /**
@@ -183,9 +169,9 @@ public class MpObjectServiceImpl {
         Map<String, Object> map = Maps.newHashMap();
         final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
         // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        map.put("title", exportParams);
-        map.put("entity", ProjectDTO.class);
-        map.put("data", list);
+        map.put(Constant.TITLE, exportParams);
+        map.put(Constant.ENTITY, ProjectDTO.class);
+        map.put(Constant.DATA, list);
         return map;
     }
 
@@ -198,7 +184,7 @@ public class MpObjectServiceImpl {
     private Map<String, Object> exportBuildingDTO(String projectId) {
         List<Map<String, Object>> buildings = null;
         try {
-            buildings = getJsonPageResult(projectId, "building", null);
+            buildings = getJsonPageResult(projectId, Constant.BUILDING, null);
         } catch (CustomException e) {
             return null;
         }
@@ -207,9 +193,9 @@ public class MpObjectServiceImpl {
             BuildingDTO buildingDTO = new BuildingDTO();
             int index = i + 1;
             buildingDTO.setIndex(index);
-            Object localId = buildings.get(i).get("localId");
+            Object localId = buildings.get(i).get(Constant.LOCAL_ID);
             buildingDTO.setLocalId(localId);
-            Object localName = buildings.get(i).get("localName");
+            Object localName = buildings.get(i).get(Constant.LOCAL_NAME);
             buildingDTO.setLocalName(localName);
             list.add(buildingDTO);
         }
@@ -217,9 +203,9 @@ public class MpObjectServiceImpl {
         Map<String, Object> map = Maps.newHashMap();
         final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
         // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        map.put("title", exportParams);
-        map.put("entity", BuildingDTO.class);
-        map.put("data", list);
+        map.put(Constant.TITLE, exportParams);
+        map.put(Constant.ENTITY, BuildingDTO.class);
+        map.put(Constant.DATA, list);
         return map;
     }
 
@@ -241,9 +227,9 @@ public class MpObjectServiceImpl {
             FloorDTO floorDTO = new FloorDTO();
             int index = i + 1;
             floorDTO.setIndex(index);
-            Object localId = floors.get(i).get("localId");
+            Object localId = floors.get(i).get(Constant.LOCAL_ID);
             floorDTO.setLocalId(localId);
-            Object localName = floors.get(i).get("localName");
+            Object localName = floors.get(i).get(Constant.LOCAL_NAME);
             floorDTO.setLocalName(localName);
             list.add(floorDTO);
         }
@@ -251,9 +237,9 @@ public class MpObjectServiceImpl {
         Map<String, Object> map = Maps.newHashMap();
         final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
         // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        map.put("title", exportParams);
-        map.put("entity", FloorDTO.class);
-        map.put("data", list);
+        map.put(Constant.TITLE, exportParams);
+        map.put(Constant.ENTITY, FloorDTO.class);
+        map.put(Constant.DATA, list);
         return map;
     }
 
@@ -281,9 +267,9 @@ public class MpObjectServiceImpl {
                 SpaceDTO spaceDTO = new SpaceDTO();
                 int index = i + 1;
                 spaceDTO.setIndex(index);
-                Object localId = spaces.get(0).get("localId");
+                Object localId = spaces.get(0).get(Constant.LOCAL_ID);
                 spaceDTO.setLocalId(localId);
-                Object localName = spaces.get(0).get("localName");
+                Object localName = spaces.get(0).get(Constant.LOCAL_NAME);
                 spaceDTO.setLocalName(localName);
                 spaceDTO.setType(constructionMapping.getName());
                 list.add(spaceDTO);
@@ -293,9 +279,9 @@ public class MpObjectServiceImpl {
         Map<String, Object> map = Maps.newHashMap();
         final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
         // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        map.put("title", exportParams);
-        map.put("entity", SpaceDTO.class);
-        map.put("data", list);
+        map.put(Constant.TITLE, exportParams);
+        map.put(Constant.ENTITY, SpaceDTO.class);
+        map.put(Constant.DATA, list);
         return map;
     }
 
@@ -308,7 +294,7 @@ public class MpObjectServiceImpl {
     private Map<String, Object> exportEquipmentDTO(String projectId) {
         List<Map<String, Object>> equipments;
         try {
-            equipments = getJsonPageResult(projectId, "equipment", null);
+            equipments = getJsonPageResult(projectId, Constant.EQUIPMENT, null);
         } catch (CustomException e) {
             return null;
         }
@@ -317,16 +303,16 @@ public class MpObjectServiceImpl {
             EquimentDTO equimentDTO = new EquimentDTO();
             int index = i + 1;
             equimentDTO.setIndex(index);
-            Object classCode = equipments.get(0).get("classCode");
+            Object classCode = equipments.get(0).get(Constant.CLASS_CODE);
             List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getClassCode, classCode).eq(SystemEquipmentType::getIfTree, 1)
             );
             equimentDTO.setType(CollectionUtils.isEmpty(systemEquipmentTypes) ? null : systemEquipmentTypes.get(0).getName());
-            Object localId = equipments.get(0).get("localId");
+            Object localId = equipments.get(0).get(Constant.LOCAL_ID);
             equimentDTO.setLocalId(localId);
-            Object localName = equipments.get(0).get("localName");
+            Object localName = equipments.get(0).get(Constant.LOCAL_NAME);
             equimentDTO.setLocalName(localName);
-            Object id = equipments.get(0).get("id");
+            Object id = equipments.get(0).get(Constant.ID);
             List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
                     .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ)
                     .eq(BasicRelation::getObjTo, id).eq(BasicRelation::getStatus, 0).select(BasicRelation::getObjFrom)
@@ -341,9 +327,9 @@ public class MpObjectServiceImpl {
         Map<String, Object> map = Maps.newHashMap();
         final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
         // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        map.put("title", exportParams);
-        map.put("entity", EquimentDTO.class);
-        map.put("data", list);
+        map.put(Constant.TITLE, exportParams);
+        map.put(Constant.ENTITY, EquimentDTO.class);
+        map.put(Constant.DATA, list);
         return map;
     }
 
@@ -368,9 +354,9 @@ public class MpObjectServiceImpl {
         Map<String, Object> map = Maps.newHashMap();
         final ExportParams exportParams = new ExportParams(null, sheetNameOne, ExcelType.XSSF);
         // 以下3个参数为API中写死的参数名 分别是sheet配置/导出类（注解定义）/数据集
-        map.put("title", exportParams);
-        map.put("entity", SystemDTO.class);
-        map.put("data", list);
+        map.put(Constant.TITLE, exportParams);
+        map.put(Constant.ENTITY, SystemDTO.class);
+        map.put(Constant.DATA, list);
         return map;
     }
 
@@ -382,10 +368,10 @@ public class MpObjectServiceImpl {
      */
     private List<Map<String, Object>> getJsonPageResult(String projectId, String objType, String classCode) {
         Map<String, String> params = new HashMap<>();
-        params.put("jdProjectId", projectId);
-        params.put("tenantId", tenantId);
-        params.put("objType", objType);
-        params.put("classCode", classCode);
+        params.put(Constant.JD_PROJECT_ID, projectId);
+        params.put(Constant.TENANT_ID, tenantId);
+        params.put(Constant.OBJ_TYPE, objType);
+        params.put(Constant.CLASS_CODE, classCode);
         List<Map<String, Object>> spaceList = spaceClientFeignHandler.getSpaceList(params);
         return spaceList;
     }
@@ -397,7 +383,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonResult listObjectByProjectId(String projectId) {
-        JsonResult jsonResult = JsonResult.Success("返回数据成功!");
+        JsonResult jsonResult = JsonResult.Success("成功!");
         List<Map<String, String>> list = new ArrayList<>();
         //从中台查询项目、楼座（建筑）、楼层、空间
         getSpaceList(list, projectId);
@@ -415,8 +401,8 @@ public class MpObjectServiceImpl {
      */
     public void getSpaceList(List<Map<String, String>> list, String projectId) {
         Map<String, String> params = new HashMap<>();
-        params.put("jdProjectId", projectId);
-        params.put("tenantId", tenantId);
+        params.put(Constant.JD_PROJECT_ID, projectId);
+        params.put(Constant.TENANT_ID, tenantId);
         List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
@@ -438,11 +424,11 @@ public class MpObjectServiceImpl {
             return;
         }
         for (Map<String, Object> data : dataList) {
-            String objType = String.valueOf(data.get("objType"));
-            String classCode = String.valueOf(data.get("classCode"));
-            String maxFloor = String.valueOf(data.get("totalFloorNum"));
+            String objType = String.valueOf(data.get(Constant.OBJ_TYPE));
+            String classCode = String.valueOf(data.get(Constant.CLASS_CODE));
+            String maxFloor = String.valueOf(data.get(Constant.TOTAL_FLOOR_NUM));
             //如果classCode不为空，则根据对应关系表转换classCode
-            if (ObjectUtils.isNotEmpty(classCode) && !"equipment".equals(objType)) {
+            if (ObjectUtils.isNotEmpty(classCode) && !Constant.EQUIPMENT.equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
@@ -452,7 +438,7 @@ public class MpObjectServiceImpl {
                 }
             }
             Map<String, String> map = new HashMap<>();
-            final Map<String, String> infos = (Map<String, String>) data.get("infos");
+            final Map<String, String> infos = (Map<String, String>) data.get(Constant.INFOS);
             if (CollectionUtils.isEmpty(infos)) {
                 continue;
             }
@@ -462,8 +448,8 @@ public class MpObjectServiceImpl {
             if (!StringUtils.isEmpty(maxFloor)) {
                 map.put("maxFloor", maxFloor);
             }
-            buildBasicObject(map, String.valueOf(data.get("id")), String.valueOf(data.get("jdProjectId")), classCode,
-                    objType, String.valueOf(data.get("localId")), String.valueOf(data.get("localName")));
+            buildBasicObject(map, String.valueOf(data.get(Constant.ID)), String.valueOf(data.get(Constant.JD_PROJECT_ID)), classCode,
+                    objType, String.valueOf(data.get(Constant.LOCAL_ID)), String.valueOf(data.get(Constant.LOCAL_NAME)));
             list.add(map);
 
         }
@@ -482,7 +468,7 @@ public class MpObjectServiceImpl {
         for (BasicSystem basicSystem : basicSystems) {
             Map<String, String> map = new HashMap<>();
             buildBasicObject(map, basicSystem.getId(), basicSystem.getProjectId(), basicSystem.getClassCode(),
-                    "system", basicSystem.getLocalId(), basicSystem.getLocalName());
+                    Constant.SYSTEM, basicSystem.getLocalId(), basicSystem.getLocalName());
             list.add(map);
         }
     }
@@ -501,12 +487,12 @@ public class MpObjectServiceImpl {
      */
     private void buildBasicObject(Map<String, String> map, String id, String projectId, String classCode,
                                   String objectType, String localId, String localName) {
-        map.put("id", id);
-        map.put("projectId", projectId);
-        map.put("classCode", classCode);
-        map.put("objType", objectType);
-        map.put("localId", localId);
-        map.put("localName", localName);
+        map.put(Constant.ID, id);
+        map.put(Constant.PROJECT_ID, projectId);
+        map.put(Constant.CLASS_CODE, classCode);
+        map.put(Constant.OBJ_TYPE, objectType);
+        map.put(Constant.LOCAL_ID, localId);
+        map.put(Constant.LOCAL_NAME, localName);
         String objectId = String.valueOf(id);
         List<BasicObjectParamInfoPointDto> basicObjectParamInfoPointDtos =
                 infoPointService.getBasicObjectParamInfoPointDto(String.valueOf(projectId), objectId, "");
@@ -529,7 +515,7 @@ public class MpObjectServiceImpl {
      * @return
      */
     public JsonPageResult list(QueryData queryData) {
-        queryData.getParams().put("tenantId", tenantId);
+        queryData.getParams().put(Constant.TENANT_ID, tenantId);
         JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpacePage(queryData);
         if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
             return jsonPageResult;
@@ -554,20 +540,20 @@ public class MpObjectServiceImpl {
     public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
         final Map<String, String> queryDataParams = queryData.getParams();
-        String jdProjectIdParam = queryDataParams.get("jdProjectId");
-        String objTypeParam = queryDataParams.get("objType");
-        String classCodeParam = queryDataParams.get("classCode");
-        String localIdParam = queryDataParams.get("localId");
-        String localNameParam = queryDataParams.get("localName");
+        String jdProjectIdParam = queryDataParams.get(Constant.JD_PROJECT_ID);
+        String objTypeParam = queryDataParams.get(Constant.OBJ_TYPE);
+        String classCodeParam = queryDataParams.get(Constant.CLASS_CODE);
+        String localIdParam = queryDataParams.get(Constant.LOCAL_ID);
+        String localNameParam = queryDataParams.get(Constant.LOCAL_NAME);
         final Integer pageNo = queryData.getPageNo();
         final Integer pageSize = queryData.getPageSize();
         Map<String, String> params = new HashMap<>();
-        params.put("jdProjectId", jdProjectIdParam);
-        params.put("tenantId", tenantId);
-        params.put("objType", objTypeParam);
-        params.put("classCode", classCodeParam);
-        params.put("localId", localIdParam);
-        params.put("localName", localNameParam);
+        params.put(Constant.JD_PROJECT_ID, jdProjectIdParam);
+        params.put(Constant.TENANT_ID, tenantId);
+        params.put(Constant.OBJ_TYPE, objTypeParam);
+        params.put(Constant.CLASS_CODE, classCodeParam);
+        params.put(Constant.LOCAL_ID, localIdParam);
+        params.put(Constant.LOCAL_NAME, localNameParam);
         List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
@@ -576,19 +562,19 @@ public class MpObjectServiceImpl {
         }
         List<ObjectInfoPointVo> list = new ArrayList<>();
         for (Map<String, Object> map : data) {
-            final String objectId = String.valueOf(map.get("id"));
-            final String projectId = String.valueOf(map.get("jdProjectId"));
-            final String localId = String.valueOf(map.get("localId"));
-            final String localName = String.valueOf(map.get("localName"));
-            String classCode = String.valueOf(map.get("classCode"));
+            final String objectId = String.valueOf(map.get(Constant.ID));
+            final String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
+            final String localId = String.valueOf(map.get(Constant.LOCAL_ID));
+            final String localName = String.valueOf(map.get(Constant.LOCAL_NAME));
+            String classCode = String.valueOf(map.get(Constant.CLASS_CODE));
             //主对象的从对象infos
-            final Map<String, String> infos = (Map<String, String>) map.get("infos");
+            final Map<String, String> infos = (Map<String, String>) map.get(Constant.INFOS);
             //对象基础信息开始
-            final String buildingName = infos.get("buildingName");
-            final String floorName = infos.get("floorName");
-            final String objType = infos.get("objType");
+            final String buildingName = infos.get(Constant.BUILDING_NAME);
+            final String floorName = infos.get(Constant.FLOOR_NAME);
+            final String objType = infos.get(Constant.OBJ_TYPE);
             String className = null;
-            if (!"equipment".equals(objType)) {
+            if (!Constant.EQUIPMENT.equals(objType)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
@@ -668,7 +654,7 @@ public class MpObjectServiceImpl {
     public ObjectDto buildObjectDto(String objectId, boolean flag) {
         String objType = null;
         ObjectDto objectDto;
-        if (objectId.contains("Sy")) {
+        if (objectId.contains(Constant.SY)) {
             final BasicSystem basicSystem = basicSystemService.getById(objectId);
             if (ObjectUtils.isEmpty(basicSystem)) {
                 return null;
@@ -692,21 +678,21 @@ public class MpObjectServiceImpl {
             } catch (CustomException e) {
                 return null;
             }
-            objectDto.setLocalName(String.valueOf(mapList.get(0).get("localName")));
+            objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
             if (objectId.contains("Eq")) {
-                String classCode = String.valueOf(mapList.get(0).get("classCode"));
+                String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
                 final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
                 objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
             } else if (objectId.contains("Sp")) {
-                String classCode = String.valueOf(mapList.get(0).get("classCode"));
+                String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
                 final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 objType = CollectionUtils.isEmpty(constructionMappings) ? null : constructionMappings.get(0).getName();
-            } else if (objectId.contains("Fl")) {
+            } else if (objectId.contains(Constant.FL)) {
                 objType = "楼层";
-            } else if (objectId.contains("Bd")) {
+            } else if (objectId.contains(Constant.BD)) {
                 objType = "建筑";
-            } else if (objectId.contains("Pj")) {
+            } else if (objectId.contains(Constant.PJ)) {
                 objType = "项目";
             }
         }
@@ -723,12 +709,12 @@ public class MpObjectServiceImpl {
     private ObjectInfoPointListVo buildObjectListVo(Map<String, Object> map, boolean flag) {
         ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
         //主对象
-        String projectId = String.valueOf(map.get("jdProjectId"));
-        String id = String.valueOf(map.get("id"));
-        String localId = String.valueOf(map.get("localId"));
-        String classCode = String.valueOf(map.get("classCode"));
-        String objType = String.valueOf(map.get("objType"));
-        String localName = String.valueOf(map.get("localName"));
+        String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
+        String id = String.valueOf(map.get(Constant.ID));
+        String localId = String.valueOf(map.get(Constant.LOCAL_ID));
+        String classCode = String.valueOf(map.get(Constant.CLASS_CODE));
+        String objType = String.valueOf(map.get(Constant.OBJ_TYPE));
+        String localName = String.valueOf(map.get(Constant.LOCAL_NAME));
         //对象基础信息开始
         objectInfoPointListVo.setId(id);
         objectInfoPointListVo.setLocalId(localId);
@@ -736,11 +722,11 @@ public class MpObjectServiceImpl {
         objectInfoPointListVo.setProjectId(projectId);
         objectInfoPointListVo.setClassCode(classCode);
         //主对象的从对象infos
-        final Map<String, String> infos = (Map<String, String>) map.get("infos");
+        final Map<String, String> infos = (Map<String, String>) map.get(Constant.INFOS);
 
-        objectInfoPointListVo.setBuildingName(infos.get("buildingName"));
-        objectInfoPointListVo.setFloorName(infos.get("floorName"));
-        if (!StringUtils.isEmpty(classCode) && !"equipment".equals(objType)) {
+        objectInfoPointListVo.setBuildingName(infos.get(Constant.BUILDING_NAME));
+        objectInfoPointListVo.setFloorName(infos.get(Constant.FLOOR_NAME));
+        if (!StringUtils.isEmpty(classCode) && !Constant.EQUIPMENT.equals(objType)) {
             List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                     new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
             if (CollectionUtils.isEmpty(constructionMappingList)) {
@@ -753,7 +739,7 @@ public class MpObjectServiceImpl {
                 objectInfoPointListVo.setClassName(constructionMappingList.get(0).getName());
             }
         }
-        if ("equipment".equals(objType)) {
+        if (Constant.EQUIPMENT.equals(objType)) {
             List<SystemDto> systemDtos = basicRelationService.getSystemDtoByObjectId(projectId, id);
             if (!CollectionUtils.isEmpty(systemDtos)) {
                 objectInfoPointListVo.setSystemName(systemDtos.get(0).getLocalName());
@@ -772,8 +758,8 @@ public class MpObjectServiceImpl {
         List<Map<String, Object>> data = spaceClientFeignHandler.getJdProjectList();
         for (int i = 0; i < data.size(); i++) {
             Map<String, Object> map = data.get(i);
-            String projectId = String.valueOf(map.get("jdProjectId"));
-            String leaseProjectId = String.valueOf(map.get("leaseProjectId"));
+            String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
+            String leaseProjectId = String.valueOf(map.get(Constant.LEASE_PROJECT_ID));
             //同步设备台账
             syncEquipmentLedgerByProjectId(projectId, leaseProjectId);
             //同步系统级设备台账
@@ -790,9 +776,9 @@ public class MpObjectServiceImpl {
      */
     public void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
         Map<String, String> params = new HashMap<>();
-        params.put("jdProjectId", projectId);
-        params.put("tenantId", tenantId);
-        params.put("objType", "equipment");
+        params.put(Constant.JD_PROJECT_ID, projectId);
+        params.put(Constant.TENANT_ID, tenantId);
+        params.put(Constant.OBJ_TYPE, Constant.EQUIPMENT);
         List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
@@ -802,8 +788,8 @@ public class MpObjectServiceImpl {
         //遍历发送设备数据
         for (int i = 0; i < data.size(); i++) {
             Map<String, Object> map = data.get(i);
-            sendMsg(projectId, leaseProjectId, String.valueOf(map.get("classCode")), String.valueOf(map.get("id")),
-                    String.valueOf(map.get("localName")));
+            sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), String.valueOf(map.get(Constant.ID)),
+                    String.valueOf(map.get(Constant.LOCAL_NAME)));
         }
     }
 
@@ -851,7 +837,7 @@ public class MpObjectServiceImpl {
             return;
         }
         List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
-                .getBasicObjectParamInfoPointDto(projectId, objectId, "huiyunzongbumingcheng");
+                .getBasicObjectParamInfoPointDto(projectId, objectId, Constant.HUI_YUN_ZONG_BU_MING_CHENG);
         String mountSite = CollectionUtils.isEmpty(objectParamInfoPointDtos) ? null : objectParamInfoPointDtos.get(0).getOutParamId();
         final MessageModelDto messageModelDto = fromModel(mountSite, leaseProjectId, syClassCode,
                 eqClassCode, buildBatchNo(projectId), objectId, localName);
@@ -910,9 +896,9 @@ public class MpObjectServiceImpl {
         }
         Date nowTime = new Date();
         Integer day = 1;
-        String result = (String) redisTemplate.opsForValue().get("equipment_uniqueNo_day1");
+        String result = (String) redisTemplate.opsForValue().get(Constant.EQUIPMENT_UNIQUE_NO_DAY_1);
         if (StringUtils.isEmpty(result)) {
-            redisTemplate.opsForValue().set("equipment_uniqueNo_day1", DateUtil.format(new Date(), "yyyy-MM-dd"));
+            redisTemplate.opsForValue().set(Constant.EQUIPMENT_UNIQUE_NO_DAY_1, DateUtil.format(new Date(), "yyyy-MM-dd"));
         } else {
             long between = DateUtil.between(DateUtil.parse(result, "yyyy-MM-dd"), nowTime, DateUnit.DAY);
             if (between == 0) {
