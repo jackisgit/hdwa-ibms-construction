@@ -59,8 +59,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
     @Resource
     private InfoPointServiceImpl infoPointService;
     @Resource
-    private BasicObjectParamServiceImpl basicObjectParamService;
-    @Resource
     private BasicSystemServiceImpl basicSystemService;
 
     @Resource
@@ -140,7 +138,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (CollectionUtils.isEmpty(infoPoints)) {
             return null;
         }
-        final List<BasicObjectParam> basicObjectParams = basicObjectParamService.list(new LambdaQueryWrapper<BasicObjectParam>()
+        final List<BasicObjectParam> basicObjectParams = list(new LambdaQueryWrapper<BasicObjectParam>()
                 .eq(BasicObjectParam::getProjectId, projectId).eq(BasicObjectParam::getObjectId, objectId)
                 .eq(BasicObjectParam::getInfoPointId, infoPoints.get(0).getId()));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
@@ -304,7 +302,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                     List<Collector> list = collectorService.list(new LambdaQueryWrapper<Collector>().eq(Collector::getProjectId, projectId));
                     infoPointBasicObjectParamDto.setDataSource(JSONObject.toJSONString(list));
                 }
-
             }
         }
         objectVoInfoPointVo.put(Constant.STATIC, staticInfoPointBasicObjectParamDtos);
@@ -334,7 +331,6 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if (CollectionUtils.isEmpty(dynamicInfoPointBasicObjectParamDtos)) {
             return;
         }
-
         ProjectDeviceDto projectDeviceDto = new ProjectDeviceDto();
         projectDeviceDto.setProjectId(projectId);
         List<ProjectPointDto> list = new ArrayList<>();

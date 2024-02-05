@@ -37,15 +37,20 @@ import java.util.stream.Collectors;
 @Service
 public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapper, BasicRelation> implements BaseService<BasicRelation> {
 
+    /**
+     * 主对象需要判断是否重复
+     */
+    static List<String> listObject = Arrays.asList(RelationModelEnum.EQ2BD.getRelCode(), RelationModelEnum.EQ2FL.getRelCode(), RelationModelEnum.EQ2SP.getRelCode());
+    /**
+     * 从对象需要判断是否重复
+     */
+    static List<String> listTo = Arrays.asList(RelationModelEnum.BD2FL.getRelCode(), RelationModelEnum.BD2SP.getRelCode(), RelationModelEnum.FL2SP.getRelCode(), RelationModelEnum.SY2EQ.getRelCode());
     @Resource
     private BasicRelationMapper basicRelationMapper;
-
     @Resource
     private SpaceClientFeignHandler spaceClientFeignHandler;
-
     @Resource
     private MpObjectServiceImpl mpObjectService;
-
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
 
@@ -53,7 +58,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     public BaseDao<BasicRelation> getRepository() {
         return basicRelationMapper;
     }
-
 
     /**
      * 根据项目id按照关系类型进行分组
@@ -320,5 +324,59 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         } else {
             constructionTypeSet.add(relCode);
         }
+    }
+
+    /**
+     * 判断是否重复
+     * 1.新增：仅根据主对象或者从对对象是否重复
+     * 2.编辑：先根据id查数据库看新、老数据是否相同，排除未修改点报错的情况。
+     * 如果新老数据相同则不做任何判断，反之根据relCode判断主对象或从对象。
+     *
+     * @param entity
+     */
+    public JsonResult checkObjFromAndObjTo(BasicRelation entity) {
+        //如果id为空，则为新建，直接判断是否重复即可
+        if (StringUtils.isEmpty(entity.getId())) {
+            if (listObject.contains(entity.getRelCode())) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode())) {
+                return checkObjTo(entity);
+            }
+        } else {
+            //如果id部位空，则为编辑，需要先判断关系类型是否被编辑，是则报错不进行编辑，如果为否则需要判断是否重复
+            BasicRelation basicRelation = get(entity.getId());
+            boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
+            if (!objRelCodeFlag) {
+                return JsonResult.Fail("关系类型比对异常");
+            }
+            boolean objFromFlag = basicRelation.getObjFrom().equals(entity.getObjFrom());
+            boolean objToFlag = basicRelation.getObjTo().equals(entity.getObjTo());
+            if (listObject.contains(entity.getRelCode()) && !objFromFlag) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode()) && !objToFlag) {
+                return checkObjTo(entity);
+            }
+        }
+        return null;
+    }
+
+    private JsonResult checkObjFrom(BasicRelation entity) {
+        //判断主对象是否重复
+        int count = count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getRelCode, entity.getRelCode()).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getStatus, 0));
+        if (count > 0) {
+            return JsonResult.Fail("主对象重复");
+        }
+        return null;
+    }
+
+    private JsonResult checkObjTo(BasicRelation entity) {
+        //判断从对象是否重复
+        int count = count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getRelCode, entity.getRelCode()).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 0));
+        if (count > 0) {
+            return JsonResult.Fail("从对象重复");
+        }
+        return null;
     }
 }
