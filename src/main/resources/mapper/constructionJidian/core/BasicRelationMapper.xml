@@ -58,7 +58,7 @@
         SELECT bs.LOCAL_ID_   localId,
                bs.LOCAL_NAME_ localName
         FROM w_basic_relation br
-                 LEFT JOIN w_basic_system bs ON br.OBJ_FROM_ = bs.ID_
+                 INNER JOIN w_basic_system bs ON br.OBJ_FROM_ = bs.ID_
         WHERE 1 = 1
           AND br.PROJECT_ID_ = #{projectId}
           AND br.OBJ_TO_ = #{objectId}
