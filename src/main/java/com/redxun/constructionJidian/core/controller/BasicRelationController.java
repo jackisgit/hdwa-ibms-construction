@@ -135,11 +135,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         final List<RelationDetailVo> relationDetailVos;
         if (relation.getStatus() == 1) {
             BasicRelation basicRelationParam = new BasicRelation();
-            basicRelationParam.setStatus(0);
             basicRelationParam.setProjectId(projectId);
             basicRelationParam.setRelCode(relCode);
             basicRelationParam.setObjFrom(objFrom);
             basicRelationParam.setObjTo(objTo);
+            basicRelationParam.setStatus(0);
             Page<BasicRelation> page = new Page(queryData.getPageNo(), queryData.getPageSize());
             page = basicRelationService.page(page, new LambdaQueryWrapper<BasicRelation>().setEntity(basicRelationParam));
             relationDetailVos = basicRelationService.basicRelation2RelationDetailVo(page.getRecords());

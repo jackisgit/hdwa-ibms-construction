@@ -86,12 +86,6 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
         FileUtil.exportExcel(new ArrayList<>(), fileName, fileName, InfoPointBasicObjectParamDto.class, fileName + ".xlsx", res);
     }
 
-    @RequestMapping({"/syncMultiple"})
-    public JsonResult syncMultiple(@RequestParam @NotBlank(message = "请选择对象") String objectIds) throws Exception {
-        basicObjectParamService.syncMultiple(objectIds);
-        return JsonResult.Success("成功");
-    }
-
     @RequestMapping({"/syncObjectParam"})
     public JsonResult syncObjectParam(@RequestParam @NotBlank(message = "请选择项目") String projectId, String classCode) throws Exception {
         basicObjectParamService.syncObjectParam(projectId, classCode);
