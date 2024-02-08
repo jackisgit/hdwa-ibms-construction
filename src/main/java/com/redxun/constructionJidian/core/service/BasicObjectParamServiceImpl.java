@@ -395,7 +395,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return;
         }
         for (Map<String, Object> map : data) {
-            syncSingle(String.valueOf(map.get("id")));
+            syncSingle(projectId, String.valueOf(map.get("id")));
         }
     }
 
@@ -417,28 +417,16 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             return;
         }
         for (BasicSystem basicSystem : basicSystems) {
-            syncSingle(basicSystem.getId());
-        }
-    }
-
-    /**
-     * 同步项目下多个设备
-     *
-     * @param objectIds
-     */
-    public void syncMultiple(String objectIds) {
-        final String[] strings = objectIds.split(",");
-        for (String str : strings) {
-            syncSingle(str);
+            syncSingle(projectId, basicSystem.getId());
         }
     }
 
     /**
      * 同步单个设备点位
      */
-    private void syncSingle(String objectId) {
+    private void syncSingle(String projectId, String objectId) {
         final List<BasicObjectParam> basicObjectParams = this.list(
-                new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getObjectId, objectId));
+                new LambdaQueryWrapper<BasicObjectParam>().eq(BasicObjectParam::getProjectId, projectId).eq(BasicObjectParam::getObjectId, objectId));
         if (CollectionUtils.isEmpty(basicObjectParams)) {
             return;
         }
