@@ -507,7 +507,7 @@ public class MpObjectServiceImpl {
                     map.put(basicObjectParamInfoPointDto.getCode(), objectId + "-" + basicObjectParamInfoPointDto.getGnh());
                 }
             } catch (Exception e) {
-                log.error("构建对象基础信息失败,项目id为:{},对象id为:{},数据为:{}", projectId, objectId,JSONObject.toJSONString(basicObjectParamInfoPointDto));
+                log.error("构建对象基础信息失败,项目id为:{},对象id为:{},数据为:{}", projectId, objectId, JSONObject.toJSONString(basicObjectParamInfoPointDto));
             }
         }
 
@@ -831,13 +831,13 @@ public class MpObjectServiceImpl {
     private void sendMsg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
         List<XkzxClassCodeDto> xkzxClassCodeDtos = systemEquipmentTypeService.queryXkzxClassCodeDto(classCode);
         if (CollectionUtils.isEmpty(xkzxClassCodeDtos)) {
-            log.error("推送DMP设备台账失败，系统设备类型为空。对象id为：{}", objectId);
+            log.info("推送DMP设备台账失败，系统设备类型为空。对象id为：{}", objectId);
             return;
         }
         String syClassCode = xkzxClassCodeDtos.get(0).getSyClassCode();
         String eqClassCode = xkzxClassCodeDtos.get(0).getEqClassCode();
         if (ObjectUtils.isEmpty(syClassCode) || ObjectUtils.isEmpty(eqClassCode)) {
-            log.error("推送DMP设备台账失败，系统设备类型信科中心编码为空,跳过。对象id为：{},信科系统编码:{},信科设备编码:{}", objectId, syClassCode, eqClassCode);
+            log.info("推送DMP设备台账失败，系统设备类型信科中心编码为空,跳过。对象id为：{},信科系统编码:{},信科设备编码:{}", objectId, syClassCode, eqClassCode);
             return;
         }
         List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
