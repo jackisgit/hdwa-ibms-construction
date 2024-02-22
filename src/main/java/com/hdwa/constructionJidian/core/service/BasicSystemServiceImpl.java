@@ -1,0 +1,186 @@
+package com.hdwa.constructionJidian.core.service;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hdwa.constructionJidian.constants.Constant;
+import com.hdwa.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
+import com.hdwa.constructionJidian.core.dto.InfoPointObjectParamDto;
+import com.hdwa.constructionJidian.core.entity.BasicSystem;
+import com.hdwa.constructionJidian.core.mapper.BasicSystemMapper;
+import com.hdwa.constructionJidian.core.util.CommonUtil;
+import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
+import com.hdwa.constructionJidian.core.vo.ObjectInfoPointVo;
+import com.redxun.common.base.db.BaseDao;
+import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.service.impl.SuperServiceImpl;
+import com.hdwa.constructionJidian.core.entity.SystemEquipmentType;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * [系统表]业务服务类
+ */
+@Slf4j
+@Service
+public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, BasicSystem> implements BaseService<BasicSystem> {
+
+    @Resource
+    private BasicSystemMapper basicSystemMapper;
+
+    @Resource
+    private SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
+
+    @Resource
+    private BasicObjectParamServiceImpl basicObjectParamService;
+
+    @Resource
+    private InfoPointServiceImpl infoPointService;
+
+    @Override
+    public BaseDao<BasicSystem> getRepository() {
+        return basicSystemMapper;
+    }
+
+    /**
+     * 分页获取数据
+     *
+     * @param queryData     查询条件
+     * @param showInfoPoint 是否显示信息点
+     * @return
+     */
+    public Page<ObjectInfoPointListVo> list(QueryData queryData, boolean showInfoPoint) {
+        //参数转换
+        Map<String, String> params = queryData.getParams();
+        Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());
+        BasicSystem BasicSystemParams = new BasicSystem();
+        BasicSystemParams.setProjectId(params.get(Constant.PROJECT_ID));
+        BasicSystemParams.setClassCode(params.get(Constant.CLASS_CODE));
+        BasicSystemParams.setLocalId(params.get(Constant.LOCAL_ID));
+        BasicSystemParams.setLocalName(params.get(Constant.LOCAL_NAME));
+        BasicSystemParams.setStatus(0);
+        page = this.page(page, new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
+        List<ObjectInfoPointListVo> list = new ArrayList<>();
+        for (BasicSystem basicSystem : page.getRecords()) {
+            ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
+            if (showInfoPoint) {
+                objectInfoPointListVo = buildObjectListVo(basicSystem, true);
+            } else {
+                BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
+            }
+            list.add(objectInfoPointListVo);
+        }
+        Page<ObjectInfoPointListVo> objectInfoPointListVoPage = new Page();
+        BeanUtils.copyProperties(page, objectInfoPointListVoPage);
+        objectInfoPointListVoPage.setRecords(list);
+        return objectInfoPointListVoPage;
+    }
+
+    /**
+     * 分页获取数据（切换视图）
+     *
+     * @return
+     */
+    public JsonPageResult listSwitchViews(QueryData queryData, String collectorCode, String infoPointCode, String infoPointName) {
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
+        //参数转换
+        Map<String, String> params = queryData.getParams();
+        BasicSystem BasicSystemParams = new BasicSystem();
+        BasicSystemParams.setProjectId(params.get(Constant.PROJECT_ID));
+        BasicSystemParams.setClassCode(params.get(Constant.CLASS_CODE));
+        BasicSystemParams.setLocalId(params.get(Constant.LOCAL_ID));
+        BasicSystemParams.setLocalName(params.get(Constant.LOCAL_NAME));
+        BasicSystemParams.setStatus(0);
+        final List<BasicSystem> data = this.list(new LambdaQueryWrapper<BasicSystem>().setEntity(BasicSystemParams).orderByAsc(BasicSystem::getLocalId));
+        if (CollectionUtils.isEmpty(data)) {
+            return jsonPageResult;
+        }
+        List<ObjectInfoPointVo> list = new ArrayList<>();
+        for (BasicSystem basicSystem : data) {
+            String className = null;
+            List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(
+                    new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getClassCode, basicSystem.getClassCode()));
+            if (!CollectionUtils.isEmpty(systemEquipmentTypes)) {
+                className = systemEquipmentTypes.get(0).getName();
+            }
+            InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
+            infoPointObjectParamDto.setClassCode(basicSystem.getClassCode());
+            infoPointObjectParamDto.setProjectId(basicSystem.getProjectId());
+            infoPointObjectParamDto.setConstructionShow("1");
+            infoPointObjectParamDto.setCode(infoPointCode);
+            infoPointObjectParamDto.setName(infoPointName);
+            infoPointObjectParamDto.setObjectId(basicSystem.getId());
+            infoPointObjectParamDto.setLocalName(basicSystem.getLocalName());
+            infoPointObjectParamDto.setCollectorCode(collectorCode);
+            final List<InfoPointBasicObjectParamDto> infoPointBasicObjectParamDtoList = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);
+            if (CollectionUtils.isEmpty(infoPointBasicObjectParamDtoList)) {
+                continue;
+            }
+            for (InfoPointBasicObjectParamDto infoPoint : infoPointBasicObjectParamDtoList) {
+                ObjectInfoPointVo objectInfoPointVo = ObjectInfoPointVo.basicSystem2ObjectInfoPointVo(basicSystem);
+                objectInfoPointVo.setClassName(className);
+                objectInfoPointVo.setInfoPoint(infoPoint);
+                list.add(objectInfoPointVo);
+            }
+        }
+        jsonPageResult.setResult(CommonUtil.page(list, queryData.getPageNo(), queryData.getPageSize()));
+        return jsonPageResult;
+    }
+
+    /**
+     * 根据ids（逗号分隔）获取数据
+     *
+     * @param ids
+     * @return
+     */
+    public JsonResult getByIds(String ids) {
+        JsonResult jsonResult = new JsonResult();
+        List<String> listId = Arrays.asList(ids.split(","));
+        List<BasicSystem> basicSystems = listByIds(listId);
+        List<ObjectInfoPointListVo> list = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(basicSystems)) {
+            for (BasicSystem basicSystem : basicSystems) {
+                ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(basicSystem, false);
+                list.add(objectInfoPointListVo);
+            }
+        }
+        jsonResult.setData(list);
+        jsonResult.setMessage("成功");
+        jsonResult.setShow(false);
+        return jsonResult;
+
+    }
+
+
+    /**
+     * 组装对象视图实体
+     *
+     * @param basicSystem
+     * @return
+     */
+    private ObjectInfoPointListVo buildObjectListVo(BasicSystem basicSystem, boolean flag) {
+        //对象基础信息开始
+        ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
+        BeanUtils.copyProperties(basicSystem, objectInfoPointListVo);
+        List<SystemEquipmentType> list = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
+                .eq(SystemEquipmentType::getClassCode, objectInfoPointListVo.getClassCode()));
+        if (!CollectionUtils.isEmpty(list)) {
+            objectInfoPointListVo.setClassName(list.get(0).getName());
+        }
+        //对象动态态信息结束
+        objectInfoPointListVo.setInfoPoint(basicObjectParamService.buildParamOrInfoPoint(
+                basicSystem.getProjectId(), basicSystem.getId(), basicSystem.getLocalName(), objectInfoPointListVo.getClassCode(), flag));
+        return objectInfoPointListVo;
+    }
+
+}

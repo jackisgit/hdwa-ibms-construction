@@ -1,0 +1,418 @@
+package com.hdwa.constructionJidian.core.controller;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hdwa.constructionJidian.constants.RelationModelEnum;
+import com.hdwa.constructionJidian.core.dto.RelationDto;
+import com.hdwa.constructionJidian.core.service.BasicRelationServiceImpl;
+import com.hdwa.constructionJidian.core.util.FileUtil;
+import com.hdwa.constructionJidian.core.vo.RelationCountVo;
+import com.hdwa.constructionJidian.core.vo.RelationDetailVo;
+import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.annotation.MethodDefine;
+import com.redxun.common.annotation.ParamDefine;
+import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonPageResult;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
+import com.redxun.common.constant.HttpMethodConstants;
+import com.redxun.common.tool.BeanUtil;
+import com.redxun.common.tool.StringUtils;
+import com.redxun.common.utils.ExceptionUtil;
+import com.hdwa.constructionJidian.constants.Constant;
+import com.hdwa.constructionJidian.core.entity.BasicRelation;
+import com.hdwa.constructionJidian.core.entity.ConstructionMapping;
+import com.hdwa.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
+import com.hdwa.constructionJidian.core.service.ConstructionMappingServiceImpl;
+import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
+import com.redxun.log.annotation.AuditLog;
+import com.redxun.log.model.LogContext;
+import com.redxun.log.util.EntityUtil;
+import com.redxun.web.controller.BaseController;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.validation.constraints.NotBlank;
+import java.io.Serializable;
+import java.util.*;
+
+/**
+ * 关系维护
+ *
+ * @author 孙率众
+ */
+@Validated
+@Slf4j
+@RestController
+@RequestMapping("/constructionJidian/core/basicRelation")
+@Api(tags = "w_basic_relation")
+@ClassDefine(title = "关系", alias = "BasicRelationController", path = "/constructionJidian/core/basicRelation", packages = "core", packageName = "项目构建-机电")
+public class BasicRelationController extends BaseController<BasicRelation> {
+
+    @Resource
+    BasicRelationServiceImpl basicRelationService;
+    @Resource
+    SpaceClientFeignHandler spaceClientFeignHandler;
+    @Resource
+    private MpObjectServiceImpl mpObjectService;
+    @Resource
+    private ConstructionMappingServiceImpl constructionMappingService;
+
+    public static void main(String[] args) {
+        boolean a = true;
+        boolean b = false;
+        boolean c = true;
+        test(a, b, c);
+    }
+
+    private static void test(boolean a, boolean b, boolean c) {
+        if (a && b) {
+            System.out.println(1);
+        } else if (c && !a) {
+            System.out.println(2);
+        } else if (c && !b) {
+            System.out.println(3);
+        }
+    }
+
+    @Override
+    public BaseService getBaseService() {
+        return basicRelationService;
+    }
+
+    @Override
+    public String getComment() {
+        return "对象关系";
+    }
+
+    /**
+     * 查询
+     *
+     * @param queryData
+     * @return
+     * @throws Exception
+     */
+    @Override
+    @PostMapping({"/query"})
+    public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
+        JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
+        ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = servletRequestAttributes.getRequest();
+        String url = request.getRequestURI();
+
+        long start = System.currentTimeMillis();
+        final Map<String, String> params = queryData.getParams();
+        final String projectId = params.get(Constant.PROJECT_ID);
+        if (StringUtils.isEmpty(projectId)) {
+            return JsonPageResult.getFail("请选择项目");
+        }
+        String relCode = params.get(Constant.REL_CODE);
+        if (StringUtils.isEmpty(relCode)) {
+            return JsonPageResult.getFail("请选择空间类型");
+        }
+        final String objFrom = params.get(Constant.OBJ_FROM);
+        final String objTo = params.get(Constant.OBJ_TO);
+        //根据relCode判断查询中台还是机电
+        final RelationModelEnum relation = RelationModelEnum.getRelationByRelCode(relCode);
+        if (ObjectUtils.isEmpty(relation)) {
+            return JsonPageResult.getFail("关系类型有误");
+        }
+        final List<RelationDetailVo> relationDetailVos;
+        if (relation.getStatus() == 1) {
+            BasicRelation basicRelationParam = new BasicRelation();
+            basicRelationParam.setProjectId(projectId);
+            basicRelationParam.setRelCode(relCode);
+            basicRelationParam.setObjFrom(objFrom);
+            basicRelationParam.setObjTo(objTo);
+            basicRelationParam.setStatus(0);
+            Page<BasicRelation> page = new Page(queryData.getPageNo(), queryData.getPageSize());
+            page = basicRelationService.page(page, new LambdaQueryWrapper<BasicRelation>().setEntity(basicRelationParam));
+            relationDetailVos = basicRelationService.basicRelation2RelationDetailVo(page.getRecords());
+            jsonPageResult.setPageData(page);
+            jsonPageResult.getResult().setData(relationDetailVos);
+        } else {
+            QueryData queryDataMp = new QueryData();
+            queryDataMp.setPageNo(queryData.getPageNo());
+            queryDataMp.setPageSize(queryData.getPageSize());
+            final Map<String, String> spaceParams = new HashMap<>();
+            String classCode = "";
+            String[] splitRelCode = relCode.split("2");
+            Set<String> oneSet = new HashSet<>();
+            Set<String> twoSet = new HashSet<>();
+            if (splitRelCode.length == 2) {
+                classCode = basicRelationService.buildClassCodeAndConstructionTypeSet(splitRelCode[0], classCode, oneSet);
+                classCode = basicRelationService.buildClassCodeAndConstructionTypeSet(splitRelCode[1], classCode, twoSet);
+                if (!StringUtils.isEmpty(classCode)) {
+                    if (classCode.endsWith(",")) {
+                        classCode = classCode.substring(0, classCode.length() - 1);
+                    }
+                    spaceParams.put(Constant.CLASS_CODE, classCode);
+                }
+
+                Iterator<String> oneIterator = oneSet.iterator();
+                Iterator<String> twoIterator = twoSet.iterator();
+                String newRelCode = "";
+                while (oneIterator.hasNext()) {
+                    String one = oneIterator.next();
+                    while (twoIterator.hasNext()) {
+                        String two = twoIterator.next();
+                        newRelCode += one + "2" + two + ",";
+                    }
+                }
+                relCode = newRelCode.substring(0, newRelCode.length() - 1);
+            }
+            spaceParams.put(Constant.TYPE, relCode);
+            spaceParams.put(Constant.JD_PROJECT_ID, projectId);
+            spaceParams.put(Constant.OBJ_FROM, objFrom);
+            spaceParams.put(Constant.OBJ_TO, objTo);
+            queryDataMp.setParams(spaceParams);
+            jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPage(queryDataMp);
+            if (ObjectUtils.isEmpty(jsonPageResult.getResult()) || ObjectUtils.isEmpty(jsonPageResult.getResult().getData())) {
+                return jsonPageResult;
+            }
+            List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+            relationDetailVos = basicRelationService.object2RelationDetailVo(list);
+            jsonPageResult.getResult().setData(relationDetailVos);
+        }
+        this.logger.info("url:" + url + ",escape time:" + (System.currentTimeMillis() - start) + "ms");
+        return jsonPageResult;
+    }
+
+    /**
+     * 保存
+     *
+     * @param entity
+     * @param validResult
+     * @return
+     * @throws Exception
+     */
+    @MethodDefine(title = "保存数据", path = "/saveAll", method = HttpMethodConstants.POST, params = {@ParamDefine(title = "实体数据JSON", varName = "entity")})
+    @ApiOperation(value = "保存数据", notes = "根据提交的业务JSON数据保存业务数据记录")
+    @AuditLog(operation = "保存数据")
+    @Override
+    @PostMapping({"/save"})
+    public JsonResult save(@Validated @ApiParam @RequestBody BasicRelation entity, BindingResult validResult) throws Exception {
+        if (validResult.hasErrors()) {
+            final List<ObjectError> objectErrors = validResult.getAllErrors();
+            String msg = "";
+            for (int i = 0; i < objectErrors.size(); i++) {
+                msg += objectErrors.get(i).getDefaultMessage() + ";";
+            }
+            return JsonResult.Fail(msg);
+        }
+        JsonResult result;
+        Serializable pkId = entity.getPkId();
+        String str = "";
+        String operation = "";
+
+        String fieldInfo;
+
+        RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(entity.getRelCode());
+        entity.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? entity.getRelCode() : relationModelEnum.getRelCode());
+        try {
+            //判断主对象是否有效
+            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjFrom(), false))) {
+                return JsonResult.Fail("主对象不存在");
+            }
+            //判断从对象是否有效
+            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo(), false))) {
+                return JsonResult.Fail("从对象不存在");
+            }
+            JsonResult jsonResult = basicRelationService.checkObjFromAndObjTo(entity);
+            if (!ObjectUtils.isEmpty(jsonResult)) {
+                return jsonResult;
+            }
+            if (BeanUtil.isEmpty(pkId)) {
+                fieldInfo = "添加" + this.getComment() + ":" + EntityUtil.getInfo(entity, true);
+                final List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
+                        .eq(BasicRelation::getProjectId, entity.getProjectId()).eq(BasicRelation::getRelCode, entity.getRelCode())
+                        .eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 1));
+                if (!CollectionUtils.isEmpty(basicRelations)) {
+                    entity = basicRelations.get(0);
+                }
+                entity.setStatus(0);
+                this.getBaseService().saveOrUpdate(entity);
+                LogContext.put("PK", entity.getPkId());
+                LogContext.put("action", "ADD");
+                LogContext.put("detail", fieldInfo);
+                str = "添加" + this.getComment() + "成功";
+                operation = "添加" + this.getComment();
+                LogContext.put("operation", operation);
+            } else {
+                BasicRelation oldEnt = (BasicRelation) this.getBaseService().get(pkId);
+                fieldInfo = EntityUtil.getUpdInfo(oldEnt, entity);
+                LogContext.put("action", "UPD");
+                LogContext.put("PK", pkId);
+                LogContext.put("detail", "更新" + this.getComment() + ":" + fieldInfo);
+                this.getBaseService().update(entity);
+                str = "更新" + this.getComment() + "成功";
+                operation = "更新" + this.getComment();
+                LogContext.put("operation", operation);
+            }
+
+            result = JsonResult.getSuccessResult(str);
+            result.setData(entity);
+        } catch (Exception e) {
+            log.error("保存数据异常", e);
+            fieldInfo = ExceptionUtil.getExceptionMessage(e);
+            if (BeanUtil.isEmpty(pkId)) {
+                str = "添加" + this.getComment() + "失败!";
+            } else {
+                str = "更新" + this.getComment() + "失败!";
+            }
+
+            LogContext.put("operation", operation);
+            LogContext.put("detail", fieldInfo);
+            result = JsonResult.getFailResult(str);
+            result.setData(fieldInfo);
+        }
+
+        return result;
+    }
+
+    /**
+     * 删除
+     *
+     * @param ids 1,2
+     * @return
+     */
+    @MethodDefine(title = "删除记录", path = "/del", method = HttpMethodConstants.POST, params = {@ParamDefine(title = "实体主键ID", varName = "ids")})
+    @ApiOperation(value = "ID删除记录", notes = "根据主键ID删除记录,parameters is {ids:'1,2'}")
+    @AuditLog(operation = "删除记录")
+    @Override
+    @PostMapping({"/del"})
+    public JsonResult del(@RequestParam("ids") String ids) {
+        if (StringUtils.isEmpty(ids)) {
+            return new JsonResult(false, "参数不能为空");
+        }
+        String[] list = ids.split(",");
+        JsonResult result = JsonResult.getSuccessResult("删除" + this.getComment() + "成功!");
+        LogContext.put("operation", "删除" + this.getComment());
+        String detail = "";
+        LogContext.put("action", "DEL");
+        List<BasicRelation> basicRelationList = new ArrayList<>();
+        for (String id : list) {
+            BasicRelation ent = (BasicRelation) this.getBaseService().get(id);
+            ent.setStatus(1);
+            basicRelationList.add(ent);
+            if (ent != null) {
+                String fieldInfo = EntityUtil.getInfo(ent, false);
+                detail = detail + fieldInfo + "\r\n";
+            }
+        }
+        LogContext.put("detail", detail);
+        basicRelationService.updateBatchById(basicRelationList);
+        return result;
+    }
+
+    /**
+     * 根据关系类型分组统计（关系总览）
+     *
+     * @param projectId 项目id
+     * @return
+     */
+    @RequestMapping("/groupByRelCode")
+    public JsonResult groupByRelCode(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
+        final JsonResult result = JsonResult.Success("成功").setShow(false);
+        List<RelationCountVo> relationCountVos = basicRelationService.groupByRelCode(projectId);
+        List<Map<String, Object>> list = spaceClientFeignHandler.getRelationNum(projectId);
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
+        for (Map<String, Object> map : list) {
+            RelationCountVo relationCountVo = new RelationCountVo();
+            String relCode = String.valueOf(map.get(Constant.REL_CODE));
+            for (ConstructionMapping constructionMapping : constructionMappings) {
+                if (relCode.contains(constructionMapping.getConstructionType())) {
+                    relCode = relCode.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
+                }
+            }
+            relationCountVo.setRelCode(relCode);
+            Integer number = (Integer) map.get(Constant.NUMBER);
+            relationCountVo.setCount(number);
+            boolean flag = true;
+            for (RelationCountVo data : relationCountVos) {
+                if (data.getRelCode().equals(relCode)) {
+                    data.setCount(data.getCount() + number);
+                    flag = false;
+                }
+            }
+            if (flag) {
+                relationCountVos.add(relationCountVo);
+            }
+        }
+        return result.setData(relationCountVos);
+    }
+
+    @RequestMapping({"/exportExcelByProjectIdAndRelCode"})
+    public void exportExcelByProjectIdAndRelCode(
+            @RequestParam @NotBlank(message = "请选择项目") String projectId, @RequestParam String relCode,
+            String objFrom, String objTo, HttpServletResponse res) {
+        List<RelationDetailVo> data = basicRelationService.listByProjectIdAndRelCode(projectId, relCode, objFrom, objTo);
+        //导出的excel的名称
+        String fileName = "关系";
+        FileUtil.exportExcel(data, fileName, fileName, RelationDetailVo.class, fileName + relCode + ".xlsx", res);
+    }
+
+    @RequestMapping({"/importExcel"})
+    public JsonResult<RelationDetailVo> importExcel(@RequestParam(value = "file") @RequestPart MultipartFile file,
+                                                    @RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
+        // 参数过滤
+        if (file == null || file.getBytes() == null) {
+            return JsonResult.Fail("文件不能为空！");
+        }
+        return basicRelationService.importExcel(file, projectId);
+    }
+
+    @RequestMapping({"/listRelationByProjectId"})
+    public JsonResult<RelationDto> listRelationByProjectId(@RequestParam @NotBlank(message = "请选择项目") String projectId) throws Exception {
+        List<RelationDto> data = new ArrayList<>();
+        final List<BasicRelation> list = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
+                .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getStatus, 0));
+        if (CollectionUtils.isEmpty(list)) {
+            return JsonResult.Fail("数据不能为空");
+        }
+        for (BasicRelation basicRelation : list) {
+            RelationDto relationDto = new RelationDto();
+            BeanUtils.copyProperties(basicRelation, relationDto);
+            data.add(relationDto);
+        }
+        Map<String, String> map = new HashMap<>();
+        map.put(Constant.JD_PROJECT_ID, projectId);
+        List<Map<String, Object>> dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
+        for (Map<String, Object> relation : dataList) {
+            RelationDto relationDto = new RelationDto();
+            relationDto.setId(String.valueOf(relation.get(Constant.ID)));
+            String type = String.valueOf(relation.get(Constant.TYPE));
+            if (!CollectionUtils.isEmpty(constructionMappings)) {
+                for (ConstructionMapping constructionMapping : constructionMappings) {
+                    if (type.contains(constructionMapping.getConstructionType())) {
+                        type = type.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
+                    }
+                }
+            }
+            relationDto.setRelCode(type);
+            relationDto.setObjFrom(String.valueOf(relation.get(Constant.OBJ_FROM)));
+            relationDto.setObjTo(String.valueOf(relation.get(Constant.OBJ_TO)));
+            relationDto.setProjectId(String.valueOf(relation.get(Constant.PROJECT_ID)));
+            data.add(relationDto);
+        }
+        return JsonResult.Success().setData(data);
+    }
+
+}
+

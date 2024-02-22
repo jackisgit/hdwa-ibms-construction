@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.redxun.constructionJidian.core.mapper.SysLogMapper">
+<mapper namespace="com.hdwa.constructionJidian.core.mapper.SysLogMapper">
 
-    <resultMap id="SysLog" type="com.redxun.constructionJidian.core.entity.SysLog">
+    <resultMap id="SysLog" type="com.hdwa.constructionJidian.core.entity.SysLog">
         <id property="id" column="ID_" jdbcType="VARCHAR"/>
         <result property="action" column="ACTION_" jdbcType="VARCHAR"/>
         <result property="appName" column="APP_NAME_" jdbcType="VARCHAR"/>
@@ -29,7 +29,7 @@
     </resultMap>
 
 
-    <select id="query" resultType="com.redxun.constructionJidian.core.entity.SysLog" parameterType="java.util.Map">
+    <select id="query" resultType="com.hdwa.constructionJidian.core.entity.SysLog" parameterType="java.util.Map">
         select
         ACTION_,APP_NAME_,BUS_TYPE_,CLASS_NAME_,COMPANY_ID_,CREATE_BY_,CREATE_DEP_ID_,CREATE_TIME_,DELETED_,DETAIL_,DURATION_,ID_,IP_,IS_RESUME_,METHOD_NAME_,MODULE_,OPERATION_,PK_VALUE_,SUB_MODULE_,TENANT_ID_,UPDATE_BY_,UPDATE_TIME_,USER_NAME_
         from sys_log

@@ -1,0 +1,382 @@
+package com.hdwa.constructionJidian.core.service;
+
+import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.hdwa.constructionJidian.Exception.CustomException;
+import com.hdwa.constructionJidian.constants.RelationModelEnum;
+import com.hdwa.constructionJidian.core.dto.ObjectDto;
+import com.hdwa.constructionJidian.core.dto.SystemDto;
+import com.hdwa.constructionJidian.core.mapper.BasicRelationMapper;
+import com.hdwa.constructionJidian.core.util.FileUtil;
+import com.hdwa.constructionJidian.core.vo.RelationCountVo;
+import com.hdwa.constructionJidian.core.vo.RelationDetailVo;
+import com.redxun.common.base.db.BaseDao;
+import com.redxun.common.base.db.BaseService;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.service.impl.SuperServiceImpl;
+import com.hdwa.constructionJidian.constants.Constant;
+import com.hdwa.constructionJidian.core.entity.BasicRelation;
+import com.hdwa.constructionJidian.core.entity.ConstructionMapping;
+import com.hdwa.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * [w_basic_relation]业务服务类
+ */
+@Slf4j
+@Service
+public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapper, BasicRelation> implements BaseService<BasicRelation> {
+
+    /**
+     * 主对象需要判断是否重复
+     */
+    static List<String> listObject = Arrays.asList(RelationModelEnum.EQ2BD.getRelCode(), RelationModelEnum.EQ2FL.getRelCode(), RelationModelEnum.EQ2SP.getRelCode());
+    /**
+     * 从对象需要判断是否重复
+     */
+    static List<String> listTo = Arrays.asList(RelationModelEnum.BD2FL.getRelCode(), RelationModelEnum.BD2SP.getRelCode(), RelationModelEnum.FL2SP.getRelCode(), RelationModelEnum.SY2EQ.getRelCode());
+    @Resource
+    private BasicRelationMapper basicRelationMapper;
+    @Resource
+    private SpaceClientFeignHandler spaceClientFeignHandler;
+    @Resource
+    private MpObjectServiceImpl mpObjectService;
+    @Resource
+    private ConstructionMappingServiceImpl constructionMappingService;
+
+    @Override
+    public BaseDao<BasicRelation> getRepository() {
+        return basicRelationMapper;
+    }
+
+    /**
+     * 根据项目id按照关系类型进行分组
+     *
+     * @param projectId
+     * @return
+     */
+    public List<RelationCountVo> groupByRelCode(String projectId) {
+        List<RelationCountVo> list = basicRelationMapper.groupByRelCode(projectId);
+        return list;
+    }
+
+    /**
+     * 根据关系类型获取列表
+     *
+     * @param projectId 项目id
+     * @param relCode   关系类型
+     * @return
+     */
+    public List<RelationDetailVo> listByProjectIdAndRelCode(String projectId, String relCode, String objFrom, String objTo) {
+        List<RelationDetailVo> data = new ArrayList<>();
+        //查询项目构建-机电（本项目）的对象数据
+        List<BasicRelation> list = list(new LambdaQueryWrapper<BasicRelation>()
+                .eq(StringUtils.isNotBlank(projectId), BasicRelation::getProjectId, projectId)
+                .eq(StringUtils.isNotBlank(relCode), BasicRelation::getRelCode, relCode)
+                .eq(StringUtils.isNotBlank(objFrom), BasicRelation::getObjFrom, objFrom)
+                .eq(StringUtils.isNotBlank(objTo), BasicRelation::getObjTo, objTo)
+                .eq(BasicRelation::getStatus, 0));
+        if (!CollectionUtils.isEmpty(list)) {
+            data.addAll(basicRelation2RelationDetailVo(list));
+        }
+        Map<String, String> map = new HashMap<>();
+        map.put(Constant.JD_PROJECT_ID, projectId);
+        String classCode = "";
+        String[] splitRelCode = relCode.split("2");
+        Set<String> oneSet = new HashSet<>();
+        Set<String> twoSet = new HashSet<>();
+        if (splitRelCode.length == 2) {
+            classCode = buildClassCodeAndConstructionTypeSet(splitRelCode[0], classCode, oneSet);
+            classCode = buildClassCodeAndConstructionTypeSet(splitRelCode[1], classCode, twoSet);
+            if (!com.redxun.common.tool.StringUtils.isEmpty(classCode)) {
+                if (classCode.endsWith(",")) {
+                    classCode = classCode.substring(0, classCode.length() - 1);
+                }
+                map.put(Constant.CLASS_CODE, classCode);
+            }
+            Iterator<String> oneIterator = oneSet.iterator();
+            Iterator<String> twoIterator = twoSet.iterator();
+            String newRelCode = "";
+            while (oneIterator.hasNext()) {
+                String one = oneIterator.next();
+                while (twoIterator.hasNext()) {
+                    String two = twoIterator.next();
+                    newRelCode += one + "2" + two + ",";
+                }
+            }
+            relCode = newRelCode.substring(0, newRelCode.length() - 1);
+        }
+        map.put(Constant.TYPE, relCode);
+        List<Map<String, Object>> dataList;
+        try {
+            dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
+        } catch (CustomException e) {
+            return data;
+        }
+        data.addAll(object2RelationDetailVo(dataList));
+        return data;
+    }
+
+    /**
+     * excel导入
+     *
+     * @param file 文件
+     * @throws Exception
+     */
+    public JsonResult importExcel(MultipartFile file, String projectId) {
+        // 先将excel数据转换为list集合数据
+        List<RelationDetailVo> list = FileUtil.importExcel(file, 1, 1, RelationDetailVo.class);
+        if (CollectionUtils.isEmpty(list)) {
+            return JsonResult.Fail("Excel数据为空，excel转化失败！");
+        }
+        int size = list.size();
+        log.info("从Excel导入数据到数据库的数量为 ：{}", size);
+        // 申请提示返回对象
+        StringBuffer lastMsg = new StringBuffer();
+        lastMsg.append("共计【" + size + "】条！");
+
+        // 当前行索引
+        int successIndex = 0;
+        BasicRelation basicRelation = new BasicRelation();
+
+        for (RelationDetailVo relationDetailVo : list) {
+            BeanUtils.copyProperties(relationDetailVo, basicRelation);
+            if (StringUtils.isEmpty(basicRelation.getId())) {
+                RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(relationDetailVo.getRelCode());
+                basicRelation.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? relationDetailVo.getRelCode() : relationModelEnum.getRelCode());
+                basicRelation.setStatus(0);
+                basicRelation.setProjectId(projectId);
+            }
+            try {
+                saveOrUpdate(basicRelation);
+                successIndex++;
+            } catch (Exception e) {
+                log.error("保存数据失败", e);
+            }
+        }
+        // 返回提示
+        if (successIndex == list.size()) {
+            lastMsg.append("导入成功【" + successIndex + "】条！");
+        } else {
+            if (successIndex == list.size()) {
+                lastMsg.append("导入成功【" + successIndex + "】条！");
+            } else {
+                lastMsg.append("注：导入失败【" + (list.size() - successIndex) + "】条！导入成功【" + successIndex + "】条！");
+            }
+        }
+        // 返回结果
+        return JsonResult.Success(lastMsg.toString());
+    }
+
+    /**
+     * 关系转RelationDetailVo数组
+     *
+     * @param list
+     * @return
+     */
+    public List<RelationDetailVo> basicRelation2RelationDetailVo(List<BasicRelation> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
+        List<RelationDetailVo> data = new ArrayList<>();
+        for (BasicRelation basicRelation : list) {
+            data.add(getRelationDetailVo(basicRelation));
+        }
+        return data;
+    }
+
+    /**
+     * 中台对象转RelationDetailVo数组
+     *
+     * @param list
+     * @return
+     */
+    public List<RelationDetailVo> object2RelationDetailVo(List<Map<String, Object>> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
+        List<RelationDetailVo> data = new ArrayList<>();
+        for (Map<String, Object> map : list) {
+            BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
+            if (ObjectUtils.isNotEmpty(map.get(Constant.TYPE))) {
+                String relCode = String.valueOf(map.get(Constant.TYPE));
+                String[] splitRelCode = relCode.split("2");
+                Set<String> oneSet = new HashSet<>();
+                Set<String> twoSet = new HashSet<>();
+                if (splitRelCode.length == 2) {
+                    buildTypeSet(splitRelCode[0], oneSet);
+                    buildTypeSet(splitRelCode[1], twoSet);
+                    Iterator<String> oneIterator = oneSet.iterator();
+                    Iterator<String> twoIterator = twoSet.iterator();
+                    String newRelCode = "";
+                    while (oneIterator.hasNext()) {
+                        String one = oneIterator.next();
+                        while (twoIterator.hasNext()) {
+                            String two = twoIterator.next();
+                            newRelCode += one + "2" + two + ",";
+                        }
+                    }
+                    relCode = newRelCode.substring(0, newRelCode.length() - 1);
+                }
+                basicRelation.setRelCode(relCode);
+            }
+            data.add(getRelationDetailVo(basicRelation));
+        }
+        return data;
+    }
+
+    /**
+     * 构建getRelationDetailVo
+     *
+     * @param basicRelation
+     * @return
+     */
+    private RelationDetailVo getRelationDetailVo(BasicRelation basicRelation) {
+        final String objFrom = basicRelation.getObjFrom();
+        final String objTo = basicRelation.getObjTo();
+        String fromName = null, toName = null;
+        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelCode(basicRelation.getRelCode());
+        String fromType = null;
+        String toType = null;
+        if (ObjectUtils.isNotEmpty(relationModelEnum)) {
+            fromType = relationModelEnum.getObjFromType();
+            toType = relationModelEnum.getObjToType();
+            basicRelation.setRelCode(relationModelEnum.getRelName());
+        }
+        ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom, true);
+        if (ObjectUtils.isNotEmpty(objFromDto)) {
+            fromName = objFromDto.getLocalName();
+            fromType = objFromDto.getObjType();
+        }
+        ObjectDto objToDto = mpObjectService.buildObjectDto(objTo, true);
+        if (ObjectUtils.isNotEmpty(objToDto)) {
+            toName = objToDto.getLocalName();
+            toType = objToDto.getObjType();
+        }
+        RelationDetailVo relationDetailVo = RelationDetailVo
+                .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
+        return relationDetailVo;
+    }
+
+
+    /**
+     * 根据对象id获取系统
+     *
+     * @param objectId
+     * @return
+     */
+    public List<SystemDto> getSystemDtoByObjectId(String projectId, String objectId) {
+        return basicRelationMapper.getSystemDtoByObjectId(projectId, objectId);
+    }
+
+    /**
+     * 构建ClassCode和ConstructionTypeSet
+     *
+     * @param relCode
+     * @param classCode
+     * @param constructionTypeSet
+     * @return
+     */
+    public String buildClassCodeAndConstructionTypeSet(String relCode, String classCode, Set<String> constructionTypeSet) {
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                .select(ConstructionMapping::getConstructionClassCode, ConstructionMapping::getConstructionType)
+                .eq(ConstructionMapping::getType, relCode));
+        if (!CollectionUtils.isEmpty(constructionMappings)) {
+            final List<String> constructionTypes = constructionMappings.stream().distinct().map(ConstructionMapping::getConstructionType).collect(Collectors.toList());
+            for (String constructionType : constructionTypes) {
+                constructionTypeSet.add(constructionType);
+            }
+            final List<String> constructionClassCodes = constructionMappings.stream().distinct().map(ConstructionMapping::getConstructionClassCode).collect(Collectors.toList());
+            for (String constructionCode : constructionClassCodes) {
+                classCode += constructionCode + ",";
+            }
+        } else {
+            constructionTypeSet.add(relCode);
+        }
+        return classCode;
+    }
+
+    /**
+     * 构建TypeSet
+     *
+     * @param relCode
+     * @param constructionTypeSet
+     * @return
+     */
+    private void buildTypeSet(String relCode, Set<String> constructionTypeSet) {
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                .select(ConstructionMapping::getType).eq(ConstructionMapping::getConstructionType, relCode));
+        if (!CollectionUtils.isEmpty(constructionMappings)) {
+            final List<String> types = constructionMappings.stream().distinct().map(ConstructionMapping::getType).collect(Collectors.toList());
+            for (String type : types) {
+                constructionTypeSet.add(type);
+            }
+        } else {
+            constructionTypeSet.add(relCode);
+        }
+    }
+
+    /**
+     * 判断是否重复
+     * 1.新增：仅根据主对象或者从对对象是否重复
+     * 2.编辑：先根据id查数据库看新、老数据是否相同，排除未修改点报错的情况。
+     * 如果新老数据相同则不做任何判断，反之根据relCode判断主对象或从对象。
+     *
+     * @param entity
+     */
+    public JsonResult checkObjFromAndObjTo(BasicRelation entity) {
+        //如果id为空，则为新建，直接判断是否重复即可
+        if (StringUtils.isEmpty(entity.getId())) {
+            if (listObject.contains(entity.getRelCode())) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode())) {
+                return checkObjTo(entity);
+            }
+        } else {
+            //如果id部位空，则为编辑，需要先判断关系类型是否被编辑，是则报错不进行编辑，如果为否则需要判断是否重复
+            BasicRelation basicRelation = get(entity.getId());
+            boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
+            if (!objRelCodeFlag) {
+                return JsonResult.Fail("关系类型比对异常");
+            }
+            boolean objFromFlag = basicRelation.getObjFrom().equals(entity.getObjFrom());
+            boolean objToFlag = basicRelation.getObjTo().equals(entity.getObjTo());
+            if (listObject.contains(entity.getRelCode()) && !objFromFlag) {
+                return checkObjFrom(entity);
+            } else if (listTo.contains(entity.getRelCode()) && !objToFlag) {
+                return checkObjTo(entity);
+            }
+        }
+        return null;
+    }
+
+    private JsonResult checkObjFrom(BasicRelation entity) {
+        //判断主对象是否重复
+        int count = count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getRelCode, entity.getRelCode()).eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getStatus, 0));
+        if (count > 0) {
+            return JsonResult.Fail("主对象重复");
+        }
+        return null;
+    }
+
+    private JsonResult checkObjTo(BasicRelation entity) {
+        //判断从对象是否重复
+        int count = count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, entity.getProjectId())
+                .eq(BasicRelation::getRelCode, entity.getRelCode()).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 0));
+        if (count > 0) {
+            return JsonResult.Fail("从对象重复");
+        }
+        return null;
+    }
+}

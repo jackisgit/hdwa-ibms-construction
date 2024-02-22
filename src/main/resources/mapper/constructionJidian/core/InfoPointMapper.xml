@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.redxun.constructionJidian.core.mapper.InfoPointMapper">
+<mapper namespace="com.hdwa.constructionJidian.core.mapper.InfoPointMapper">
 
-    <resultMap id="InfoPoint" type="com.redxun.constructionJidian.core.entity.InfoPoint">
+    <resultMap id="InfoPoint" type="com.hdwa.constructionJidian.core.entity.InfoPoint">
         <id property="id" column="ID_" jdbcType="VARCHAR"/>
         <result property="classCode" column="CLASS_CODE_" jdbcType="VARCHAR"/>
         <result property="code" column="CODE_" jdbcType="VARCHAR"/>
@@ -37,7 +37,7 @@
     </resultMap>
 
     <resultMap id="InfoPointBasicObjectParamDto"
-               type="com.redxun.constructionJidian.core.dto.InfoPointBasicObjectParamDto"
+               type="com.hdwa.constructionJidian.core.dto.InfoPointBasicObjectParamDto"
                extends="InfoPoint">
         <result property="localName" column="localName" jdbcType="VARCHAR"/>
         <result property="infoPointId" column="infoPointId" jdbcType="VARCHAR"/>
@@ -50,7 +50,7 @@
     </resultMap>
 
 
-    <select id="query" resultType="com.redxun.constructionJidian.core.entity.InfoPoint" parameterType="java.util.Map">
+    <select id="query" resultType="com.hdwa.constructionJidian.core.entity.InfoPoint" parameterType="java.util.Map">
         select
         HUIYUN_BATCH_CONTROL_SHOW_,CLASS_CODE_,CODE_,COMPANY_ID_,CONTRUCTION_SHOW_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,DATA_SOURCE_,DATA_TYPE_,DMP_,GNH_,HUIYUN_BATCH_CONTROL_SHOW_,HUIYUN_SHOW_,ID_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,PROJECT_ID_,REF_ID_,SORT_,SYSTEM_,TENANT_ID_,TYPE_,UNIT_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_
         from w_info_point
@@ -67,8 +67,8 @@
         </if>
     </select>
 
-    <select id="queryByInfoPointDto" resultType="com.redxun.constructionJidian.core.entity.InfoPoint"
-            parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
+    <select id="queryByInfoPointDto" resultType="com.hdwa.constructionJidian.core.entity.InfoPoint"
+            parameterType="com.hdwa.constructionJidian.core.dto.InfoPointDto">
         SELECT t1.*
         FROM w_info_point t1
         INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
@@ -112,7 +112,7 @@
     </select>
 
     <select id="queryIdByInfoPointDto" resultType="java.lang.String"
-            parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
+            parameterType="com.hdwa.constructionJidian.core.dto.InfoPointDto">
         SELECT t1.ID_ id
         FROM w_info_point t1
         INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
@@ -156,7 +156,7 @@
 
 
     <select id="queryCodeByInfoPointDto" resultType="java.lang.String"
-            parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
+            parameterType="com.hdwa.constructionJidian.core.dto.InfoPointDto">
         SELECT t1.CODE_ code
         FROM w_info_point t1
         INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
@@ -199,7 +199,7 @@
     </select>
 
     <select id="countByInfoPointDto" resultType="int"
-            parameterType="com.redxun.constructionJidian.core.dto.InfoPointDto">
+            parameterType="com.hdwa.constructionJidian.core.dto.InfoPointDto">
         SELECT count(*)
         FROM w_info_point t1
         INNER JOIN (SELECT CLASS_CODE_,CODE_, MAX(PROJECT_ID_) AS PROJECT_ID_
@@ -243,7 +243,7 @@
 
 
     <select id="getInfoPointBasicObjectParamDto" resultMap="InfoPointBasicObjectParamDto"
-            parameterType="com.redxun.constructionJidian.core.dto.InfoPointObjectParamDto">
+            parameterType="com.hdwa.constructionJidian.core.dto.InfoPointObjectParamDto">
         SELECT
         t5.*,
         #{objectId} AS objectId,
@@ -313,7 +313,7 @@
     </select>
 
     <select id="getBasicObjectParamInfoPointDto"
-            resultType="com.redxun.constructionJidian.core.dto.BasicObjectParamInfoPointDto"
+            resultType="com.hdwa.constructionJidian.core.dto.BasicObjectParamInfoPointDto"
             parameterType="java.lang.String">
         SELECT t4.TYPE_ as type,
         t4.CODE_ as code,
