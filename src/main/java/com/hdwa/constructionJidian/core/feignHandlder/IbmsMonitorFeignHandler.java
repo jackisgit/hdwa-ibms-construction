@@ -1,8 +1,8 @@
 package com.hdwa.constructionJidian.core.feignHandlder;
 
 import com.alibaba.fastjson.JSONObject;
-import com.redxun.common.base.entity.JsonResult;
 import com.hdwa.constructionJidian.core.feign.IbmsMonitorFeignClient;
+import com.redxun.common.base.entity.JsonResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

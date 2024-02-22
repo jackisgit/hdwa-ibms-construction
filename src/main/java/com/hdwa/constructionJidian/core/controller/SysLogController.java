@@ -1,9 +1,9 @@
 package com.hdwa.constructionJidian.core.controller;
 
+import com.hdwa.constructionJidian.core.entity.SysLog;
 import com.hdwa.constructionJidian.core.service.SysLogServiceImpl;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.db.BaseService;
-import com.hdwa.constructionJidian.core.entity.SysLog;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;

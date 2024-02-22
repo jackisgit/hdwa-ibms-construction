@@ -1,6 +1,7 @@
 package com.hdwa.constructionJidian.core.controller;
 
 import com.hdwa.constructionJidian.core.entity.SystemPhoto;
+import com.hdwa.constructionJidian.core.service.SystemPhotoServiceImpl;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.annotation.ParamDefine;
@@ -8,7 +9,6 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.constant.HttpMethodConstants;
-import com.hdwa.constructionJidian.core.service.SystemPhotoServiceImpl;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

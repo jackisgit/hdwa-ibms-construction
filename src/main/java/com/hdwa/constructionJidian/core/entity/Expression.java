@@ -33,82 +33,70 @@ import java.io.Serializable;
 @TableName(value = "w_expression")
 public class Expression extends BaseExtEntity<String> implements Serializable {
 
-    @JsonCreator
-    public Expression() {
-    }
-
     /**
      * 主键
      */
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
-
     /**
      * 项目id
      */
     @TableField(value = "PROJECT_ID_")
     private String projectId;
-
     /**
      * 表达式名称
      */
     @TableField(value = "EXPRESSION_NAME_")
     private String expressionName;
-
     /**
      * 输出变量名
      */
     @TableField(value = "OUTPUT_VARIABLE_")
     private String outputVariable;
-
     /**
      * 表达式值
      */
     @TableField(value = "EXPRESSION_VALUE_")
     private String expressionValue;
-
     /**
      * 变量
      */
     @TableField(value = "VARIABLE_")
     private String variable;
-
-
     /**
      * 流程实例ID
      */
     @TableField(value = "INST_ID_")
     private String instId;
-
     /**
      * 状态
      */
     @TableField(value = "INST_STATUS_")
     private String instStatus;
-
     /**
      * 父ID
      */
     @TableField(value = "PARENT_ID_")
     private String parentId;
-
     /**
      * 外键
      */
     @TableField(value = "REF_ID_")
     private String refId;
-
     /**
      * 更新人名称
      */
     @TableField(value = "UPDATE_BY_NAME")
     private String updateByName;
-
     /**
      * 版本号
      */
     @TableField(value = "UPDATE_VERSION_")
     private Long updateVersion;
+
+    @JsonCreator
+    public Expression() {
+    }
 
     @Override
     public String getPkId() {

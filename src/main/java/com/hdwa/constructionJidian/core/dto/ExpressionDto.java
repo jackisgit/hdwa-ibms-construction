@@ -4,8 +4,6 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-
 /**
  * 计算表达式
  */

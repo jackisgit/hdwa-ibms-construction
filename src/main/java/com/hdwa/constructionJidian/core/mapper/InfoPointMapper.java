@@ -4,8 +4,8 @@ import com.hdwa.constructionJidian.core.dto.BasicObjectParamInfoPointDto;
 import com.hdwa.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
 import com.hdwa.constructionJidian.core.dto.InfoPointDto;
 import com.hdwa.constructionJidian.core.dto.InfoPointObjectParamDto;
-import com.redxun.common.base.db.BaseDao;
 import com.hdwa.constructionJidian.core.entity.InfoPoint;
+import com.redxun.common.base.db.BaseDao;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

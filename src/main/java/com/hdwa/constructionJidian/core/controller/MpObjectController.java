@@ -1,17 +1,17 @@
 package com.hdwa.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.hdwa.constructionJidian.core.service.PhotoServiceImpl;
-import com.redxun.common.annotation.ClassDefine;
-import com.redxun.common.base.entity.JsonPageResult;
-import com.redxun.common.base.entity.JsonResult;
-import com.redxun.common.base.entity.QueryData;
 import com.hdwa.constructionJidian.core.feignHandlder.JpaasUserClientFeignHandler;
 import com.hdwa.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.hdwa.constructionJidian.core.service.BasicObjectParamServiceImpl;
 import com.hdwa.constructionJidian.core.service.InfoPointServiceImpl;
 import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
+import com.hdwa.constructionJidian.core.service.PhotoServiceImpl;
 import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
+import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.base.entity.JsonPageResult;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.base.entity.QueryData;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -68,7 +68,7 @@ public class MpObjectController {
 
     @GetMapping("test")
     public void test() {
-        log.info("==================" +  test + "============");
+        log.info("==================" + test + "============");
         //log.info("==================" + test2 + "============");
         //List<InfoPoint> infoPoints = infoPointService.list(new LambdaQueryWrapper<InfoPoint>().ne(InfoPoint::getProjectId, "0"));
         //int i = 0;

@@ -1,8 +1,8 @@
 package com.hdwa.constructionJidian.core.mapper;
 
 import com.hdwa.constructionJidian.core.dto.XkzxClassCodeDto;
-import com.redxun.common.base.db.BaseDao;
 import com.hdwa.constructionJidian.core.entity.SystemEquipmentType;
+import com.redxun.common.base.db.BaseDao;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

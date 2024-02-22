@@ -1,10 +1,10 @@
 package com.hdwa.constructionJidian.core.service;
 
+import com.hdwa.constructionJidian.core.entity.SysLog;
 import com.hdwa.constructionJidian.core.mapper.SysLogMapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.hdwa.constructionJidian.core.entity.SysLog;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;

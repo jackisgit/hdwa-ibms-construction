@@ -4,13 +4,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hdwa.constructionJidian.core.mapper.ExpressionMapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.dto.ExpressionDto;
 import com.redxun.constructionJidian.core.entity.Expression;
-import com.redxun.constructionJidian.core.mapper.ExpressionMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -35,15 +35,13 @@ public class ExpressionServiceImpl extends SuperServiceImpl<ExpressionMapper, Ex
 
     @Resource
     private ExpressionMapper expressionMapper;
+    @Resource(name = "iepcKafkaTemplate")
+    private KafkaTemplate iepcKafkaTemplate;
 
     @Override
     public BaseDao<Expression> getRepository() {
         return expressionMapper;
     }
-
-    @Resource(name = "iepcKafkaTemplate")
-    private KafkaTemplate iepcKafkaTemplate;
-
 
     /**
      * 分页查询表达式列表
