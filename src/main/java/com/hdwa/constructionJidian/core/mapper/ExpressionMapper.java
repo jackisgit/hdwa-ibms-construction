@@ -1,7 +1,7 @@
 package com.hdwa.constructionJidian.core.mapper;
 
+import com.hdwa.constructionJidian.core.entity.Expression;
 import com.redxun.common.base.db.BaseDao;
-import com.redxun.constructionJidian.core.entity.Expression;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
