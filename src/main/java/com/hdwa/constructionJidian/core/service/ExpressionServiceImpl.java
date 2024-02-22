@@ -1,16 +1,16 @@
-package com.redxun.constructionJidian.core.service;
+package com.hdwa.constructionJidian.core.service;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hdwa.constructionJidian.core.entity.Expression;
 import com.hdwa.constructionJidian.core.mapper.ExpressionMapper;
 import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.constructionJidian.core.dto.ExpressionDto;
-import com.redxun.constructionJidian.core.entity.Expression;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;

@@ -9,7 +9,7 @@
  * 版权：万达
  * </pre>
  */
-package com.redxun.constructionJidian.core.entity;
+package com.hdwa.constructionJidian.core.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
