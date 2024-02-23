@@ -70,6 +70,9 @@ public class SystemEquipmentType extends BaseExtEntity<java.lang.String> {
     //采集器系统编码
     @TableField(value = "EPC_SUBSYSTEM_")
     private String epcSubsystem;
+    //编码
+    @TableField(value = "BUSINESS_UNIT_")
+    private String businessUnit;
 
     @JsonCreator
     public SystemEquipmentType() {

@@ -24,13 +24,14 @@
         <result property="updateVersion" column="UPDATE_VERSION_" jdbcType="NUMERIC"/>
         <result property="xkzxCode" column="XKZX_CODE_" jdbcType="VARCHAR"/>
         <result property="epcSubsystem" column="EPC_SUBSYSTEM_" jdbcType="VARCHAR"/>
+        <result property="businessUnit" column="BUSINESS_UNIT_" jdbcType="VARCHAR"/>
     </resultMap>
 
 
     <select id="query" resultType="com.hdwa.constructionJidian.core.entity.SystemEquipmentType"
             parameterType="java.util.Map">
         select
-        CLASS_CODE_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,IF_TREE_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,REF_ID_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,XKZX_CODE_
+        CLASS_CODE_,COMPANY_ID_,CREATE_BY_,CREATE_BY_NAME,CREATE_DEP_ID_,CREATE_TIME_,ID_,IF_TREE_,INST_ID_,INST_STATUS_,NAME_,PARENT_ID_,REF_ID_,TENANT_ID_,TYPE_,UPDATE_BY_,UPDATE_BY_NAME,UPDATE_TIME_,UPDATE_VERSION_,XKZX_CODE_,BUSINESS_UNIT_
         from w_system_equipment_type
         <where>
             <if test="@rx.Ognl@isNotEmpty(w.whereSql)">
