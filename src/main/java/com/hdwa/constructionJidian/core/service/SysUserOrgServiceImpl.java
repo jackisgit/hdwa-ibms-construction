@@ -81,8 +81,8 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
         } catch (CustomException e) {
             return jsonPageResult;
         }
-        Iterator<Map<String, Object>> it = userList.iterator();
         List<String> orgIdList = new ArrayList<>();
+        Iterator<Map<String, Object>> it = userList.iterator();
         while (it.hasNext()) {
             Map<String, Object> user = it.next();
             List<SysUserOrg> userOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, user.get("userId")));
@@ -97,7 +97,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
             user.put(Constant.PATH, userOrgs.get(0).getPath());
         }
         JsonPage jsonPage = CommonUtil.page(userList, queryData.getPageNo(), queryData.getPageSize());
-        if (!CollectionUtils.isEmpty(jsonPage.getData())) {
+        if (ObjectUtils.isNotEmpty(jsonPage) && !CollectionUtils.isEmpty(jsonPage.getData())) {
             addJdOrgName(orgIdList, jsonPage.getData());
         }
         jsonPageResult.setResult(jsonPage);
