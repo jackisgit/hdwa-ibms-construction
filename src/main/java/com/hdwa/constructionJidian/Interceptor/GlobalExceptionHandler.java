@@ -5,6 +5,7 @@ import com.hdwa.constructionJidian.Exception.CustomException;
 import com.redxun.common.base.entity.JsonResult;
 import feign.RetryableException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,6 +21,7 @@ import javax.validation.ValidationException;
  */
 @RestControllerAdvice
 @Slf4j
+@Order(9999)
 public class GlobalExceptionHandler {
 
     /**
