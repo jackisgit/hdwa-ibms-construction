@@ -40,8 +40,6 @@ public class MpObjectController {
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
 
-    @Resource(name = "xkzxdmpKafkaTemplate")
-
     @GetMapping("test")
     public void test() {
         log.info("==============================");
