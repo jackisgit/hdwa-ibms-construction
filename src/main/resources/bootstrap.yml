@@ -1,5 +1,6 @@
 server:
   port: 7001
+  shutdown: graceful
   max-http-header-size: 20480
 
 
