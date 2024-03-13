@@ -340,7 +340,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             //如果id不为空，则为编辑，需要先判断关系类型是否被编辑，是则报错不进行编辑，如果为否则需要判断是否重复
             BasicRelation basicRelation = get(entity.getId());
             if (ObjectUtils.isEmpty(basicRelation)) {
-                JsonResult.Fail("关系数据为空");
+                return JsonResult.Fail("关系数据为空");
             }
             boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
             if (!objRelCodeFlag) {
