@@ -683,20 +683,20 @@ public class MpObjectServiceImpl {
                 return null;
             }
             objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
-            if (objectId.contains("Eq")) {
+            if (objectId.toUpperCase().contains(Constant.EQ.toUpperCase())) {
                 String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
                 final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
                 objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
-            } else if (objectId.contains("Sp")) {
+            } else if (objectId.toUpperCase().contains(Constant.SP.toUpperCase())) {
                 String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
                 final List<ConstructionMapping> constructionMappings = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 objType = CollectionUtils.isEmpty(constructionMappings) ? null : constructionMappings.get(0).getName();
-            } else if (objectId.contains(Constant.FL)) {
+            } else if (objectId.toUpperCase().contains(Constant.FL.toUpperCase())) {
                 objType = "楼层";
-            } else if (objectId.contains(Constant.BD)) {
+            } else if (objectId.toUpperCase().contains(Constant.BD.toUpperCase())) {
                 objType = "建筑";
-            } else if (objectId.contains(Constant.PJ)) {
+            } else if (objectId.toUpperCase().contains(Constant.PJ.toUpperCase())) {
                 objType = "项目";
             }
         }

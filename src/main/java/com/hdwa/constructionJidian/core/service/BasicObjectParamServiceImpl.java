@@ -197,17 +197,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 log.error("同步点位异常", e);
             }
         }
-        // 返回提示
-        if (successIndex == list.size()) {
-            lastMsg.append("导入成功【" + successIndex + "】条！");
-        } else {
-            if (successIndex == list.size()) {
-                lastMsg.append("导入成功【" + successIndex + "】条！");
-            } else {
-                lastMsg.append("注：导入失败【" + (list.size() - successIndex) + "】条！导入成功【" + successIndex + "】条！");
-            }
-        }
-        // 返回结果
+        lastMsg.append("注：导入失败【" + (list.size() - successIndex) + "】条！导入成功【" + successIndex + "】条！");
         return JsonResult.Success(lastMsg.toString());
     }
 

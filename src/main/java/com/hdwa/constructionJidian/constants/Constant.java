@@ -1,5 +1,9 @@
 package com.hdwa.constructionJidian.constants;
 
+/**
+ * 常量
+ * @author 孙率众
+ */
 public class Constant {
     public static final String ID = "id";
     public static final String CLASS_CODE = "classCode";
@@ -23,6 +27,8 @@ public class Constant {
     public static final String EQUIPMENT = "equipment";
     public static final String TOTAL_FLOOR_NUM = "totalFloorNum";
     public static final String INFOS = "infos";
+    public static final String EQ = "Eq";
+    public static final String SP = "Sp";
     public static final String SY = "Sy";
     public static final String FL = "Fl";
     public static final String BD = "Bd";
