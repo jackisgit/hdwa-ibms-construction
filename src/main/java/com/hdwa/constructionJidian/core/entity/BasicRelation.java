@@ -32,8 +32,7 @@ import javax.validation.constraints.NotBlank;
 public class BasicRelation extends BaseExtEntity<java.lang.String> {
 
     //主键id
-    @TableId(value = "ID_", type = IdType.ASSIGN_ID)
-    @Excel(name = "主键id", orderNum = "1", width = 25)
+    @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
     //主对象
     @TableField(value = "OBJ_FROM_")
