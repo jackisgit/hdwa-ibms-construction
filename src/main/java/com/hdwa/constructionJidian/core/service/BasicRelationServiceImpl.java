@@ -162,7 +162,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 basicRelation.setRelCode(relCode);
                 basicRelation.setProjectId(projectId);
                 this.save(basicRelation);
-            }else{
+            } else {
                 basicRelation.setStatus(0);
                 this.updateById(basicRelation);
             }
@@ -337,8 +337,11 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 return checkObjTo(entity);
             }
         } else {
-            //如果id部位空，则为编辑，需要先判断关系类型是否被编辑，是则报错不进行编辑，如果为否则需要判断是否重复
+            //如果id不为空，则为编辑，需要先判断关系类型是否被编辑，是则报错不进行编辑，如果为否则需要判断是否重复
             BasicRelation basicRelation = get(entity.getId());
+            if (ObjectUtils.isEmpty(basicRelation)) {
+                JsonResult.Fail("关系数据为空");
+            }
             boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
             if (!objRelCodeFlag) {
                 return JsonResult.Fail("关系类型比对异常");
