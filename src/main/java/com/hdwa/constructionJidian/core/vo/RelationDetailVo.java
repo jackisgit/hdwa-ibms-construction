@@ -17,26 +17,26 @@ public class RelationDetailVo extends BasicRelation {
     /**
      * 主对象类型
      */
-    @Excel(name = "主对象类型", orderNum = "1", width = 25)
+    @Excel(name = "主对象类型", orderNum = "3", width = 25)
     private String objFromType;
 
     /**
      * 主对象名称
      */
-    @Excel(name = "主对象名称", orderNum = "1", width = 25)
+    @Excel(name = "主对象名称", orderNum = "4", width = 25)
     private String objFromName;
 
     /**
      * +
      * 从对象类型
      */
-    @Excel(name = "从对象类型", orderNum = "1", width = 25)
+    @Excel(name = "从对象类型", orderNum = "6", width = 25)
     private String objToType;
 
     /**
      * 从对象名称
      */
-    @Excel(name = "从对象名称", orderNum = "1", width = 25)
+    @Excel(name = "从对象名称", orderNum = "7", width = 25)
     private String objToName;
 
     public static RelationDetailVo basicRelation2RelationDetail(
