@@ -18,6 +18,7 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
+import com.redxun.common.tool.IdGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -147,34 +148,27 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
         // 当前行索引
         int successIndex = 0;
-        BasicRelation basicRelation = new BasicRelation();
 
         for (RelationDetailVo relationDetailVo : list) {
-            BeanUtils.copyProperties(relationDetailVo, basicRelation);
-            if (StringUtils.isEmpty(basicRelation.getId())) {
-                RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(relationDetailVo.getRelCode());
-                basicRelation.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? relationDetailVo.getRelCode() : relationModelEnum.getRelCode());
-                basicRelation.setStatus(0);
+            RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelName(relationDetailVo.getRelCode());
+            String relCode = ObjectUtils.isEmpty(relationModelEnum) ? relationDetailVo.getRelCode() : relationModelEnum.getRelCode();
+            BasicRelation basicRelation = this.getOne(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId)
+                    .eq(BasicRelation::getRelCode, relCode).eq(BasicRelation::getObjFrom, relationDetailVo.getObjFrom())
+                    .eq(BasicRelation::getObjTo, relationDetailVo.getObjTo()));
+            if (ObjectUtils.isEmpty(basicRelation)) {
+                basicRelation = new BasicRelation();
+                BeanUtils.copyProperties(relationDetailVo, basicRelation);
+                basicRelation.setId(IdGenerator.getIdStr());
+                basicRelation.setRelCode(relCode);
                 basicRelation.setProjectId(projectId);
-            }
-            try {
-                saveOrUpdate(basicRelation);
-                successIndex++;
-            } catch (Exception e) {
-                log.error("保存数据失败", e);
-            }
-        }
-        // 返回提示
-        if (successIndex == list.size()) {
-            lastMsg.append("导入成功【" + successIndex + "】条！");
-        } else {
-            if (successIndex == list.size()) {
-                lastMsg.append("导入成功【" + successIndex + "】条！");
+                this.save(basicRelation);
             } else {
-                lastMsg.append("注：导入失败【" + (list.size() - successIndex) + "】条！导入成功【" + successIndex + "】条！");
+                basicRelation.setStatus(0);
+                this.updateById(basicRelation);
             }
+            successIndex++;
         }
-        // 返回结果
+        lastMsg.append("注：导入失败【" + (list.size() - successIndex) + "】条！导入成功【" + successIndex + "】条！");
         return JsonResult.Success(lastMsg.toString());
     }
 
@@ -343,8 +337,11 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 return checkObjTo(entity);
             }
         } else {
-            //如果id部位空，则为编辑，需要先判断关系类型是否被编辑，是则报错不进行编辑，如果为否则需要判断是否重复
+            //如果id不为空，则为编辑，需要先判断关系类型是否被编辑，是则报错不进行编辑，如果为否则需要判断是否重复
             BasicRelation basicRelation = get(entity.getId());
+            if (ObjectUtils.isEmpty(basicRelation)) {
+                return JsonResult.Fail("关系数据为空");
+            }
             boolean objRelCodeFlag = basicRelation.getRelCode().equals(entity.getRelCode());
             if (!objRelCodeFlag) {
                 return JsonResult.Fail("关系类型比对异常");
