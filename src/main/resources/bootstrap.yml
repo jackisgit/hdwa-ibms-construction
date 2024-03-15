@@ -1,21 +1,15 @@
-server:
-  port: 7001
-  max-http-header-size: 20480
-
-
+#nacos配置根据环境修改
+nacos:
+  address: 10.199.87.109:8848
+  namespace: local
+  password: hdwadevnacos
+#租户id
+tenant-id: 1580760662337761282
+#是否打印sql
+redxun:
+  dblog: false
 spring:
-  profiles:
-    active: dev
-  application:
-    name: construction-jidian
-
-
-# 配置 prometheus
-management:
-  endpoints:
-    web:
-      exposure:
-        include: '*'
-  metrics:
-  tags:
-    application: ${spring.application.name}
+  cloud:
+    nacos:
+      discovery:
+        register-enabled: false

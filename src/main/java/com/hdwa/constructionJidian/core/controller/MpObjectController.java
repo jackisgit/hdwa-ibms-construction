@@ -41,8 +41,9 @@ public class MpObjectController {
     private KafkaTemplate iepcKafkaTemplate;
 
     @GetMapping("test")
-    public void test() {
+    public Object test() {
         log.info("==============================");
+        return "test";
     }
 
     @GetMapping("exportExcel")

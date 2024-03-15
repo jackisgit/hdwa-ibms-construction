@@ -1,3 +1,7 @@
+server:
+  port: 7001
+  max-http-header-size: 20480
+
 defaultDs:
   string:
     url: ${construction-jidian.datasource.url:jdbc:mysql://10.199.208.87:3308/construction_jidian_dev?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=GMT%2B8}
@@ -106,6 +110,8 @@ management:
       application: ${spring.application.name}
 
 spring:
+  application:
+    name: construction-jidian
   cloud:
     nacos:
       discovery:
