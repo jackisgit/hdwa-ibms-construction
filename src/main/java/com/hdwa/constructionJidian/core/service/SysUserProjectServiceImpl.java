@@ -125,8 +125,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<com.hdwa.constru
         String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);
         String jsonResultString = JSONObject.toJSONString(jsonResult);
         Object orgId = JSONPath.read(jsonResultString, "$.infos.group.value");
-        String tenantId = ContextUtil.getCurrentTenantId();
-        queryData.getParams().put(Constant.TENANT_ID, tenantId);
+        queryData.getParams().put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
         queryData.getParams().put(Constant.ORG_ID, String.valueOf(orgId));
         JsonPageResult jsonPageResult = orgPosClientFeignHandler.getUserPageByJd(queryData);
         return jsonPageResult;
