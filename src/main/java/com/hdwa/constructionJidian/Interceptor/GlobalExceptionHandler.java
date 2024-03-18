@@ -42,15 +42,6 @@ public class GlobalExceptionHandler {
         return JsonResult.Fail(e.getCause().getMessage());
     }
 
-    /**
-     * ConstraintViolationException
-     */
-    @ExceptionHandler(ConstraintViolationException.class)
-    public JsonResult handleConstraintViolationException(ConstraintViolationException e) {
-        log.error(e.getMessage(), e);
-        return JsonResult.Fail(e.getMessage());
-    }
-
     @ExceptionHandler(NoHandlerFoundException.class)
     public JsonResult handlerNoFoundException(Exception e) {
         log.error("路径不存在，请检查路径是否正确", e);
@@ -63,15 +54,8 @@ public class GlobalExceptionHandler {
         return JsonResult.Fail("数据重复，请检查后提交");
     }
 
-    @ExceptionHandler(ExcelExportException.class)
-    public JsonResult handleExcelExportException(ExcelExportException e) {
-        log.error(e.getMessage(), e);
-        return JsonResult.Fail(e.getMessage());
-    }
-
-
-    @ExceptionHandler(CustomException.class)
-    public JsonResult handleDuplicateKeyException(CustomException e) {
+    @ExceptionHandler({CustomException.class, IllegalArgumentException.class,ExcelExportException.class,ConstraintViolationException.class})
+    public JsonResult handleDuplicateKeyException(Exception e) {
         log.error(e.getMessage(), e);
         return JsonResult.Fail(e.getMessage());
     }
