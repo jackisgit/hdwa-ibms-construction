@@ -796,7 +796,7 @@ public class MpObjectServiceImpl {
             //如果没有绑定"系统下的设备"则不传输
             int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId)
                     .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, id).eq(BasicRelation::getStatus, 0));
-            if (count > 0) {
+            if (count == 0) {
                 continue;
             }
             sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), id,
