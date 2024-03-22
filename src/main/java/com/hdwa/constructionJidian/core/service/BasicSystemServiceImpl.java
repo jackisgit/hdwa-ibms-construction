@@ -59,7 +59,7 @@ public class BasicSystemServiceImpl extends SuperServiceImpl<BasicSystemMapper, 
      * @param showInfoPoint 是否显示信息点
      * @return
      */
-    public Page<ObjectInfoPointListVo> list(QueryData queryData, boolean showInfoPoint) {
+    public Page<ObjectInfoPointListVo> page(QueryData queryData, boolean showInfoPoint) {
         //参数转换
         Map<String, String> params = queryData.getParams();
         Page<BasicSystem> page = new Page(queryData.getPageNo(), queryData.getPageSize());

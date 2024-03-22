@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquipmentTypeMapper, SystemEquipmentType> implements BaseService<SystemEquipmentType> {
 
-    @Value("${tenant-id}")
+    @Value("${wzt.tenantId}")
     String tenantId;
     @Resource
     private SystemEquipmentTypeMapper systemEquipmentTypeMapper;

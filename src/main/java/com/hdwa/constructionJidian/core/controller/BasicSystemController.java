@@ -187,7 +187,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @PostMapping({"/query"})
     public JsonPageResult query(@RequestBody QueryData queryData) throws Exception {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
-        jsonPageResult.setPageData(basicSystemService.list(queryData, true));
+        jsonPageResult.setPageData(basicSystemService.page(queryData, true));
         return jsonPageResult;
     }
 
@@ -201,7 +201,7 @@ public class BasicSystemController extends BaseController<BasicSystem> {
     @PostMapping({"/queryNoParam"})
     public JsonPageResult queryNoParam(@RequestBody QueryData queryData) {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功!");
-        jsonPageResult.setPageData(basicSystemService.list(queryData, false));
+        jsonPageResult.setPageData(basicSystemService.page(queryData, false));
         return jsonPageResult;
     }
 
