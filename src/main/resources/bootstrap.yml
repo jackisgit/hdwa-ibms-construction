@@ -1,13 +1,3 @@
-#nacos配置根据环境修改
-nacos:
-  address: 10.199.87.109:8848
-  namespace: local
-  password: hdwadevnacos
-#租户id
-tenant-id: 1580760662337761282
-#是否打印sql
-redxun:
-  dblog: false
 spring:
   cloud:
     nacos:

@@ -52,7 +52,7 @@ import java.util.Map;
 @Service
 public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectParamMapper, BasicObjectParam> implements BaseService<BasicObjectParam> {
 
-    @Value("${tenant-id}")
+    @Value("${wzt.tenantId}")
     String tenantId;
     @Resource
     private BasicObjectParamMapper basicObjectParamMapper;
@@ -214,7 +214,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         try {
             if (Constant.SYSTEM.equals(objTypeParam)) {
                 projectIdParam = queryData.getParams().get(Constant.PROJECT_ID);
-                Page<ObjectInfoPointListVo> page = basicSystemService.list(queryData, false);
+                Page<ObjectInfoPointListVo> page = basicSystemService.page(queryData, false);
                 List<ObjectInfoPointListVo> list = page.getRecords();
                 for (ObjectInfoPointListVo obj : list) {
                     buildData(data, obj.getClassCode(), obj.getProjectId(), code, name, obj.getId(), obj.getLocalName(), collectorCode);

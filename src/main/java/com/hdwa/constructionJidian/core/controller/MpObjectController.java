@@ -34,7 +34,7 @@ public class MpObjectController {
 
     @Resource
     MpObjectServiceImpl basicObjectService;
-    @Value("${tenant-id}")
+    @Value("${wzt.tenantId}")
     String tenantId;
 
     @Resource(name = "iepcKafkaTemplate")
