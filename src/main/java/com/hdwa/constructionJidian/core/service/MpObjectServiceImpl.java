@@ -792,9 +792,9 @@ public class MpObjectServiceImpl {
         //遍历发送设备数据
         for (int i = 0; i < data.size(); i++) {
             Map<String, Object> map = data.get(i);
-            Object belongSystem = map.get("belongSystem");
+            Object belongSystem = map.get(Constant.BELONG_SYSTEM);
             //如果belongSystem为空或者不包含jidian则跳过不发送
-            if(ObjectUtils.isEmpty(belongSystem) || !String.valueOf(belongSystem).contains("jidian")){
+            if(ObjectUtils.isEmpty(belongSystem) || !String.valueOf(belongSystem).contains(Constant.JIDIAN)){
                 continue;
             }
             sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), String.valueOf(map.get(Constant.ID)),

@@ -63,4 +63,6 @@ public class Constant {
     public static final String NUMBER = "number";
     public static final String REL_CODE = "relCode";
     public static final String TRACING_POINT_STATUS = "tracingPointStatus";
+    public static final String BELONG_SYSTEM = "belongSystem";
+    public static final String JIDIAN = "jidian";
 }
