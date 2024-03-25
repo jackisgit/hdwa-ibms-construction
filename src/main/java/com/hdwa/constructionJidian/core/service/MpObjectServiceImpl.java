@@ -792,14 +792,12 @@ public class MpObjectServiceImpl {
         //遍历发送设备数据
         for (int i = 0; i < data.size(); i++) {
             Map<String, Object> map = data.get(i);
-            String id = String.valueOf(map.get(Constant.ID));
-            //如果没有绑定"系统下的设备"则不传输
-            int count = basicRelationService.count(new LambdaQueryWrapper<BasicRelation>().eq(BasicRelation::getProjectId, projectId)
-                    .eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ).eq(BasicRelation::getObjTo, id).eq(BasicRelation::getStatus, 0));
-            if (count == 0) {
+            Object belongSystem = map.get(Constant.BELONG_SYSTEM);
+            //如果belongSystem为空或者不包含jidian则跳过不发送
+            if(ObjectUtils.isEmpty(belongSystem) || !String.valueOf(belongSystem).contains(Constant.JIDIAN)){
                 continue;
             }
-            sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), id,
+            sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), String.valueOf(map.get(Constant.ID)),
                     String.valueOf(map.get(Constant.LOCAL_NAME)));
         }
     }
