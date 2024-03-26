@@ -385,7 +385,7 @@ public class MpObjectServiceImpl {
     public JsonResult listObjectByProjectId(String projectId) {
         JsonResult jsonResult = JsonResult.Success("成功!");
         List<Map<String, String>> list = new ArrayList<>();
-        //从中台查询项目、楼座（建筑）、楼层、空间
+        //从中台查询项目、楼座（建筑）、楼层、空间、设备
         getSpaceList(list, projectId);
         //从项目构建-机电查询系统
         buildSystem(list, projectId);
@@ -425,6 +425,7 @@ public class MpObjectServiceImpl {
         }
         for (Map<String, Object> data : dataList) {
             String objType = String.valueOf(data.get(Constant.OBJ_TYPE));
+            String belongSystem = String.valueOf(data.get(Constant.BELONG_SYSTEM));
             String classCode = String.valueOf(data.get(Constant.CLASS_CODE));
             String maxFloor = String.valueOf(data.get(Constant.TOTAL_FLOOR_NUM));
             //如果classCode不为空，则根据对应关系表转换classCode
@@ -433,9 +434,14 @@ public class MpObjectServiceImpl {
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
                     final ConstructionMapping constructionMapping = constructionMappingList.get(0);
-                    objType = "space";
+                    objType = Constant.SPACE;
                     classCode = constructionMapping.getClassCode();
                 }
+            }
+            //如果设备类型是空间或设备则判断belongSystem是否为jidian，如果不是则跳过
+            if ((Constant.EQUIPMENT.equals(objType) || Constant.SPACE.equals(objType)) && (StringUtils.isEmpty(belongSystem)
+                    || !belongSystem.contains(Constant.JIDIAN))) {
+                continue;
             }
             Map<String, String> map = new HashMap<>();
             final Map<String, String> infos = (Map<String, String>) data.get(Constant.INFOS);
@@ -446,7 +452,7 @@ public class MpObjectServiceImpl {
                 map.put(entry.getKey(), entry.getValue());
             }
             if (!StringUtils.isEmpty(maxFloor)) {
-                map.put("maxFloor", maxFloor);
+                map.put(Constant.MAX_FLOOR, maxFloor);
             }
             buildBasicObject(map, String.valueOf(data.get(Constant.ID)), String.valueOf(data.get(Constant.JD_PROJECT_ID)), classCode,
                     objType, String.valueOf(data.get(Constant.LOCAL_ID)), String.valueOf(data.get(Constant.LOCAL_NAME)));
@@ -792,9 +798,9 @@ public class MpObjectServiceImpl {
         //遍历发送设备数据
         for (int i = 0; i < data.size(); i++) {
             Map<String, Object> map = data.get(i);
-            Object belongSystem = map.get(Constant.BELONG_SYSTEM);
+            String belongSystem = String.valueOf(map.get(Constant.BELONG_SYSTEM));
             //如果belongSystem为空或者不包含jidian则跳过不发送
-            if(ObjectUtils.isEmpty(belongSystem) || !String.valueOf(belongSystem).contains(Constant.JIDIAN)){
+            if (StringUtils.isEmpty(belongSystem) || !belongSystem.contains(Constant.JIDIAN)) {
                 continue;
             }
             sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), String.valueOf(map.get(Constant.ID)),
