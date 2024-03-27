@@ -1,6 +1,7 @@
 package com.hdwa.constructionJidian.core.service;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hdwa.constructionJidian.Exception.CustomException;
 import com.hdwa.constructionJidian.constants.Constant;
@@ -9,7 +10,9 @@ import com.hdwa.constructionJidian.core.dto.ObjectDto;
 import com.hdwa.constructionJidian.core.dto.SystemDto;
 import com.hdwa.constructionJidian.core.entity.BasicRelation;
 import com.hdwa.constructionJidian.core.entity.ConstructionMapping;
+import com.hdwa.constructionJidian.core.feignHandlder.EquipmentClientHandler;
 import com.hdwa.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
+import com.hdwa.constructionJidian.core.feignHandlder.SpaceInfoClientHandler;
 import com.hdwa.constructionJidian.core.mapper.BasicRelationMapper;
 import com.hdwa.constructionJidian.core.util.FileUtil;
 import com.hdwa.constructionJidian.core.vo.RelationCountVo;
@@ -19,6 +22,7 @@ import com.redxun.common.base.db.BaseService;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import com.redxun.common.tool.IdGenerator;
+import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -31,6 +35,9 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.hdwa.constructionJidian.constants.RelationModelEnum.EQ2SP;
+import static com.hdwa.constructionJidian.constants.RelationModelEnum.SY2EQ;
+
 /**
  * [w_basic_relation]业务服务类
  */
@@ -38,14 +45,20 @@ import java.util.stream.Collectors;
 @Service
 public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapper, BasicRelation> implements BaseService<BasicRelation> {
 
+    public static final String SPACE_ID_LIST = "spaceIdList";
+    public static final String EQUIP_ID_LIST = "equipIdList";
     /**
      * 主对象需要判断是否重复
      */
-    static List<String> listObject = Arrays.asList(RelationModelEnum.EQ2BD.getRelCode(), RelationModelEnum.EQ2FL.getRelCode(), RelationModelEnum.EQ2SP.getRelCode());
+    static List<String> listObject = Arrays.asList(RelationModelEnum.EQ2BD.getRelCode(), RelationModelEnum.EQ2FL.getRelCode(), EQ2SP.getRelCode());
     /**
      * 从对象需要判断是否重复
      */
     static List<String> listTo = Arrays.asList(RelationModelEnum.BD2FL.getRelCode(), RelationModelEnum.BD2SP.getRelCode(), RelationModelEnum.FL2SP.getRelCode(), RelationModelEnum.SY2EQ.getRelCode());
+    @Resource
+    SpaceInfoClientHandler spaceInfoClientHandler;
+    @Resource
+    EquipmentClientHandler equipmentClientHandler;
     @Resource
     private BasicRelationMapper basicRelationMapper;
     @Resource
@@ -58,6 +71,30 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     @Override
     public BaseDao<BasicRelation> getRepository() {
         return basicRelationMapper;
+    }
+
+    /**
+     * 保存关系信息且编辑中台所属系统
+     * @param entity
+     */
+    @GlobalTransactional(rollbackFor = Exception.class)
+    public void saveAll(BasicRelation entity) {
+        if (EQ2SP.getRelCode().equals(entity.getRelCode())) {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put(Constant.SYSTEM, Constant.JIDIAN);
+            List<String> list = new ArrayList<>();
+            list.add(entity.getObjTo());
+            jsonObject.put(SPACE_ID_LIST, list);
+            spaceInfoClientHandler.addSpaceBelongSystem(jsonObject);
+        } else if (SY2EQ.getRelCode().equals(entity.getRelCode())) {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put(Constant.SYSTEM, Constant.JIDIAN);
+            List<String> list = new ArrayList<>();
+            list.add(entity.getObjTo());
+            jsonObject.put(EQUIP_ID_LIST, list);
+            equipmentClientHandler.addEquipmentBelongSystem(jsonObject);
+        }
+        this.saveOrUpdate(entity);
     }
 
     /**
