@@ -73,23 +73,6 @@ public class BasicRelationController extends BaseController<BasicRelation> {
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
 
-    public static void main(String[] args) {
-        boolean a = true;
-        boolean b = false;
-        boolean c = true;
-        test(a, b, c);
-    }
-
-    private static void test(boolean a, boolean b, boolean c) {
-        if (a && b) {
-            System.out.println(1);
-        } else if (c && !a) {
-            System.out.println(2);
-        } else if (c && !b) {
-            System.out.println(3);
-        }
-    }
-
     @Override
     public BaseService getBaseService() {
         return basicRelationService;
@@ -246,7 +229,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                     entity = basicRelations.get(0);
                 }
                 entity.setStatus(0);
-                this.getBaseService().saveOrUpdate(entity);
+                basicRelationService.saveAll(entity);
                 LogContext.put("PK", entity.getPkId());
                 LogContext.put("action", "ADD");
                 LogContext.put("detail", fieldInfo);

@@ -44,7 +44,7 @@ public class ConstructionMapping extends BaseExtEntity<java.lang.String> {
     @TableField(value = "CONSTRUCTION_CLASS_CODE_")
     private String constructionClassCode;
     /**
-     * 项目构建类型编码，例：Sp，Eq等
+     * 项目构建类型编码，例：Snap，Guard
      */
     @TableField(value = "CONSTRUCTION_TYPE_")
     private String constructionType;

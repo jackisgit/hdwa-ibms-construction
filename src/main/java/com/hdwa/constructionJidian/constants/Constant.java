@@ -65,4 +65,6 @@ public class Constant {
     public static final String TRACING_POINT_STATUS = "tracingPointStatus";
     public static final String BELONG_SYSTEM = "belongSystem";
     public static final String JIDIAN = "jidian";
+    public static final String MAX_FLOOR = "maxFloor";
+    public static final String SPACE = "space";
 }
