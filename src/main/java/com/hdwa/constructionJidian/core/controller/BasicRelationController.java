@@ -23,6 +23,7 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.tool.BeanUtil;
+import com.redxun.common.tool.IdGenerator;
 import com.redxun.common.tool.StringUtils;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.log.annotation.AuditLog;
@@ -227,6 +228,8 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                         .eq(BasicRelation::getObjFrom, entity.getObjFrom()).eq(BasicRelation::getObjTo, entity.getObjTo()).eq(BasicRelation::getStatus, 1));
                 if (!CollectionUtils.isEmpty(basicRelations)) {
                     entity = basicRelations.get(0);
+                } else {
+                    entity.setId(IdGenerator.getIdStr());
                 }
                 entity.setStatus(0);
                 basicRelationService.saveAll(entity);
