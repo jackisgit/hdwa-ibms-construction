@@ -245,7 +245,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                 LogContext.put("action", "UPD");
                 LogContext.put("PK", pkId);
                 LogContext.put("detail", "更新" + this.getComment() + ":" + fieldInfo);
-                this.getBaseService().update(entity);
+                basicRelationService.saveAll(entity);
                 str = "更新" + this.getComment() + "成功";
                 operation = "更新" + this.getComment();
                 LogContext.put("operation", operation);
