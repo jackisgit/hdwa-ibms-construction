@@ -198,11 +198,10 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 basicRelation.setId(IdGenerator.getIdStr());
                 basicRelation.setRelCode(relCode);
                 basicRelation.setProjectId(projectId);
-                this.save(basicRelation);
             } else {
                 basicRelation.setStatus(0);
-                this.updateById(basicRelation);
             }
+            saveAll(basicRelation);
             successIndex++;
         }
         lastMsg.append("注：导入失败【" + (list.size() - successIndex) + "】条！导入成功【" + successIndex + "】条！");
