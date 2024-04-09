@@ -2,6 +2,7 @@ package com.hdwa.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
+import com.hdwa.constructionJidian.core.service.BigDataServiceImpl;
 import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -36,15 +37,11 @@ public class MpObjectController {
     MpObjectServiceImpl basicObjectService;
     @Value("${wzt.tenantId}")
     String tenantId;
+    @Resource
+    BigDataServiceImpl bigDataService;
 
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
-
-    @GetMapping("test")
-    public Object test() {
-        log.info("==============================");
-        return "test";
-    }
 
     @GetMapping("exportExcel")
     public void exportExcel(@RequestParam @NotBlank(message = "请选择项目") String projectId, HttpServletResponse response) {
@@ -124,8 +121,7 @@ public class MpObjectController {
      */
     @RequestMapping({"/syncEquipmentLedger"})
     public void syncEquipmentLedger() {
-        basicObjectService.syncLedger();
+        bigDataService.syncLedger();
     }
-
 }
 
