@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
         return JsonResult.Fail("数据重复，请检查后提交");
     }
 
-    @ExceptionHandler({CustomException.class, IllegalArgumentException.class,ExcelExportException.class,ConstraintViolationException.class})
+    @ExceptionHandler({CustomException.class, IllegalArgumentException.class, ExcelExportException.class, ConstraintViolationException.class})
     public JsonResult handleDuplicateKeyException(Exception e) {
         log.error(e.getMessage(), e);
         return JsonResult.Fail(e.getMessage());

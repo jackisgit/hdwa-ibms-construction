@@ -2,6 +2,7 @@ package com.hdwa.constructionJidian.constants;
 
 /**
  * 常量
+ *
  * @author 孙率众
  */
 public class Constant {
