@@ -34,6 +34,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -761,21 +762,16 @@ public class MpObjectServiceImpl {
         return objectInfoPointListVo;
     }
 
-    /**
-     * 同步设备台账到大数据中心
-     */
-    public void syncLedger() {
-        List<Map<String, Object>> data = spaceClientFeignHandler.getJdProjectList();
-        for (int i = 0; i < data.size(); i++) {
-            Map<String, Object> map = data.get(i);
-            String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
-            String leaseProjectId = String.valueOf(map.get(Constant.LEASE_PROJECT_ID));
-            //同步设备台账
-            syncEquipmentLedgerByProjectId(projectId, leaseProjectId);
-            //同步系统级设备台账
-            syncSystemLedgerByProjectId(projectId, leaseProjectId);
-        }
-
+    @Async("taskExecutor")
+    void toBigData(Map<String, Object> map) {
+        String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
+        log.info("同步广场:{}开始", projectId);
+        String leaseProjectId = String.valueOf(map.get(Constant.LEASE_PROJECT_ID));
+        //同步设备台账
+        syncEquipmentLedgerByProjectId(projectId, leaseProjectId);
+        //同步系统级设备台账
+        syncSystemLedgerByProjectId(projectId, leaseProjectId);
+        log.info("同步广场:{}结束", projectId);
     }
 
     /**
@@ -784,7 +780,7 @@ public class MpObjectServiceImpl {
      * @param projectId
      * @param leaseProjectId
      */
-    public void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
+    private void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
         Map<String, String> params = new HashMap<>();
         params.put(Constant.JD_PROJECT_ID, projectId);
         params.put(Constant.TENANT_ID, tenantId);
