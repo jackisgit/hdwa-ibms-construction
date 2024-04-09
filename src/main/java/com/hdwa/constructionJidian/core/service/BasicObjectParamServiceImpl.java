@@ -101,6 +101,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             try {
                 mapList = spaceClientFeignHandler.getByIds(basicObjectParam.getObjectId());
             } catch (CustomException e) {
+                log.error("数据异常", e);
                 return null;
             }
             String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
@@ -382,6 +383,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return;
         }
         for (Map<String, Object> map : data) {

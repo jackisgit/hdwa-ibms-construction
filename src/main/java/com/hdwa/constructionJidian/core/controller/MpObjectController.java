@@ -1,6 +1,7 @@
 package com.hdwa.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.hdwa.constructionJidian.Exception.CustomException;
 import com.hdwa.constructionJidian.core.service.BigDataServiceImpl;
 import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
 import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
@@ -121,11 +122,27 @@ public class MpObjectController {
      * 同步设备台账到大数据中心
      */
     @RequestMapping({"/syncEquipmentLedger"})
-    public void syncEquipmentLedger() {
+    public void syncEquipmentLedger() throws Exception {
         final String uuid = UUID.randomUUID().toString();
         log.info("手动任务执行开始：设备台账数据" + uuid);
         bigDataService.syncLedger();
         log.info("手动任务执行结束：设备台账数据" + uuid);
+    }
+
+    @RequestMapping({"/test"})
+    public void test() {
+        //try {
+        //    int i = 1 / 0;
+        //} catch (Exception e) {
+        //    throw new CustomException("234", e);
+        //}
+        try {
+            throw new CustomException("123");
+        } catch (CustomException e) {
+            log.error("数据异常", e);
+        }
+
+
     }
 }
 

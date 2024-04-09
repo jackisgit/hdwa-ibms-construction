@@ -101,6 +101,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
         try {
             userList = jpaasUserClientFeignHandler.queryByOrgAndRoleList(queryData.getParams());
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return jsonPageResult;
         }
         List<String> orgIdList = new ArrayList<>();
@@ -137,6 +138,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
         try {
             dataList = dwdOrgClientFeignHandler.getByIdList(orgIdList);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return;
         }
         for (Object user : userList) {

@@ -85,6 +85,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         try {
             map = ibmsMonitorFeignHandler.queryDmpData(projectId);
         } catch (CustomException e) {
+            log.error("数据异常", e);
         }
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             OverviewVo overviewVo = new OverviewVo();
@@ -101,6 +102,7 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                     equipmentAll = objectClientFeignHandler.countObject(projectId, Constant.EQUIPMENT, classCodes, null);
                     equipmentDotted = objectClientFeignHandler.countObject(projectId, Constant.EQUIPMENT, classCodes, "1");
                 } catch (CustomException e) {
+                    log.error("数据异常", e);
                 }
                 overviewVo.setEquipmentAll(equipmentAll);
                 overviewVo.setEquipmentDotted(equipmentDotted);
@@ -161,10 +163,12 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         params.put(Constant.TENANT_ID, tenantId);
         params.put(Constant.OBJ_TYPE, Constant.EQUIPMENT);
         params.put(Constant.CLASS_CODE, classCodes);
+        params.put(Constant.BELONG_SYSTEM, Constant.JIDIAN);
         List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return list;
         }
         for (Map<String, Object> dataMap : data) {

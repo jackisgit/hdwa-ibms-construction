@@ -97,6 +97,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
                 List<Map<String, Object>> data = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
                 list.addAll(data);
             } catch (CustomException e) {
+                log.error("数据异常", e);
             }
         }
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
@@ -116,6 +117,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
                     }
                     list.addAll(data);
                 } catch (CustomException e) {
+                    log.error("数据异常", e);
                     return;
                 }
             });

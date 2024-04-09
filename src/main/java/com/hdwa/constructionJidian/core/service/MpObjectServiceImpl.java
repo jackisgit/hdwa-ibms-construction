@@ -35,6 +35,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -44,6 +45,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -127,6 +129,7 @@ public class MpObjectServiceImpl {
         try {
             data = spaceClientFeignHandler.getObjectByJdProjectIdList(projectIds);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return null;
         }
         String jsonString = JSONObject.toJSONString(data);
@@ -183,10 +186,11 @@ public class MpObjectServiceImpl {
      * @return
      */
     private Map<String, Object> exportBuildingDTO(String projectId) {
-        List<Map<String, Object>> buildings = null;
+        List<Map<String, Object>> buildings;
         try {
-            buildings = getJsonPageResult(projectId, Constant.BUILDING, null);
+            buildings = getObjectList(projectId, Constant.BUILDING, null, false);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return null;
         }
         List<BuildingDTO> list = new ArrayList<>();
@@ -219,8 +223,9 @@ public class MpObjectServiceImpl {
     private Map<String, Object> exportFloorDTO(String projectId) {
         List<Map<String, Object>> floors;
         try {
-            floors = getJsonPageResult(projectId, "floor", null);
+            floors = getObjectList(projectId, Constant.FLOOR, null, false);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return null;
         }
         List<FloorDTO> list = new ArrayList<>();
@@ -259,9 +264,10 @@ public class MpObjectServiceImpl {
         for (ConstructionMapping constructionMapping : constructionMappings) {
             List<Map<String, Object>> spaces;
             try {
-                spaces = getJsonPageResult(projectId, constructionMapping.getConstructionType(),
-                        constructionMapping.getConstructionClassCode());
+                spaces = getObjectList(projectId, constructionMapping.getConstructionType(),
+                        constructionMapping.getConstructionClassCode(), true);
             } catch (CustomException e) {
+                log.error("数据异常", e);
                 continue;
             }
             for (int i = 0; i < spaces.size(); i++) {
@@ -295,8 +301,9 @@ public class MpObjectServiceImpl {
     private Map<String, Object> exportEquipmentDTO(String projectId) {
         List<Map<String, Object>> equipments;
         try {
-            equipments = getJsonPageResult(projectId, Constant.EQUIPMENT, null);
+            equipments = getObjectList(projectId, Constant.EQUIPMENT, null, true);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return null;
         }
         List<EquimentDTO> list = new ArrayList<>();
@@ -367,12 +374,17 @@ public class MpObjectServiceImpl {
      * @param projectId
      * @return
      */
-    private List<Map<String, Object>> getJsonPageResult(String projectId, String objType, String classCode) {
+    private List<Map<String, Object>> getObjectList(String projectId, String objType, String classCode, Boolean belongSystem) {
         Map<String, String> params = new HashMap<>();
         params.put(Constant.JD_PROJECT_ID, projectId);
         params.put(Constant.TENANT_ID, tenantId);
         params.put(Constant.OBJ_TYPE, objType);
-        params.put(Constant.CLASS_CODE, classCode);
+        if (!StringUtils.isEmpty(classCode)) {
+            params.put(Constant.CLASS_CODE, classCode);
+        }
+        if (belongSystem) {
+            params.put(Constant.BELONG_SYSTEM, Constant.JIDIAN);
+        }
         List<Map<String, Object>> spaceList = spaceClientFeignHandler.getSpaceList(params);
         return spaceList;
     }
@@ -386,7 +398,7 @@ public class MpObjectServiceImpl {
     public JsonResult listObjectByProjectId(String projectId) {
         JsonResult jsonResult = JsonResult.Success("成功!");
         List<Map<String, String>> list = new ArrayList<>();
-        //从中台查询项目、楼座（建筑）、楼层、空间、设备
+        //从中台查询楼座（建筑）、楼层、空间、设备
         getSpaceList(list, projectId);
         //从项目构建-机电查询系统
         buildSystem(list, projectId);
@@ -401,16 +413,52 @@ public class MpObjectServiceImpl {
      * @param projectId
      */
     public void getSpaceList(List<Map<String, String>> list, String projectId) {
-        Map<String, String> params = new HashMap<>();
-        params.put(Constant.JD_PROJECT_ID, projectId);
-        params.put(Constant.TENANT_ID, tenantId);
-        List<Map<String, Object>> data;
+        //建筑
+        List<Map<String, Object>> buildingList;
         try {
-            data = spaceClientFeignHandler.getSpaceList(params);
+            buildingList = getObjectList(projectId, Constant.BUILDING, null, false);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return;
         }
-        buildInfos(data, list);
+        buildInfos(buildingList, list);
+
+        //楼层
+        List<Map<String, Object>> floorList;
+        try {
+            floorList = getObjectList(projectId, Constant.FLOOR, null, false);
+        } catch (CustomException e) {
+            log.error("数据异常", e);
+            return;
+        }
+        buildInfos(floorList, list);
+
+        //空间
+        List<ConstructionMapping> constructionMappings = constructionMappingService.list();
+        if (!CollectionUtils.isEmpty(constructionMappings)) {
+            for (ConstructionMapping constructionMapping : constructionMappings) {
+                List<Map<String, Object>> spaceList;
+                try {
+                    spaceList = getObjectList(projectId, constructionMapping.getConstructionType(),
+                            constructionMapping.getConstructionClassCode(), true);
+                } catch (CustomException e) {
+                    log.error("数据异常", e);
+                    continue;
+                }
+                buildInfos(spaceList, list);
+            }
+        }
+
+        //设备
+        List<Map<String, Object>> equipmentList;
+        try {
+            equipmentList = getObjectList(projectId, Constant.EQUIPMENT, null, true);
+        } catch (CustomException e) {
+            log.error("数据异常", e);
+            return;
+        }
+        buildInfos(equipmentList, list);
+
         return;
     }
 
@@ -426,11 +474,10 @@ public class MpObjectServiceImpl {
         }
         for (Map<String, Object> data : dataList) {
             String objType = String.valueOf(data.get(Constant.OBJ_TYPE));
-            String belongSystem = String.valueOf(data.get(Constant.BELONG_SYSTEM));
             String classCode = String.valueOf(data.get(Constant.CLASS_CODE));
             String maxFloor = String.valueOf(data.get(Constant.TOTAL_FLOOR_NUM));
-            //如果classCode不为空，则根据对应关系表转换classCode
-            if (ObjectUtils.isNotEmpty(classCode) && !Constant.EQUIPMENT.equals(objType)) {
+            //如果对象类型为空间且classCode不为空，则根据对应关系表转换classCode
+            if (Constant.SPACE.equals(objType) && ObjectUtils.isNotEmpty(classCode)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
@@ -439,18 +486,12 @@ public class MpObjectServiceImpl {
                     classCode = constructionMapping.getClassCode();
                 }
             }
-            //如果设备类型是空间或设备则判断belongSystem是否为jidian，如果不是则跳过
-            if ((Constant.EQUIPMENT.equals(objType) || Constant.SPACE.equals(objType)) && (StringUtils.isEmpty(belongSystem)
-                    || !belongSystem.contains(Constant.JIDIAN))) {
-                continue;
-            }
             Map<String, String> map = new HashMap<>();
             final Map<String, String> infos = (Map<String, String>) data.get(Constant.INFOS);
-            if (CollectionUtils.isEmpty(infos)) {
-                continue;
-            }
-            for (Map.Entry<String, String> entry : infos.entrySet()) {
-                map.put(entry.getKey(), entry.getValue());
+            if (!CollectionUtils.isEmpty(infos)) {
+                for (Map.Entry<String, String> entry : infos.entrySet()) {
+                    map.put(entry.getKey(), entry.getValue());
+                }
             }
             if (!StringUtils.isEmpty(maxFloor)) {
                 map.put(Constant.MAX_FLOOR, maxFloor);
@@ -458,7 +499,6 @@ public class MpObjectServiceImpl {
             buildBasicObject(map, String.valueOf(data.get(Constant.ID)), String.valueOf(data.get(Constant.JD_PROJECT_ID)), classCode,
                     objType, String.valueOf(data.get(Constant.LOCAL_ID)), String.valueOf(data.get(Constant.LOCAL_NAME)));
             list.add(map);
-
         }
     }
 
@@ -569,6 +609,7 @@ public class MpObjectServiceImpl {
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return jsonPageResult;
         }
         List<ObjectInfoPointVo> list = new ArrayList<>();
@@ -642,6 +683,7 @@ public class MpObjectServiceImpl {
         try {
             mapList = spaceClientFeignHandler.getByIds(id);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return null;
         }
         List<ObjectInfoPointListVo> list = new ArrayList<>();
@@ -687,6 +729,7 @@ public class MpObjectServiceImpl {
             try {
                 mapList = spaceClientFeignHandler.getByIds(objectId);
             } catch (CustomException e) {
+                log.error("数据异常", e);
                 return null;
             }
             objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
@@ -763,7 +806,7 @@ public class MpObjectServiceImpl {
     }
 
     @Async("taskExecutor")
-    void toBigData(Map<String, Object> map) {
+    public Future<String> toBigData(Map<String, Object> map) {
         String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
         log.info("同步广场:{}开始", projectId);
         String leaseProjectId = String.valueOf(map.get(Constant.LEASE_PROJECT_ID));
@@ -772,6 +815,7 @@ public class MpObjectServiceImpl {
         //同步系统级设备台账
         syncSystemLedgerByProjectId(projectId, leaseProjectId);
         log.info("同步广场:{}结束", projectId);
+        return new AsyncResult(projectId);
     }
 
     /**
@@ -785,10 +829,12 @@ public class MpObjectServiceImpl {
         params.put(Constant.JD_PROJECT_ID, projectId);
         params.put(Constant.TENANT_ID, tenantId);
         params.put(Constant.OBJ_TYPE, Constant.EQUIPMENT);
+        params.put(Constant.BELONG_SYSTEM, Constant.JIDIAN);
         List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return;
         }
         //遍历发送设备数据
