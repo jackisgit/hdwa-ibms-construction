@@ -1,8 +1,8 @@
 package com.hdwa.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
 import com.hdwa.constructionJidian.core.service.BigDataServiceImpl;
+import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
 import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.base.entity.JsonPageResult;
@@ -21,6 +21,7 @@ import javax.validation.constraints.NotBlank;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * @author 孙率众
@@ -121,7 +122,10 @@ public class MpObjectController {
      */
     @RequestMapping({"/syncEquipmentLedger"})
     public void syncEquipmentLedger() {
+        final String uuid = UUID.randomUUID().toString();
+        log.info("手动任务执行开始：设备台账数据" + uuid);
         bigDataService.syncLedger();
+        log.info("手动任务执行结束：设备台账数据" + uuid);
     }
 }
 
