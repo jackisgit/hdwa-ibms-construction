@@ -372,10 +372,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      *
      * @param projectId
      */
-    public void syncObjectParam(String projectId, String classCode) {
+    public void syncObjectParam(String projectId, String objType, String classCode) {
         Map<String, String> params = new HashMap<>();
         params.put(Constant.JD_PROJECT_ID, projectId);
         params.put(Constant.TENANT_ID, tenantId);
+        if (StringUtils.isNotBlank(objType)) {
+            params.put(Constant.OBJ_TYPE, objType);
+        }
         if (StringUtils.isNotBlank(classCode)) {
             params.put(Constant.CLASS_CODE, classCode);
         }

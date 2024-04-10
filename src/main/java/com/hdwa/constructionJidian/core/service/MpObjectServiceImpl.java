@@ -596,6 +596,7 @@ public class MpObjectServiceImpl {
         String classCodeParam = queryDataParams.get(Constant.CLASS_CODE);
         String localIdParam = queryDataParams.get(Constant.LOCAL_ID);
         String localNameParam = queryDataParams.get(Constant.LOCAL_NAME);
+        String belongSystem = queryDataParams.get(Constant.BELONG_SYSTEM);
         final Integer pageNo = queryData.getPageNo();
         final Integer pageSize = queryData.getPageSize();
         Map<String, String> params = new HashMap<>();
@@ -605,6 +606,7 @@ public class MpObjectServiceImpl {
         params.put(Constant.CLASS_CODE, classCodeParam);
         params.put(Constant.LOCAL_ID, localIdParam);
         params.put(Constant.LOCAL_NAME, localNameParam);
+        params.put(Constant.BELONG_SYSTEM, belongSystem);
         List<Map<String, Object>> data;
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
