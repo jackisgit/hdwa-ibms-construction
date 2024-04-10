@@ -11,7 +11,6 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -37,8 +36,6 @@ public class MpObjectController {
 
     @Resource
     MpObjectServiceImpl basicObjectService;
-    @Value("${wzt.tenantId}")
-    String tenantId;
     @Resource
     BigDataServiceImpl bigDataService;
 
