@@ -1,10 +1,10 @@
 package com.redxun.constructionJidian.core;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.redxun.common.base.search.QueryFilter;
-import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
 import com.hdwa.constructionJidian.core.entity.SubsystemOverviewModule;
 import com.hdwa.constructionJidian.core.service.SubsystemOverviewModuleServiceImpl;
+import com.redxun.common.base.search.QueryFilter;
+import com.redxun.common.ribbon.annotation.EnableFeignInterceptor;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;

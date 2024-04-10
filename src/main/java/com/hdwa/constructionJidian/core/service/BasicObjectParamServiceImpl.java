@@ -446,13 +446,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if ("1".equals(infoPoint.getType())) {
             return;
         }
-        String topic;
-        String value;
         ParamDto paramDto = new ParamDto();
         BeanUtils.copyProperties(basicObjectParam, paramDto);
         paramDto.setEqId(basicObjectParam.getObjectId());
         paramDto.setCollectCode(basicObjectParam.getCollectorCode());
         paramDto.setParamId(Integer.valueOf(infoPoint.getGnh()));
+        String topic;
         if (delFlag) {
             topic = basicObjectParam.getProjectId() + Constant.IEPC_SYNC_DEL;
         } else {
@@ -465,7 +464,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             paramDto.setParamName(infoPoint.getCode());
             topic = basicObjectParam.getProjectId() + Constant.IEPC_SYNC_ADD;
         }
-        value = JSONObject.toJSONString(paramDto);
+        String value = JSONObject.toJSONString(paramDto);
         log.info("同步点位到边端数据为：{}", value);
         ListenableFuture<SendResult<String, String>> future = iepcKafkaTemplate.send(topic, value);
         future.addCallback(okResult -> log.info("同步点位到边端数据成功，offset:{} ", okResult.getRecordMetadata().offset()),
