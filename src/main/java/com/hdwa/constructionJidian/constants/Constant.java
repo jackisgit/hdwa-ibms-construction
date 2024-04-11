@@ -69,4 +69,5 @@ public class Constant {
     public static final String MAX_FLOOR = "maxFloor";
     public static final String SPACE = "space";
     public static final String FLOOR = "floor";
+    public static final String PROJECT = "project";
 }
