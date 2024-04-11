@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.hdwa.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -25,12 +26,18 @@ public class BigDataServiceImpl {
      */
     public void syncLedger() throws Exception {
         List<Map<String, Object>> data = spaceClientFeignHandler.getJdProjectList();
-        List<String> result = new ArrayList<>();
+        List<Future> list = new ArrayList<>();
         for (Map<String, Object> map : data) {
-            Future<String> integerFuture = mpObjectService.toBigData(map);
-            String integer = integerFuture.get();
-            result.add(integer);
+            Future<String> future = mpObjectService.toBigData(map);
+            list.add(future);
         }
-        log.info("同步台账到大数据完成,项目id列表为:{}", JSONObject.toJSONString(result));
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+        List<String> projectIds = new ArrayList<>();
+        for (Future<String> future : list) {
+            projectIds.add(future.get());
+        }
+        log.info("同步台账到大数据完成,项目id列表为:{}", JSONObject.toJSONString(projectIds));
     }
 }
