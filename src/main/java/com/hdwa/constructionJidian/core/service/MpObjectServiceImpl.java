@@ -398,7 +398,7 @@ public class MpObjectServiceImpl {
     public JsonResult listObjectByProjectId(String projectId) {
         JsonResult jsonResult = JsonResult.Success("成功!");
         List<Map<String, String>> list = new ArrayList<>();
-        //从中台查询楼座（建筑）、楼层、空间、设备
+        //从中台查询项目、楼座（建筑）、楼层、空间、设备
         getSpaceList(list, projectId);
         //从项目构建-机电查询系统
         buildSystem(list, projectId);
@@ -413,6 +413,17 @@ public class MpObjectServiceImpl {
      * @param projectId
      */
     public void getSpaceList(List<Map<String, String>> list, String projectId) {
+
+        //项目
+        List<Map<String, Object>> projectList;
+        try {
+            projectList = getObjectList(projectId, Constant.PROJECT, null, false);
+        } catch (CustomException e) {
+            log.error("数据异常", e);
+            return;
+        }
+        buildInfos(projectList, list);
+
         //建筑
         List<Map<String, Object>> buildingList;
         try {
