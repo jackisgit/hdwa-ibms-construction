@@ -51,6 +51,7 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
         try {
             map = spaceClientFeignHandler.getSpaceByJdId(params);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return null;
         }
         final Map<String, Object> infos = (Map<String, Object>) map.get(Constant.INFOS);

@@ -50,6 +50,7 @@ public class SpaceClientFeignHandler {
         final JsonPageResult jsonPageResult = spaceClient.getSpaceList(params);
         ResultHandler.jsonResult(jsonPageResult);
         List<Map<String, Object>> data = (List<Map<String, Object>>) jsonPageResult.getData();
+        log.info("调用中台接口:{},返回数量:{}", "spaceClient.getSpaceList", data.size());
         return data;
     }
 
@@ -75,6 +76,7 @@ public class SpaceClientFeignHandler {
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);
         ResultHandler.jsonResult(jsonPageResult);
         List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getData();
+        log.info("调用中台接口:{},返回数量:{}", "spaceClient.getSpacerRelationListByJdId", dataList.size());
         return dataList;
     }
 
@@ -92,6 +94,7 @@ public class SpaceClientFeignHandler {
         JsonResult jsonResult = spaceClient.getProjectListByOrgRangeId(map);
         ResultHandler.jsonResult(jsonResult);
         List<Map<String, Object>> list = (List<Map<String, Object>>) jsonResult.getData();
+        log.info("调用中台接口:{},返回数量:{}", "spaceClient.getProjectListByOrgRangeId", list.size());
         return list;
     }
 

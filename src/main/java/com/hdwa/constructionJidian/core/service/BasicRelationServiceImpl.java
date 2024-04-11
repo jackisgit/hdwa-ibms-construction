@@ -160,6 +160,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         try {
             dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return data;
         }
         data.addAll(object2RelationDetailVo(dataList));

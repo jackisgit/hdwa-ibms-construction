@@ -87,8 +87,8 @@ public class BasicObjectParamController extends BaseController<BasicObjectParam>
     }
 
     @RequestMapping({"/syncObjectParam"})
-    public JsonResult syncObjectParam(@RequestParam @NotBlank(message = "请选择项目") String projectId, String classCode) throws Exception {
-        basicObjectParamService.syncObjectParam(projectId, classCode);
+    public JsonResult syncObjectParam(@RequestParam @NotBlank(message = "请选择项目") String projectId, String objType, String classCode) throws Exception {
+        basicObjectParamService.syncObjectParam(projectId, objType, classCode);
         return JsonResult.Success("成功");
     }
 

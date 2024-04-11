@@ -24,7 +24,11 @@ public class EquipmentPushJobSync extends IJobHandler {
     public void execute() {
         final String uuid = UUID.randomUUID().toString();
         log.info("定时任务执行开始：设备台账数据" + uuid);
-        bigDataService.syncLedger();
+        try {
+            bigDataService.syncLedger();
+        } catch (Exception e) {
+            log.info("定时任务执行异常", e);
+        }
         log.info("定时任务执行结束：设备台账数据" + uuid);
     }
 }

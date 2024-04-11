@@ -101,6 +101,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             try {
                 mapList = spaceClientFeignHandler.getByIds(basicObjectParam.getObjectId());
             } catch (CustomException e) {
+                log.error("数据异常", e);
                 return null;
             }
             String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
@@ -371,10 +372,13 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      *
      * @param projectId
      */
-    public void syncObjectParam(String projectId, String classCode) {
+    public void syncObjectParam(String projectId, String objType, String classCode) {
         Map<String, String> params = new HashMap<>();
         params.put(Constant.JD_PROJECT_ID, projectId);
         params.put(Constant.TENANT_ID, tenantId);
+        if (StringUtils.isNotBlank(objType)) {
+            params.put(Constant.OBJ_TYPE, objType);
+        }
         if (StringUtils.isNotBlank(classCode)) {
             params.put(Constant.CLASS_CODE, classCode);
         }
@@ -382,6 +386,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
+            log.error("数据异常", e);
             return;
         }
         for (Map<String, Object> map : data) {
@@ -441,13 +446,12 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         if ("1".equals(infoPoint.getType())) {
             return;
         }
-        String topic;
-        String value;
         ParamDto paramDto = new ParamDto();
         BeanUtils.copyProperties(basicObjectParam, paramDto);
         paramDto.setEqId(basicObjectParam.getObjectId());
         paramDto.setCollectCode(basicObjectParam.getCollectorCode());
         paramDto.setParamId(Integer.valueOf(infoPoint.getGnh()));
+        String topic;
         if (delFlag) {
             topic = basicObjectParam.getProjectId() + Constant.IEPC_SYNC_DEL;
         } else {
@@ -460,7 +464,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
             paramDto.setParamName(infoPoint.getCode());
             topic = basicObjectParam.getProjectId() + Constant.IEPC_SYNC_ADD;
         }
-        value = JSONObject.toJSONString(paramDto);
+        String value = JSONObject.toJSONString(paramDto);
         log.info("同步点位到边端数据为：{}", value);
         ListenableFuture<SendResult<String, String>> future = iepcKafkaTemplate.send(topic, value);
         future.addCallback(okResult -> log.info("同步点位到边端数据成功，offset:{} ", okResult.getRecordMetadata().offset()),
