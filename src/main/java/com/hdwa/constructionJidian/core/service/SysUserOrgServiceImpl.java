@@ -48,28 +48,6 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
     @Resource
     private SysUserOrgServiceImpl sysUserOrgService;
 
-    public static void main(String[] args) {
-        //String str = "{\"code\":200,\"data\":[{\"updateTime\":\"2023-11-22 01:40:57\",\"createDepId\":\"\",\"tenantId\":\"1580760662337761282\",\"companyId\":\"0\",\"userId\":\"853470128\",\"fullName\":\"吴甲岳\",\"userNo\":\"wujiayue5\",\"pwd\":\"$2a$10$6PI.v709ssK3piKvwtMJV.Z8KWbDi/NhuUYZIUy3Ahm/1bk.xq2Y6\",\"entryTime\":\"2020-04-01 00:00:00\",\"quitTime\":\"2020-04-01 00:00:00\",\"userType\":\"\",\"from\":\"\",\"birthday\":\"1991-10-03 00:00:00\",\"sex\":\"male\",\"mobile\":\"****\",\"email\":\"****\",\"address\":\"\",\"urgent\":\"\",\"urgentMobile\":\"\",\"qq\":\"\",\"photo\":\"\",\"status\":\"1\",\"isUpdated\":\"NO\",\"admin\":0,\"sn\":0,\"unitId\":\"1905704116\",\"unitName\":\"珠海万达商业管理集团股份有限公司-南区公司-南宁城市公司-南宁万达茂-工程部\",\"canRoleId\":\"1717730419298758657\",\"canRoleName\":\"技术用户\",\"positionName\":\"慧云助理工程师\",\"orgName\":\"珠海万达商业管理集团股份有限公司-南区公司-南宁城市公司-南宁万达茂\",\"pkId\":\"853470128\"},{\"updateTime\":\"2023-11-22 01:40:57\",\"createDepId\":\"\",\"tenantId\":\"1580760662337761282\",\"companyId\":\"0\",\"userId\":\"412679806\",\"fullName\":\"韦建树\",\"userNo\":\"weijianshu\",\"pwd\":\"$2a$10$6PI.v709ssK3piKvwtMJV.Z8KWbDi/NhuUYZIUy3Ahm/1bk.xq2Y6\",\"entryTime\":\"2020-09-28 00:00:00\",\"quitTime\":\"2020-09-28 00:00:00\",\"userType\":\"\",\"from\":\"\",\"birthday\":\"1995-05-28 00:00:00\",\"sex\":\"male\",\"mobile\":\"****\",\"email\":\"****\",\"address\":\"\",\"urgent\":\"\",\"urgentMobile\":\"\",\"qq\":\"\",\"photo\":\"\",\"status\":\"1\",\"isUpdated\":\"NO\",\"admin\":0,\"sn\":0,\"unitId\":\"1905704116\",\"unitName\":\"珠海万达商业管理集团股份有限公司-南区公司-南宁城市公司-南宁万达茂-工程部\",\"canRoleId\":\"1717730419298758657\",\"canRoleName\":\"技术用户\",\"positionName\":\"慧云助理工程师\",\"orgName\":\"珠海万达商业管理集团股份有限公司-南区公司-南宁城市公司-南宁万达茂\",\"pkId\":\"412679806\"},{\"updateTime\":\"2023-11-22 01:40:57\",\"createDepId\":\"\",\"tenantId\":\"1580760662337761282\",\"companyId\":\"0\",\"userId\":\"362193158\",\"fullName\":\"卢成龙\",\"userNo\":\"luchenglong6\",\"pwd\":\"$2a$10$6PI.v709ssK3piKvwtMJV.Z8KWbDi/NhuUYZIUy3Ahm/1bk.xq2Y6\",\"entryTime\":\"2021-06-22 00:00:00\",\"quitTime\":\"2021-06-22 00:00:00\",\"userType\":\"\",\"from\":\"\",\"birthday\":\"1998-01-08 00:00:00\",\"sex\":\"male\",\"mobile\":\"****\",\"email\":\"****\",\"address\":\"\",\"urgent\":\"\",\"urgentMobile\":\"\",\"qq\":\"\",\"photo\":\"\",\"status\":\"1\",\"isUpdated\":\"NO\",\"admin\":0,\"sn\":0,\"unitId\":\"1905704116\",\"unitName\":\"珠海万达商业管理集团股份有限公司-南区公司-南宁城市公司-南宁万达茂-工程部\",\"canRoleId\":\"1717730419298758657\",\"canRoleName\":\"技术用户\",\"positionName\":\"慧云助理工程师\",\"orgName\":\"珠海万达商业管理集团股份有限公司-南区公司-南宁城市公司-南宁万达茂\",\"pkId\":\"362193158\"}],\"detailMsg\":\"\",\"message\":\"返回数据成功!\",\"show\":true,\"success\":true}";
-        //JsonPageResult jsonPageResult = JSONObject.parseObject(str, JsonPageResult.class);
-        //ResultHandler.jsonResult(jsonPageResult);
-        //List<Map<String, Object>> userList = (List<Map<String, Object>>) jsonPageResult.getData();
-        //Iterator<Map<String, Object>> it = userList.iterator();
-        //while (it.hasNext()) {
-        //    it.remove();
-        //    continue;
-        //}
-        List<Map<String, Object>> userList = new ArrayList<>();
-        //Map<String, Object> map = new HashMap<>();
-        //map.put("123", "aaaa");
-        //userList.add(map);
-        JsonPage jsonPage = CommonUtil.page(userList, 1, 10);
-        if (ObjectUtils.isNotEmpty(jsonPage) && !CollectionUtils.isEmpty(jsonPage.getData())) {
-            log.info("不为空");
-        } else {
-            log.info("为空");
-        }
-    }
-
     @Override
     public BaseDao<SysUserOrg> getRepository() {
         return sysUserOrgMapper;

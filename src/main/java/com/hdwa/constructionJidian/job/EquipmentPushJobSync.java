@@ -27,7 +27,7 @@ public class EquipmentPushJobSync extends IJobHandler {
         try {
             bigDataService.syncLedger();
         } catch (Exception e) {
-            log.info("定时任务执行异常", e);
+            log.error("定时任务执行异常", e);
         }
         log.info("定时任务执行结束：设备台账数据" + uuid);
     }
