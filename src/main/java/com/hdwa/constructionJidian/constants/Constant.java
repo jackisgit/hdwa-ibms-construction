@@ -70,4 +70,5 @@ public class Constant {
     public static final String SPACE = "space";
     public static final String FLOOR = "floor";
     public static final String PROJECT = "project";
+    public static final String BUILD_TO_DMP = "buildToDmp";
 }

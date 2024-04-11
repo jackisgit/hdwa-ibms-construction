@@ -413,37 +413,17 @@ public class MpObjectServiceImpl {
      * @param projectId
      */
     public void getSpaceList(List<Map<String, String>> list, String projectId) {
-
-        //项目
-        List<Map<String, Object>> projectList;
-        try {
-            projectList = getObjectList(projectId, Constant.PROJECT, null, false);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return;
+        List<String> objTypes = Arrays.asList(Constant.PROJECT, Constant.BUILDING, Constant.FLOOR, Constant.EQUIPMENT);
+        for (String objType : objTypes) {
+            List<Map<String, Object>> objList;
+            try {
+                objList = getObjectList(projectId, objType, null, false);
+            } catch (CustomException e) {
+                log.error("数据异常", e);
+                continue;
+            }
+            buildInfos(objList, list);
         }
-        buildInfos(projectList, list);
-
-        //建筑
-        List<Map<String, Object>> buildingList;
-        try {
-            buildingList = getObjectList(projectId, Constant.BUILDING, null, false);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return;
-        }
-        buildInfos(buildingList, list);
-
-        //楼层
-        List<Map<String, Object>> floorList;
-        try {
-            floorList = getObjectList(projectId, Constant.FLOOR, null, false);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return;
-        }
-        buildInfos(floorList, list);
-
         //空间
         List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         if (!CollectionUtils.isEmpty(constructionMappings)) {
@@ -459,18 +439,6 @@ public class MpObjectServiceImpl {
                 buildInfos(spaceList, list);
             }
         }
-
-        //设备
-        List<Map<String, Object>> equipmentList;
-        try {
-            equipmentList = getObjectList(projectId, Constant.EQUIPMENT, null, true);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return;
-        }
-        buildInfos(equipmentList, list);
-
-        return;
     }
 
     /**
