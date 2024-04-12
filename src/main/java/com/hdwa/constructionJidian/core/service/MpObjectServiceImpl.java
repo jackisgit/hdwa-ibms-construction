@@ -451,12 +451,13 @@ public class MpObjectServiceImpl {
         if (CollectionUtils.isEmpty(dataList)) {
             return;
         }
+        List<String> objTypes = Arrays.asList(Constant.PROJECT, Constant.BUILDING, Constant.FLOOR, Constant.EQUIPMENT);
         for (Map<String, Object> data : dataList) {
             String objType = String.valueOf(data.get(Constant.OBJ_TYPE));
             String classCode = String.valueOf(data.get(Constant.CLASS_CODE));
             String maxFloor = String.valueOf(data.get(Constant.TOTAL_FLOOR_NUM));
-            //如果对象类型为空间且classCode不为空，则根据对应关系表转换classCode
-            if (Constant.SPACE.equals(objType) && ObjectUtils.isNotEmpty(classCode)) {
+            //如果对象类型不为项目、建筑、楼层、设备为空间且对象编码不为空则要转换空间类型和空间编码
+            if (!objTypes.contains(objType) && ObjectUtils.isNotEmpty(classCode)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
                         new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
