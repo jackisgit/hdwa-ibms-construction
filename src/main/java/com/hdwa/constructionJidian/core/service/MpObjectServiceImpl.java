@@ -413,64 +413,34 @@ public class MpObjectServiceImpl {
      * @param projectId
      */
     public void getSpaceList(List<Map<String, String>> list, String projectId) {
-
-        //项目
-        List<Map<String, Object>> projectList;
-        try {
-            projectList = getObjectList(projectId, Constant.PROJECT, null, false);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return;
+        List<String> objTypes = Arrays.asList(Constant.PROJECT, Constant.BUILDING, Constant.FLOOR, Constant.EQUIPMENT);
+        for (String objType : objTypes) {
+            List<Map<String, Object>> objList;
+            try {
+                objList = getObjectList(projectId, objType, null, false);
+            } catch (CustomException e) {
+                log.error("数据异常", e);
+                continue;
+            }
+            buildInfos(objList, list);
         }
-        buildInfos(projectList, list);
-
-        //建筑
-        List<Map<String, Object>> buildingList;
-        try {
-            buildingList = getObjectList(projectId, Constant.BUILDING, null, false);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return;
-        }
-        buildInfos(buildingList, list);
-
-        //楼层
-        List<Map<String, Object>> floorList;
-        try {
-            floorList = getObjectList(projectId, Constant.FLOOR, null, false);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return;
-        }
-        buildInfos(floorList, list);
-
         //空间
+        String objType = "", classCode = "";
         List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         if (!CollectionUtils.isEmpty(constructionMappings)) {
             for (ConstructionMapping constructionMapping : constructionMappings) {
-                List<Map<String, Object>> spaceList;
-                try {
-                    spaceList = getObjectList(projectId, constructionMapping.getConstructionType(),
-                            constructionMapping.getConstructionClassCode(), true);
-                } catch (CustomException e) {
-                    log.error("数据异常", e);
-                    continue;
-                }
-                buildInfos(spaceList, list);
+                objType += constructionMapping.getConstructionType() + ",";
+                classCode += constructionMapping.getConstructionClassCode() + ",";
             }
         }
-
-        //设备
-        List<Map<String, Object>> equipmentList;
+        List<Map<String, Object>> spaceList;
         try {
-            equipmentList = getObjectList(projectId, Constant.EQUIPMENT, null, true);
+            spaceList = getObjectList(projectId, objType, classCode, true);
         } catch (CustomException e) {
             log.error("数据异常", e);
             return;
         }
-        buildInfos(equipmentList, list);
-
-        return;
+        buildInfos(spaceList, list);
     }
 
     /**
@@ -483,14 +453,16 @@ public class MpObjectServiceImpl {
         if (CollectionUtils.isEmpty(dataList)) {
             return;
         }
+        List<String> objTypes = Arrays.asList(Constant.PROJECT, Constant.BUILDING, Constant.FLOOR, Constant.EQUIPMENT);
         for (Map<String, Object> data : dataList) {
             String objType = String.valueOf(data.get(Constant.OBJ_TYPE));
             String classCode = String.valueOf(data.get(Constant.CLASS_CODE));
             String maxFloor = String.valueOf(data.get(Constant.TOTAL_FLOOR_NUM));
-            //如果对象类型为空间且classCode不为空，则根据对应关系表转换classCode
-            if (Constant.SPACE.equals(objType) && ObjectUtils.isNotEmpty(classCode)) {
+            //如果对象类型不为项目、建筑、楼层、设备为空间且对象编码不为空则要转换空间类型和空间编码
+            if (!objTypes.contains(objType) && ObjectUtils.isNotEmpty(classCode)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionType, objType)
+                                .eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
                     final ConstructionMapping constructionMapping = constructionMappingList.get(0);
                     objType = Constant.SPACE;

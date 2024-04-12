@@ -1,7 +1,7 @@
 package com.hdwa.constructionJidian.core.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.hdwa.constructionJidian.Exception.CustomException;
+import com.hdwa.constructionJidian.constants.Constant;
 import com.hdwa.constructionJidian.core.service.BigDataServiceImpl;
 import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
 import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
@@ -41,6 +41,11 @@ public class MpObjectController {
 
     @Resource(name = "iepcKafkaTemplate")
     private KafkaTemplate iepcKafkaTemplate;
+
+    @RequestMapping({"/test"})
+    public Object test() {
+        return "test";
+    }
 
     @GetMapping("exportExcel")
     public void exportExcel(@RequestParam @NotBlank(message = "请选择项目") String projectId, HttpServletResponse response) {
@@ -110,8 +115,8 @@ public class MpObjectController {
     @RequestMapping({"/syncDmp"})
     public JsonResult syncDmp(@RequestParam @NotBlank(message = "请选择项目") String projectId) {
         Map<String, String> map = new HashMap<>();
-        map.put("projectId", projectId);
-        iepcKafkaTemplate.send("buildToDmp", JSONObject.toJSONString(map));
+        map.put(Constant.PROJECT_ID, projectId);
+        iepcKafkaTemplate.send(Constant.BUILD_TO_DMP, JSONObject.toJSONString(map));
         return JsonResult.Success("成功");
     }
 
@@ -126,20 +131,5 @@ public class MpObjectController {
         log.info("手动任务执行结束：设备台账数据" + uuid);
     }
 
-    @RequestMapping({"/test"})
-    public void test() {
-        //try {
-        //    int i = 1 / 0;
-        //} catch (Exception e) {
-        //    throw new CustomException("234", e);
-        //}
-        try {
-            throw new CustomException("123");
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-        }
-
-
-    }
 }
 
