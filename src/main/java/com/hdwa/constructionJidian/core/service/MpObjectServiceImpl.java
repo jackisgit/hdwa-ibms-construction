@@ -461,7 +461,8 @@ public class MpObjectServiceImpl {
             //如果对象类型不为项目、建筑、楼层、设备为空间且对象编码不为空则要转换空间类型和空间编码
             if (!objTypes.contains(objType) && ObjectUtils.isNotEmpty(classCode)) {
                 List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionType, objType)
+                                .eq(ConstructionMapping::getConstructionClassCode, classCode));
                 if (!CollectionUtils.isEmpty(constructionMappingList)) {
                     final ConstructionMapping constructionMapping = constructionMappingList.get(0);
                     objType = Constant.SPACE;
