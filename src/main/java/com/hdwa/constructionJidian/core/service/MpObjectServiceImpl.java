@@ -425,20 +425,22 @@ public class MpObjectServiceImpl {
             buildInfos(objList, list);
         }
         //空间
+        String objType = "", classCode = "";
         List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         if (!CollectionUtils.isEmpty(constructionMappings)) {
             for (ConstructionMapping constructionMapping : constructionMappings) {
-                List<Map<String, Object>> spaceList;
-                try {
-                    spaceList = getObjectList(projectId, constructionMapping.getConstructionType(),
-                            constructionMapping.getConstructionClassCode(), true);
-                } catch (CustomException e) {
-                    log.error("数据异常", e);
-                    continue;
-                }
-                buildInfos(spaceList, list);
+                objType += constructionMapping.getConstructionType() + ",";
+                classCode += constructionMapping.getConstructionClassCode() + ",";
             }
         }
+        List<Map<String, Object>> spaceList;
+        try {
+            spaceList = getObjectList(projectId, objType, classCode, true);
+        } catch (CustomException e) {
+            log.error("数据异常", e);
+            return;
+        }
+        buildInfos(spaceList, list);
     }
 
     /**
