@@ -417,7 +417,11 @@ public class MpObjectServiceImpl {
         for (String objType : objTypes) {
             List<Map<String, Object>> objList;
             try {
-                objList = getObjectList(projectId, objType, null, true);
+                boolean belongSystem = false;
+                if (Constant.EQUIPMENT.equals(objType)) {
+                    belongSystem = true;
+                }
+                objList = getObjectList(projectId, objType, null, belongSystem);
             } catch (CustomException e) {
                 log.error("数据异常", e);
                 continue;
@@ -425,17 +429,22 @@ public class MpObjectServiceImpl {
             buildInfos(objList, list);
         }
         //空间
-        String objType = "", classCode = "";
+        StringBuilder objType = new StringBuilder();
+        StringBuilder classCode = new StringBuilder();
         List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         if (!CollectionUtils.isEmpty(constructionMappings)) {
             for (ConstructionMapping constructionMapping : constructionMappings) {
-                objType += constructionMapping.getConstructionType() + ",";
-                classCode += constructionMapping.getConstructionClassCode() + ",";
+                if (!objType.toString().contains(constructionMapping.getConstructionType())) {
+                    objType.append(constructionMapping.getConstructionType() + ",");
+                }
+                if (!classCode.toString().contains(constructionMapping.getConstructionClassCode())) {
+                    classCode.append(constructionMapping.getConstructionClassCode() + ",");
+                }
             }
         }
         List<Map<String, Object>> spaceList;
         try {
-            spaceList = getObjectList(projectId, objType, classCode, true);
+            spaceList = getObjectList(projectId, objType.toString(), classCode.toString(), true);
         } catch (CustomException e) {
             log.error("数据异常", e);
             return;
