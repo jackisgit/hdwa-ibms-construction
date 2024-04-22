@@ -417,7 +417,7 @@ public class MpObjectServiceImpl {
         for (String objType : objTypes) {
             List<Map<String, Object>> objList;
             try {
-                objList = getObjectList(projectId, objType, null, false);
+                objList = getObjectList(projectId, objType, null, true);
             } catch (CustomException e) {
                 log.error("数据异常", e);
                 continue;
