@@ -311,16 +311,16 @@ public class MpObjectServiceImpl {
             EquimentDTO equimentDTO = new EquimentDTO();
             int index = i + 1;
             equimentDTO.setIndex(index);
-            Object classCode = equipments.get(0).get(Constant.CLASS_CODE);
+            Object classCode = equipments.get(i).get(Constant.CLASS_CODE);
             List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
                     .eq(SystemEquipmentType::getClassCode, classCode).eq(SystemEquipmentType::getIfTree, 1)
             );
             equimentDTO.setType(CollectionUtils.isEmpty(systemEquipmentTypes) ? null : systemEquipmentTypes.get(0).getName());
-            Object localId = equipments.get(0).get(Constant.LOCAL_ID);
+            Object localId = equipments.get(i).get(Constant.LOCAL_ID);
             equimentDTO.setLocalId(localId);
-            Object localName = equipments.get(0).get(Constant.LOCAL_NAME);
+            Object localName = equipments.get(i).get(Constant.LOCAL_NAME);
             equimentDTO.setLocalName(localName);
-            Object id = equipments.get(0).get(Constant.ID);
+            Object id = equipments.get(i).get(Constant.ID);
             List<BasicRelation> basicRelations = basicRelationService.list(new LambdaQueryWrapper<BasicRelation>()
                     .eq(BasicRelation::getProjectId, projectId).eq(BasicRelation::getRelCode, RelationModelEnum.SY2EQ)
                     .eq(BasicRelation::getObjTo, id).eq(BasicRelation::getStatus, 0).select(BasicRelation::getObjFrom)
