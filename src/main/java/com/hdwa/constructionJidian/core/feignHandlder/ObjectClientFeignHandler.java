@@ -33,6 +33,7 @@ public class ObjectClientFeignHandler {
         param.put(Constant.OBJ_TYPE, objectType);
         param.put(Constant.CLASS_CODE, classCode);
         param.put(Constant.TRACING_POINT_STATUS, tracingPointStatus);
+        param.put(Constant.BELONG_SYSTEM, Constant.JIDIAN);
         log.info("调用中台接口:{},参数:{}", "objectClient.queryObjectNum", JSONObject.toJSONString(param));
         final JsonResult jsonResult = objectClient.queryObjectNum(param);
         log.info("调用中台接口:{},返回:{}", "objectClient.queryObjectNum", JSONObject.toJSONString(jsonResult));
