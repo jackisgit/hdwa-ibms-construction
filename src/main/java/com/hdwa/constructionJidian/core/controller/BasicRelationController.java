@@ -210,11 +210,11 @@ public class BasicRelationController extends BaseController<BasicRelation> {
         entity.setRelCode(ObjectUtils.isEmpty(relationModelEnum) ? entity.getRelCode() : relationModelEnum.getRelCode());
         try {
             //判断主对象是否有效
-            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjFrom(), false))) {
+            if (ObjectUtils.isEmpty(basicRelationService.buildObjectDto(entity.getObjFrom(), false))) {
                 return JsonResult.Fail("主对象不存在");
             }
             //判断从对象是否有效
-            if (ObjectUtils.isEmpty(mpObjectService.buildObjectDto(entity.getObjTo(), false))) {
+            if (ObjectUtils.isEmpty(basicRelationService.buildObjectDto(entity.getObjTo(), false))) {
                 return JsonResult.Fail("从对象不存在");
             }
             JsonResult jsonResult = basicRelationService.checkObjFromAndObjTo(entity);

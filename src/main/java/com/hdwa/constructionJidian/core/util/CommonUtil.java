@@ -1,7 +1,9 @@
 package com.hdwa.constructionJidian.core.util;
 
+import com.hdwa.constructionJidian.core.entity.ConstructionMapping;
 import com.redxun.common.base.entity.JsonPage;
 import org.apache.poi.ss.formula.functions.T;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -38,5 +40,27 @@ public class CommonUtil {
         JsonPage jsonPage = new JsonPage(
                 Long.valueOf(pageSize), Long.valueOf(pageNo), Long.valueOf(totalRecord), Long.valueOf(totalPage), pageList);
         return jsonPage;
+    }
+
+    /**
+     * 通过类型和编码从数据库中获取映射的名称
+     *
+     * @param constructionMappings
+     * @param constructionType
+     * @param constructionClassCode
+     * @return
+     */
+    public static ConstructionMapping getConstructionMapping(List<ConstructionMapping> constructionMappings,
+                                                      String constructionType, String constructionClassCode) {
+        if (CollectionUtils.isEmpty(constructionMappings)) {
+            return null;
+        }
+        for (ConstructionMapping constructionMapping : constructionMappings) {
+            if (constructionType.equalsIgnoreCase(constructionMapping.getConstructionType()) &&
+                    constructionClassCode.equalsIgnoreCase(constructionMapping.getConstructionClassCode())) {
+                return constructionMapping;
+            }
+        }
+        return null;
     }
 }

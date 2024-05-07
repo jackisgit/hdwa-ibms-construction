@@ -13,6 +13,7 @@ import com.hdwa.constructionJidian.core.dto.ParamDto;
 import com.hdwa.constructionJidian.core.entity.*;
 import com.hdwa.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.hdwa.constructionJidian.core.mapper.BasicObjectParamMapper;
+import com.hdwa.constructionJidian.core.util.CommonUtil;
 import com.hdwa.constructionJidian.core.util.FileUtil;
 import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.common.base.db.BaseDao;
@@ -208,6 +209,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * @param res
      */
     public void exportExcelByParam(QueryData queryData, String collectorCode, String code, String name, HttpServletResponse res) {
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         final String objTypeParam = queryData.getParams().get(Constant.OBJ_TYPE);
         final String classCodeParam = queryData.getParams().get(Constant.CLASS_CODE);
         String projectIdParam = null;
@@ -230,12 +232,10 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 List<Map<String, Object>> list = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
                 for (Map<String, Object> obj : list) {
                     String classCode = String.valueOf(obj.get(Constant.CLASS_CODE));
-                    if (StringUtils.isNotBlank(classCode)) {
-                        List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
-                                new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
-                        if (!CollectionUtils.isEmpty(constructionMappingList)) {
-                            classCode = constructionMappingList.get(0).getClassCode();
-                        }
+                    String objType = String.valueOf(obj.get(Constant.OBJ_TYPE));
+                    if (!StringUtils.isEmpty(classCode) && !Constant.EQUIPMENT.equals(objType)) {
+                        ConstructionMapping constructionMapping = CommonUtil.getConstructionMapping(constructionMappings, objType, classCode);
+                        classCode = ObjectUtils.isEmpty(constructionMapping) ? null : constructionMapping.getClassCode();
                     }
                     buildData(data, classCode, String.valueOf(obj.get(Constant.JD_PROJECT_ID)), code, name, String.valueOf(obj.get("id")),
                             String.valueOf(obj.get(Constant.LOCAL_NAME)), collectorCode);
