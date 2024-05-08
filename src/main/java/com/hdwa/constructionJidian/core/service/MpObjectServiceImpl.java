@@ -315,8 +315,8 @@ public class MpObjectServiceImpl {
             return null;
         }
         for (ConstructionMapping constructionMapping : constructionMappings) {
-            if (constructionType.equals(constructionMapping.getConstructionType()) &&
-                    constructionClassCode.equals(constructionMapping.getConstructionClassCode())) {
+            if (constructionType.equalsIgnoreCase(constructionMapping.getConstructionType()) &&
+                    constructionClassCode.equalsIgnoreCase(constructionMapping.getConstructionClassCode())) {
                 return constructionMapping;
             }
         }
