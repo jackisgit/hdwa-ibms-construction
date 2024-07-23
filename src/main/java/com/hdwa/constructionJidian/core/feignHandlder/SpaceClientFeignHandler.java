@@ -71,6 +71,14 @@ public class SpaceClientFeignHandler {
         return jsonPageResult;
     }
 
+    public JsonPageResult getSpaceRelationListByJdIdPageNoCount(QueryData queryData) {
+        log.info("调用中台接口:{},参数:{}", "spaceClient.getSpaceRelationListByJdIdPageNoCount", JSONObject.toJSONString(queryData));
+        JsonPageResult jsonPageResult = spaceClient.getSpaceRelationListByJdIdPageNoCount(queryData);
+        log.info("调用中台接口:{}返回:{}", "spaceClient.getSpaceRelationListByJdIdPageNoCount", JSONObject.toJSONString(jsonPageResult));
+        ResultHandler.jsonPageResult(jsonPageResult);
+        return jsonPageResult;
+    }
+
     public List<Map<String, Object>> getSpacerRelationListByJdId(Map<String, String> map) {
         log.info("调用中台接口:{},参数:{}", "spaceClient.getSpacerRelationListByJdId", JSONObject.toJSONString(map));
         final JsonPageResult jsonPageResult = spaceClient.getSpacerRelationListByJdId(map);

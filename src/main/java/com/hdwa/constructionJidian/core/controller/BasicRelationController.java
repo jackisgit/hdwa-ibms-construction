@@ -376,9 +376,46 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             BeanUtils.copyProperties(basicRelation, relationDto);
             data.add(relationDto);
         }
-        Map<String, String> map = new HashMap<>();
+
+        QueryData queryDataMp = new QueryData();
+        queryDataMp.setPageNo(1);
+        queryDataMp.setPageSize(500);
+        Map<String, String> map = new HashMap<>(16);
         map.put(Constant.JD_PROJECT_ID, projectId);
-        List<Map<String, Object>> dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
+        queryDataMp.setParams(map);
+
+        JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPageNoCount(queryDataMp);
+        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
+        //循环查询分页接口
+        while (dataList.size() > 0) {
+            for (Map<String, Object> relation : dataList) {
+                RelationDto relationDto = new RelationDto();
+                relationDto.setId(String.valueOf(relation.get(Constant.ID)));
+                String type = String.valueOf(relation.get(Constant.TYPE));
+                if (!CollectionUtils.isEmpty(constructionMappings)) {
+                    for (ConstructionMapping constructionMapping : constructionMappings) {
+                        if (type.contains(constructionMapping.getConstructionType())) {
+                            type = type.replace(constructionMapping.getConstructionType(), constructionMapping.getType());
+                        }
+                    }
+                }
+                relationDto.setRelCode(type);
+                relationDto.setObjFrom(String.valueOf(relation.get(Constant.OBJ_FROM)));
+                relationDto.setObjTo(String.valueOf(relation.get(Constant.OBJ_TO)));
+                relationDto.setProjectId(String.valueOf(relation.get(Constant.PROJECT_ID)));
+                data.add(relationDto);
+            }
+
+            queryDataMp.setPageNo(queryDataMp.getPageNo() + 1);
+            queryDataMp.setParams(map);
+            jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPageNoCount(queryDataMp);
+            dataList = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
+        }
+
+
+        /*List<Map<String, Object>> dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
         final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (Map<String, Object> relation : dataList) {
             RelationDto relationDto = new RelationDto();
@@ -396,7 +433,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             relationDto.setObjTo(String.valueOf(relation.get(Constant.OBJ_TO)));
             relationDto.setProjectId(String.valueOf(relation.get(Constant.PROJECT_ID)));
             data.add(relationDto);
-        }
+        }*/
         return JsonResult.Success().setData(data);
     }
 
