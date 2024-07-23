@@ -288,7 +288,7 @@ public class MpObjectServiceImpl {
             String constructionObjType = String.valueOf(spaces.get(i).get(Constant.OBJ_TYPE));
             String constructionClassCode = String.valueOf(spaces.get(i).get(Constant.CLASS_CODE));
             spaceDTO.setLocalName(localName);
-            ConstructionMapping constructionMapping = CommonUtil.getConstructionMapping(constructionMappings, constructionObjType, constructionClassCode);
+            ConstructionMapping constructionMapping = getConstructionMapping(constructionMappings, constructionObjType, constructionClassCode);
             spaceDTO.setType(ObjectUtils.isNotEmpty(constructionMapping) ? constructionMapping.getName() : null);
             list.add(spaceDTO);
         }
@@ -300,6 +300,27 @@ public class MpObjectServiceImpl {
         map.put(Constant.ENTITY, SpaceDTO.class);
         map.put(Constant.DATA, list);
         return map;
+    }
+
+    /**
+     * 通过类型和编码从数据库中获取映射的名称
+     *
+     * @param constructionMappings
+     * @param constructionType
+     * @param constructionClassCode
+     * @return
+     */
+    private ConstructionMapping getConstructionMapping(List<ConstructionMapping> constructionMappings, String constructionType, String constructionClassCode) {
+        if (CollectionUtils.isEmpty(constructionMappings)) {
+            return null;
+        }
+        for (ConstructionMapping constructionMapping : constructionMappings) {
+            if (constructionType.equalsIgnoreCase(constructionMapping.getConstructionType()) &&
+                    constructionClassCode.equalsIgnoreCase(constructionMapping.getConstructionClassCode())) {
+                return constructionMapping;
+            }
+        }
+        return null;
     }
 
     /**
@@ -424,7 +445,6 @@ public class MpObjectServiceImpl {
      */
     public void getSpaceList(List<Map<String, String>> list, String projectId) {
         List<String> objTypes = Arrays.asList(Constant.PROJECT, Constant.BUILDING, Constant.FLOOR, Constant.EQUIPMENT);
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (String objType : objTypes) {
             List<Map<String, Object>> objList;
             try {
@@ -437,11 +457,12 @@ public class MpObjectServiceImpl {
                 log.error("数据异常", e);
                 continue;
             }
-            buildInfos(objList, constructionMappings, list);
+            buildInfos(objList, list);
         }
         //空间
         StringBuilder objType = new StringBuilder();
         StringBuilder classCode = new StringBuilder();
+        List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         if (!CollectionUtils.isEmpty(constructionMappings)) {
             for (ConstructionMapping constructionMapping : constructionMappings) {
                 if (!objType.toString().contains(constructionMapping.getConstructionType())) {
@@ -459,7 +480,7 @@ public class MpObjectServiceImpl {
             log.error("数据异常", e);
             return;
         }
-        buildInfos(spaceList, constructionMappings, list);
+        buildInfos(spaceList, list);
     }
 
     /**
@@ -468,7 +489,7 @@ public class MpObjectServiceImpl {
      * @param dataList
      * @param list
      */
-    private void buildInfos(List<Map<String, Object>> dataList, List<ConstructionMapping> constructionMappings, List<Map<String, String>> list) {
+    private void buildInfos(List<Map<String, Object>> dataList, List<Map<String, String>> list) {
         if (CollectionUtils.isEmpty(dataList)) {
             return;
         }
@@ -479,8 +500,11 @@ public class MpObjectServiceImpl {
             String maxFloor = String.valueOf(data.get(Constant.TOTAL_FLOOR_NUM));
             //如果对象类型不为项目、建筑、楼层、设备为空间且对象编码不为空则要转换空间类型和空间编码
             if (!objTypes.contains(objType) && ObjectUtils.isNotEmpty(classCode)) {
-                ConstructionMapping constructionMapping = CommonUtil.getConstructionMapping(constructionMappings, objType, classCode);
-                if (ObjectUtils.isNotEmpty(constructionMapping)) {
+                List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionType, objType)
+                                .eq(ConstructionMapping::getConstructionClassCode, classCode));
+                if (!CollectionUtils.isEmpty(constructionMappingList)) {
+                    final ConstructionMapping constructionMapping = constructionMappingList.get(0);
                     objType = Constant.SPACE;
                     classCode = constructionMapping.getClassCode();
                 }
@@ -572,9 +596,8 @@ public class MpObjectServiceImpl {
         }
         List<Map<String, Object>> data = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
         List<ObjectInfoPointListVo> list = new ArrayList<>();
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (Map<String, Object> map : data) {
-            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(map, constructionMappings, true);
+            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(map, true);
             if (!ObjectUtils.isEmpty(objectInfoPointListVo)) {
                 list.add(objectInfoPointListVo);
             }
@@ -615,7 +638,6 @@ public class MpObjectServiceImpl {
             return jsonPageResult;
         }
         List<ObjectInfoPointVo> list = new ArrayList<>();
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (Map<String, Object> map : data) {
             final String objectId = String.valueOf(map.get(Constant.ID));
             final String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
@@ -630,10 +652,11 @@ public class MpObjectServiceImpl {
             final String floorName = infos.get(Constant.FLOOR_NAME);
             String className = null;
             if (!Constant.EQUIPMENT.equals(objType)) {
-                ConstructionMapping constructionMapping = CommonUtil.getConstructionMapping(constructionMappings, objType, classCode);
-                if (ObjectUtils.isNotEmpty(constructionMapping)) {
-                    classCode = constructionMapping.getClassCode();
-                    className = constructionMapping.getName();
+                List<ConstructionMapping> constructionMappingList = constructionMappingService.list(
+                        new LambdaQueryWrapper<ConstructionMapping>().eq(ConstructionMapping::getConstructionClassCode, classCode));
+                if (!CollectionUtils.isEmpty(constructionMappingList)) {
+                    classCode = constructionMappingList.get(0).getClassCode();
+                    className = constructionMappingList.get(0).getName();
                 }
             } else {
                 List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>()
@@ -689,9 +712,8 @@ public class MpObjectServiceImpl {
             return null;
         }
         List<ObjectInfoPointListVo> list = new ArrayList<>();
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (Map<String, Object> obj : mapList) {
-            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj, constructionMappings, false);
+            ObjectInfoPointListVo objectInfoPointListVo = buildObjectListVo(obj, false);
             if (!ObjectUtils.isEmpty(objectInfoPointListVo)) {
                 list.add(objectInfoPointListVo);
             }
@@ -700,12 +722,72 @@ public class MpObjectServiceImpl {
     }
 
     /**
+     * 构建buildObjectDto
+     * 如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
+     *
+     * @param objectId 对象id
+     * @param flag     是否构建完成参数
+     * @return
+     */
+    public ObjectDto buildObjectDto(String objectId, boolean flag) {
+        String objType = null;
+        ObjectDto objectDto;
+        if (objectId.contains(Constant.SY)) {
+            final BasicSystem basicSystem = basicSystemService.getById(objectId);
+            if (ObjectUtils.isEmpty(basicSystem)) {
+                return null;
+            }
+            objectDto = new ObjectDto();
+            if (!flag) {
+                return objectDto;
+            }
+            objectDto.setLocalName(basicSystem.getLocalName());
+            String classCode = basicSystem.getClassCode();
+            final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
+            objType = CollectionUtils.isEmpty(systemEquipmentTypes) ? classCode : systemEquipmentTypes.get(0).getName();
+        } else {
+            objectDto = new ObjectDto();
+            if (!flag) {
+                return objectDto;
+            }
+            List<Map<String, Object>> mapList;
+            try {
+                mapList = spaceClientFeignHandler.getByIds(objectId);
+            } catch (CustomException e) {
+                log.error("数据异常", e);
+                return null;
+            }
+            objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
+            if (objectId.toUpperCase().contains(Constant.EQ.toUpperCase())) {
+                String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
+                final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
+                objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
+            } else if (objectId.toUpperCase().contains(Constant.SP.toUpperCase())) {
+                String constructionClassCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
+                String constructionObjType = String.valueOf(mapList.get(0).get(Constant.OBJ_TYPE));
+                final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                        .eq(ConstructionMapping::getConstructionType, constructionObjType)
+                        .eq(ConstructionMapping::getConstructionClassCode, constructionClassCode));
+                objType = CollectionUtils.isEmpty(constructionMappings) ? null : constructionMappings.get(0).getName();
+            } else if (objectId.toUpperCase().contains(Constant.FL.toUpperCase())) {
+                objType = "楼层";
+            } else if (objectId.toUpperCase().contains(Constant.BD.toUpperCase())) {
+                objType = "建筑";
+            } else if (objectId.toUpperCase().contains(Constant.PJ.toUpperCase())) {
+                objType = "项目";
+            }
+        }
+        objectDto.setObjType(objType);
+        return objectDto;
+    }
+
+    /**
      * 组装对象视图实体
      *
      * @param map
      * @return
      */
-    private ObjectInfoPointListVo buildObjectListVo(Map<String, Object> map, List<ConstructionMapping> constructionMappings, boolean flag) {
+    private ObjectInfoPointListVo buildObjectListVo(Map<String, Object> map, boolean flag) {
         ObjectInfoPointListVo objectInfoPointListVo = new ObjectInfoPointListVo();
         //主对象
         String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
@@ -726,15 +808,17 @@ public class MpObjectServiceImpl {
         objectInfoPointListVo.setBuildingName(infos.get(Constant.BUILDING_NAME));
         objectInfoPointListVo.setFloorName(infos.get(Constant.FLOOR_NAME));
         if (!StringUtils.isEmpty(classCode) && !Constant.EQUIPMENT.equals(objType)) {
-            ConstructionMapping constructionMapping = CommonUtil.getConstructionMapping(constructionMappings, objType, classCode);
-            if (ObjectUtils.isEmpty(constructionMapping)) {
+            List<ConstructionMapping> constructionMappingList = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                    .eq(ConstructionMapping::getConstructionType, objType)
+                    .eq(ConstructionMapping::getConstructionClassCode, classCode));
+            if (CollectionUtils.isEmpty(constructionMappingList)) {
                 List<SystemEquipmentType> list = systemEquipmentTypeService.list(new LambdaQueryWrapper<SystemEquipmentType>().eq(SystemEquipmentType::getClassCode, classCode));
                 if (!CollectionUtils.isEmpty(list)) {
                     objectInfoPointListVo.setClassName(list.get(0).getName());
                 }
             } else {
-                objectInfoPointListVo.setClassCode(constructionMapping.getClassCode());
-                objectInfoPointListVo.setClassName(constructionMapping.getName());
+                objectInfoPointListVo.setClassCode(constructionMappingList.get(0).getClassCode());
+                objectInfoPointListVo.setClassName(constructionMappingList.get(0).getName());
             }
         }
         if (Constant.EQUIPMENT.equals(objType)) {
