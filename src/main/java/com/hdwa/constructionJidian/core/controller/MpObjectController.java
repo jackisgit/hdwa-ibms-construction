@@ -3,7 +3,6 @@ package com.hdwa.constructionJidian.core.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.hdwa.constructionJidian.constants.Constant;
 import com.hdwa.constructionJidian.core.service.BigDataServiceImpl;
-import com.hdwa.constructionJidian.core.service.ConstructionMappingServiceImpl;
 import com.hdwa.constructionJidian.core.service.MpObjectServiceImpl;
 import com.hdwa.constructionJidian.core.vo.ObjectInfoPointListVo;
 import com.redxun.common.annotation.ClassDefine;

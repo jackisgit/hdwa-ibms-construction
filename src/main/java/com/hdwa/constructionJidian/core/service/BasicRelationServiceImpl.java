@@ -9,14 +9,11 @@ import com.hdwa.constructionJidian.constants.RelationModelEnum;
 import com.hdwa.constructionJidian.core.dto.ObjectDto;
 import com.hdwa.constructionJidian.core.dto.SystemDto;
 import com.hdwa.constructionJidian.core.entity.BasicRelation;
-import com.hdwa.constructionJidian.core.entity.BasicSystem;
 import com.hdwa.constructionJidian.core.entity.ConstructionMapping;
-import com.hdwa.constructionJidian.core.entity.SystemEquipmentType;
 import com.hdwa.constructionJidian.core.feignHandlder.EquipmentClientHandler;
 import com.hdwa.constructionJidian.core.feignHandlder.SpaceClientFeignHandler;
 import com.hdwa.constructionJidian.core.feignHandlder.SpaceInfoClientHandler;
 import com.hdwa.constructionJidian.core.mapper.BasicRelationMapper;
-import com.hdwa.constructionJidian.core.util.CommonUtil;
 import com.hdwa.constructionJidian.core.util.FileUtil;
 import com.hdwa.constructionJidian.core.vo.RelationCountVo;
 import com.hdwa.constructionJidian.core.vo.RelationDetailVo;
@@ -62,10 +59,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     SpaceInfoClientHandler spaceInfoClientHandler;
     @Resource
     EquipmentClientHandler equipmentClientHandler;
-    @Resource
-    BasicSystemServiceImpl basicSystemService;
-    @Resource
-    SystemEquipmentTypeServiceImpl systemEquipmentTypeService;
     @Resource
     private BasicRelationMapper basicRelationMapper;
     @Resource
@@ -245,16 +238,27 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             return null;
         }
         List<RelationDetailVo> data = new ArrayList<>();
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
         for (Map<String, Object> map : list) {
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
             if (ObjectUtils.isNotEmpty(map.get(Constant.TYPE))) {
                 String relCode = String.valueOf(map.get(Constant.TYPE));
                 String[] splitRelCode = relCode.split("2");
+                Set<String> oneSet = new HashSet<>();
+                Set<String> twoSet = new HashSet<>();
                 if (splitRelCode.length == 2) {
-                    String one =buildTypeSet(splitRelCode[0], constructionMappings);
-                    String two = buildTypeSet(splitRelCode[1], constructionMappings);
-                    relCode = one + "2" + two;
+                    buildTypeSet(splitRelCode[0], oneSet);
+                    buildTypeSet(splitRelCode[1], twoSet);
+                    Iterator<String> oneIterator = oneSet.iterator();
+                    Iterator<String> twoIterator = twoSet.iterator();
+                    String newRelCode = "";
+                    while (oneIterator.hasNext()) {
+                        String one = oneIterator.next();
+                        while (twoIterator.hasNext()) {
+                            String two = twoIterator.next();
+                            newRelCode += one + "2" + two + ",";
+                        }
+                    }
+                    relCode = newRelCode.substring(0, newRelCode.length() - 1);
                 }
                 basicRelation.setRelCode(relCode);
             }
@@ -281,12 +285,12 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             toType = relationModelEnum.getObjToType();
             basicRelation.setRelCode(relationModelEnum.getRelName());
         }
-        ObjectDto objFromDto = buildObjectDto(objFrom, true);
+        ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom, true);
         if (ObjectUtils.isNotEmpty(objFromDto)) {
             fromName = objFromDto.getLocalName();
             fromType = objFromDto.getObjType();
         }
-        ObjectDto objToDto = buildObjectDto(objTo, true);
+        ObjectDto objToDto = mpObjectService.buildObjectDto(objTo, true);
         if (ObjectUtils.isNotEmpty(objToDto)) {
             toName = objToDto.getLocalName();
             toType = objToDto.getObjType();
@@ -295,6 +299,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
         return relationDetailVo;
     }
+
 
     /**
      * 根据对象id获取系统
@@ -334,89 +339,23 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     }
 
     /**
-     * 构建buildObjectDto
-     * 如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
-     *
-     * @param objectId 对象id
-     * @param flag     是否构建完成参数
-     * @return
-     */
-    public ObjectDto buildObjectDto(String objectId, boolean flag) {
-        String objType = null;
-        ObjectDto objectDto;
-        if (objectId.contains(Constant.SY)) {
-            final BasicSystem basicSystem = basicSystemService.getById(objectId);
-            if (ObjectUtils.isEmpty(basicSystem)) {
-                return null;
-            }
-            objectDto = new ObjectDto();
-            if (!flag) {
-                return objectDto;
-            }
-            objectDto.setLocalName(basicSystem.getLocalName());
-            String classCode = basicSystem.getClassCode();
-            final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
-            objType = CollectionUtils.isEmpty(systemEquipmentTypes) ? classCode : systemEquipmentTypes.get(0).getName();
-        } else {
-            objectDto = new ObjectDto();
-            if (!flag) {
-                return objectDto;
-            }
-            List<Map<String, Object>> mapList;
-            try {
-                mapList = spaceClientFeignHandler.getByIds(objectId);
-            } catch (CustomException e) {
-                log.error("数据异常", e);
-                return null;
-            }
-            objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
-            if (objectId.toUpperCase().contains(Constant.EQ.toUpperCase())) {
-                String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
-                final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
-                objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
-            } else if (objectId.toUpperCase().contains(Constant.SP.toUpperCase())) {
-                String constructionClassCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
-                String constructionObjType = String.valueOf(mapList.get(0).get(Constant.OBJ_TYPE));
-                List<ConstructionMapping> constructionMappings = constructionMappingService.list();
-                ConstructionMapping constructionMapping = CommonUtil.getConstructionMapping(constructionMappings, constructionObjType, constructionClassCode);
-                objType = ObjectUtils.isEmpty(constructionMapping) ? null : constructionMapping.getName();
-            } else if (objectId.toUpperCase().contains(Constant.FL.toUpperCase())) {
-                objType = "楼层";
-            } else if (objectId.toUpperCase().contains(Constant.BD.toUpperCase())) {
-                objType = "建筑";
-            } else if (objectId.toUpperCase().contains(Constant.PJ.toUpperCase())) {
-                objType = "项目";
-            }
-        }
-        objectDto.setObjType(objType);
-        return objectDto;
-    }
-
-
-    /**
      * 构建TypeSet
      *
      * @param relCode
-     * @param constructionMappings
+     * @param constructionTypeSet
      * @return
      */
-    private String buildTypeSet(String relCode, List<ConstructionMapping> constructionMappings) {
-        //if (CollectionUtils.isEmpty(constructionMappings)) {
-        //    return return constructionType;
-        //}
-        //for (ConstructionMapping constructionMapping : constructionMappings) {
-        //    if (relCode.equalsIgnoreCase(constructionMapping.getConstructionType())) {
-        //        constructionTypeSet.add(constructionMapping.getType());
-        // return return constructionType;
-        //    }
-        //}
-        final List<ConstructionMapping> constructionMappings1 = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+    private void buildTypeSet(String relCode, Set<String> constructionTypeSet) {
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
                 .select(ConstructionMapping::getType).eq(ConstructionMapping::getConstructionType, relCode));
-        if (!CollectionUtils.isEmpty(constructionMappings1)) {
-            relCode = constructionMappings1.get(0).getType();
-
+        if (!CollectionUtils.isEmpty(constructionMappings)) {
+            final List<String> types = constructionMappings.stream().distinct().map(ConstructionMapping::getType).collect(Collectors.toList());
+            for (String type : types) {
+                constructionTypeSet.add(type);
+            }
+        } else {
+            constructionTypeSet.add(relCode);
         }
-        return relCode;
     }
 
     /**
