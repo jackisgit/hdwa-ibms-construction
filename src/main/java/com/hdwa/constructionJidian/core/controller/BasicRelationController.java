@@ -377,19 +377,22 @@ public class BasicRelationController extends BaseController<BasicRelation> {
             data.add(relationDto);
         }
 
+        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
+        //循环查询分页接口
+        int setPageNo = 500;
         QueryData queryDataMp = new QueryData();
-        queryDataMp.setPageNo(1);
-        queryDataMp.setPageSize(500);
+        queryDataMp.setPageNo(0);
+        queryDataMp.setPageSize(setPageNo);
         Map<String, String> map = new HashMap<>(16);
         map.put(Constant.JD_PROJECT_ID, projectId);
         queryDataMp.setParams(map);
+        List<Map<String, Object>> dataList;
+        do {
+            queryDataMp.setPageNo(queryDataMp.getPageNo() + 1);
+            queryDataMp.setParams(map);
+            JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPageNoCount(queryDataMp);
+            dataList = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
 
-        JsonPageResult jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPageNoCount(queryDataMp);
-        List<Map<String, Object>> dataList = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-
-        final List<ConstructionMapping> constructionMappings = constructionMappingService.list();
-        //循环查询分页接口
-        while (dataList.size() > 0) {
             for (Map<String, Object> relation : dataList) {
                 RelationDto relationDto = new RelationDto();
                 relationDto.setId(String.valueOf(relation.get(Constant.ID)));
@@ -407,12 +410,7 @@ public class BasicRelationController extends BaseController<BasicRelation> {
                 relationDto.setProjectId(String.valueOf(relation.get(Constant.PROJECT_ID)));
                 data.add(relationDto);
             }
-
-            queryDataMp.setPageNo(queryDataMp.getPageNo() + 1);
-            queryDataMp.setParams(map);
-            jsonPageResult = spaceClientFeignHandler.getSpaceRelationListByJdIdPageNoCount(queryDataMp);
-            dataList = (List<Map<String, Object>>) jsonPageResult.getResult().getData();
-        }
+        } while (dataList.size() == setPageNo);
 
 
         /*List<Map<String, Object>> dataList = spaceClientFeignHandler.getSpacerRelationListByJdId(map);
