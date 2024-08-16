@@ -57,6 +57,9 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
             params.put(Constant.JD_PROJECT_ID, projectId);
             try {
                 redisData = spaceClientFeignHandler.getSpaceByJdId(params);
+                if (redisData != null && redisData.get(Constant.INFOS) != null) {
+                    redisTemplate.opsForValue().set(projectId + "_" + Constant.CLIMATE_ZONE, redisData, 12, TimeUnit.HOURS);
+                }
             } catch (CustomException e) {
                 log.error("查询中台数据异常", e);
                 return null;
@@ -67,7 +70,6 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
             log.error("info属性数据为空");
             return null;
         }
-        redisTemplate.opsForValue().set(projectId + "_" + Constant.CLIMATE_ZONE, redisData, 12, TimeUnit.HOURS);
         String climateZone = String.valueOf(infos.get(Constant.CLIMATE_ZONE));
 
         //查询气候带数据
