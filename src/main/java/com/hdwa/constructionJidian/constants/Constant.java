@@ -41,6 +41,7 @@ public class Constant {
     public static final String EQUIPMENT_UNIQUE_NO_DAY_1 = "equipment_uniqueNo_day1";
     public static final String CLASS_NAME = "className";
     public static final String CLIMATE_ZONE = "climateZone";
+    public static final String SEASON = "season";
     /**
      * 返回给数据中心的前缀
      */

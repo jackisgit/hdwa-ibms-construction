@@ -10,12 +10,14 @@ import com.redxun.common.base.db.BaseDao;
 import com.redxun.common.base.db.BaseService;
 import com.redxun.common.service.impl.SuperServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * [季节设定]业务服务类
@@ -32,6 +34,10 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
     @Resource
     private SpaceClientFeignHandler spaceClientFeignHandler;
 
+    @Resource
+    private RedisTemplate<String, Object> redisTemplate;
+
+
     @Override
     public BaseDao<Season> getRepository() {
         return seasonMapper;
@@ -45,23 +51,32 @@ public class SeasonServiceImpl extends SuperServiceImpl<SeasonMapper, Season> im
      * @return
      */
     public List<Season> getByProjectId(String projectId) {
-        Map<String, String> params = new HashMap<>();
-        params.put(Constant.JD_PROJECT_ID, projectId);
-        Map<String, Object> map;
-        try {
-            map = spaceClientFeignHandler.getSpaceByJdId(params);
-        } catch (CustomException e) {
-            log.error("数据异常", e);
-            return null;
+        Map<String, Object> redisData = (Map<String, Object>) redisTemplate.opsForValue().get(projectId + "_" + Constant.CLIMATE_ZONE);
+        if (redisData == null) {
+            Map<String, String> params = new HashMap<>(16);
+            params.put(Constant.JD_PROJECT_ID, projectId);
+            try {
+                redisData = spaceClientFeignHandler.getSpaceByJdId(params);
+            } catch (CustomException e) {
+                log.error("查询中台数据异常", e);
+                return null;
+            }
         }
-        final Map<String, Object> infos = (Map<String, Object>) map.get(Constant.INFOS);
+        Map<String, Object> infos = (Map<String, Object>) redisData.get(Constant.INFOS);
         if (infos.isEmpty()) {
-            log.error("info为空");
+            log.error("info属性数据为空");
             return null;
         }
+        redisTemplate.opsForValue().set(projectId + "_" + Constant.CLIMATE_ZONE, redisData, 12, TimeUnit.HOURS);
         String climateZone = String.valueOf(infos.get(Constant.CLIMATE_ZONE));
-        final List<Season> list = list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
-        return list;
+
+        //查询气候带数据
+        List<Season> redisSeason = (List<Season>) redisTemplate.opsForValue().get(projectId + "_" + Constant.SEASON);
+        if (redisSeason == null) {
+            redisSeason = list(new LambdaQueryWrapper<Season>().eq(Season::getValue, climateZone));
+            redisTemplate.opsForValue().set(projectId + "_" + Constant.SEASON, redisSeason, 12, TimeUnit.HOURS);
+        }
+        return redisSeason;
     }
 
 }
