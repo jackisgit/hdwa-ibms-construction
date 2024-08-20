@@ -82,7 +82,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
      * @return
      */
     @RequestMapping("/getProjectsByUserId")
-    public JsonResult getProjectsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId, String tenantId) {
+    public JsonResult getProjectsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId, @RequestParam String tenantId) {
         List<Map<String, Object>> list = new ArrayList<>();
         List<SysUserProject> sysUserProjects = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
@@ -117,7 +117,6 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
                     list.addAll(data);
                 } catch (CustomException e) {
                     log.error("数据异常", e);
-                    return;
                 }
             });
         }

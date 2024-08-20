@@ -91,7 +91,7 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
      * @return
      */
     @PostMapping("/updateAll")
-    public JsonResult updateAll(@RequestBody @Validated List<SysUserOrg> sysUserOrgs, String roleIds, String tenantId) {
+    public JsonResult updateAll(@RequestBody @Validated List<SysUserOrg> sysUserOrgs,@RequestParam String roleIds, @RequestParam String tenantId) {
         return sysUserOrgService.updateAll(sysUserOrgs, roleIds, tenantId);
     }
 
