@@ -117,12 +117,12 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<com.hdwa.constru
      * @param queryData
      * @return
      */
-    public JsonPageResult query(QueryData queryData,String tenantId) {
+    public JsonPageResult query(QueryData queryData) {
         String projectId = queryData.getParams().get(Constant.PROJECT_ID);
         String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);
         String jsonResultString = JSONObject.toJSONString(jsonResult);
         Object orgId = JSONPath.read(jsonResultString, "$.infos.group.value");
-        queryData.getParams().put(Constant.TENANT_ID, tenantId);
+        queryData.getParams().put(Constant.TENANT_ID, queryData.getParams().get(Constant.TENANT_ID));
         queryData.getParams().put(Constant.ORG_ID, String.valueOf(orgId));
         return orgPosClientFeignHandler.getUserPageByJd(queryData);
     }

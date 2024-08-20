@@ -140,12 +140,10 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
      * @param queryData
      * @return
      */
-    //@Override
-    @PostMapping("/queryListNew")
-    public JsonPageResult queryListNew(@RequestBody Map<String, Object> param) {
-        QueryData queryData = new QueryData();
-        BeanUtils.copyProperties(param, queryData);
-        return sysUserProjectService.query(queryData,(String) param.get(Constant.TENANT_ID));
+    @Override
+    @PostMapping("/query")
+    public JsonPageResult query(@RequestBody QueryData queryData) {
+        return sysUserProjectService.query(queryData);
     }
 
     /**

@@ -58,14 +58,13 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
      * @param queryData
      * @return
      */
-    public JsonPageResult query(QueryData queryData,String userId,String tenantId) {
+    public JsonPageResult query(QueryData queryData) {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
-        List<SysUserOrg> sysUserOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, userId)
+        List<SysUserOrg> sysUserOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, queryData.getParams().get(Constant.USER_ID))
                 .select(SysUserOrg::getOrgId));
         if (CollectionUtils.isEmpty(sysUserOrgs)) {
             return JsonPageResult.getFail("当前登陆人无已绑定组织");
         }
-        queryData.getParams().put(Constant.TENANT_ID, tenantId);
         String orgIdStrings = sysUserOrgs.stream().map(SysUserOrg::getOrgId).collect(Collectors.joining(","));
         String orgId = queryData.getParams().get(Constant.ORG_ID);
         if (StringUtils.isNotBlank(orgId)) {
@@ -85,7 +84,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
         Iterator<Map<String, Object>> it = userList.iterator();
         while (it.hasNext()) {
             Map<String, Object> user = it.next();
-            List<SysUserOrg> userOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, user.get("userId")));
+            List<SysUserOrg> userOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, user.get(Constant.USER_ID)));
             if (CollectionUtils.isEmpty(userOrgs)) {
                 it.remove();
                 continue;

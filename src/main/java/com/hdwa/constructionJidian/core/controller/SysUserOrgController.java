@@ -62,15 +62,13 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
     /**
      * 查询列表
      *
-     * @param param
+     * @param queryData
      * @return
      */
-    //@Override
-    @PostMapping("/queryListNew")
-    public JsonPageResult queryListNew(@RequestBody Map<String, Object> param) {
-        QueryData queryData = new QueryData();
-        BeanUtils.copyProperties(param, queryData);
-        return sysUserOrgService.query(queryData, (String) param.get("userId"),(String) param.get(Constant.TENANT_ID));
+    @Override
+    @PostMapping("/query")
+    public JsonPageResult query(@RequestBody QueryData queryData) {
+        return sysUserOrgService.query(queryData);
     }
 
     /**

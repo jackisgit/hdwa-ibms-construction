@@ -57,6 +57,7 @@ public class Constant {
     public static final String USER_IDS = "userIds";
     public static final String ROLE_IDS = "roleIds";
     public static final String USER = "user";
+    public static final String USER_ID = "userId";
     public static final String ORG = "org";
     public static final String ONLINE_SYSTEM_CODE = "onlineSystemCode";
     public static final String JD = "JD";
