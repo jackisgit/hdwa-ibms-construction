@@ -30,4 +30,13 @@ public class UserOrgAddDto {
      */
     private String path;
 
+    /**
+     * 租户id
+     */
+    private String tenantId;
+    /**
+     * 用户id
+     */
+    private String userId;
+
 }

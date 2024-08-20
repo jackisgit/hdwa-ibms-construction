@@ -24,10 +24,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * [用户和角色关系表]业务服务类
@@ -82,7 +79,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<com.hdwa.constru
         Map<String, String> param = new HashMap<>();
         param.put(Constant.USER_IDS, userProjectSaveDto.getUserIds());
         param.put(Constant.ROLE_IDS, userProjectSaveDto.getRoleIds());
-        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
+        param.put(Constant.TENANT_ID, userProjectSaveDto.getTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -106,7 +103,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<com.hdwa.constru
         }
         Map<String, String> param = new HashMap<>();
         param.put(Constant.USER_IDS, userProjectDelDto.getUserIds());
-        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
+        param.put(Constant.TENANT_ID, userProjectDelDto.getTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -120,15 +117,14 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<com.hdwa.constru
      * @param queryData
      * @return
      */
-    public JsonPageResult query(QueryData queryData) {
+    public JsonPageResult query(QueryData queryData,String tenantId) {
         String projectId = queryData.getParams().get(Constant.PROJECT_ID);
         String jsonResult = deviceClientFeignHandler.getOrgManageByUser(projectId);
         String jsonResultString = JSONObject.toJSONString(jsonResult);
         Object orgId = JSONPath.read(jsonResultString, "$.infos.group.value");
-        queryData.getParams().put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
+        queryData.getParams().put(Constant.TENANT_ID, tenantId);
         queryData.getParams().put(Constant.ORG_ID, String.valueOf(orgId));
-        JsonPageResult jsonPageResult = orgPosClientFeignHandler.getUserPageByJd(queryData);
-        return jsonPageResult;
+        return orgPosClientFeignHandler.getUserPageByJd(queryData);
     }
 
     /**
@@ -137,7 +133,7 @@ public class SysUserProjectServiceImpl extends SuperServiceImpl<com.hdwa.constru
      * @param userId
      */
     private void judgeRelation(String userId, String projectId) {
-        List<String> userIdList = Arrays.asList(userId);
+        List<String> userIdList = Collections.singletonList(userId);
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
         String orgId1 = null;
         for (Map<String, String> map : mapList) {

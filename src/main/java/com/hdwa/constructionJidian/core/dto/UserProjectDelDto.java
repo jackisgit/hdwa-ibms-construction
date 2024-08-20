@@ -20,4 +20,9 @@ public class UserProjectDelDto {
     @NotBlank(message = "请选择项目")
     private String projectId;
 
+    /**
+     * 租户id
+     */
+    private String tenantId;
+
 }

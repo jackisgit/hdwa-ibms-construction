@@ -18,7 +18,6 @@ import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
 import com.redxun.common.service.impl.SuperServiceImpl;
-import com.redxun.common.utils.ContextUtil;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -59,14 +58,14 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
      * @param queryData
      * @return
      */
-    public JsonPageResult query(QueryData queryData) {
+    public JsonPageResult query(QueryData queryData,String userId,String tenantId) {
         JsonPageResult jsonPageResult = JsonPageResult.getSuccess("成功");
-        List<SysUserOrg> sysUserOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, ContextUtil.getCurrentUserId())
+        List<SysUserOrg> sysUserOrgs = this.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, userId)
                 .select(SysUserOrg::getOrgId));
         if (CollectionUtils.isEmpty(sysUserOrgs)) {
             return JsonPageResult.getFail("当前登陆人无已绑定组织");
         }
-        queryData.getParams().put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
+        queryData.getParams().put(Constant.TENANT_ID, tenantId);
         String orgIdStrings = sysUserOrgs.stream().map(SysUserOrg::getOrgId).collect(Collectors.joining(","));
         String orgId = queryData.getParams().get(Constant.ORG_ID);
         if (StringUtils.isNotBlank(orgId)) {
@@ -91,7 +90,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
                 it.remove();
                 continue;
             }
-            List<String> orgIds = userOrgs.stream().map(userOrg -> userOrg.getOrgId()).collect(Collectors.toList());
+            List<String> orgIds = userOrgs.stream().map(SysUserOrg::getOrgId).collect(Collectors.toList());
             orgIdList.addAll(orgIds);
             user.put(Constant.JD_ORG_ID, userOrgs.get(0).getOrgId());
             user.put(Constant.JD_USER_ORG_ID, userOrgs.get(0).getId());
@@ -136,18 +135,18 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
     @GlobalTransactional(rollbackFor = Exception.class)
     public JsonResult saveAll(UserOrgAddDto userOrgAddDto) {
         String[] userIds = userOrgAddDto.getUserIds().split(",");
-        for (String userId : userIds) {
-            judgeRelation(userId);
+        for (String toUserId : userIds) {
+            judgeRelation(toUserId, userOrgAddDto.getUserId());
             SysUserOrg sysUserOrg = new SysUserOrg();
             sysUserOrg.setOrgId(userOrgAddDto.getOrgId());
-            sysUserOrg.setUserId(userId);
+            sysUserOrg.setUserId(toUserId);
             sysUserOrg.setPath(userOrgAddDto.getPath());
             this.save(sysUserOrg);
         }
         Map<String, String> param = new HashMap<>();
         param.put(Constant.USER_IDS, userOrgAddDto.getUserIds());
         param.put(Constant.ROLE_IDS, userOrgAddDto.getRoleIds());
-        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
+        param.put(Constant.TENANT_ID, userOrgAddDto.getTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -156,14 +155,14 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
     }
 
     @GlobalTransactional(rollbackFor = Exception.class)
-    public JsonResult updateAll(List<SysUserOrg> sysUserOrgs, String roleIds) {
+    public JsonResult updateAll(List<SysUserOrg> sysUserOrgs, String roleIds,String tenantId) {
         String userIds = sysUserOrgs.stream().map(SysUserOrg::getUserId).collect(Collectors.joining(","));
         this.updateBatchById(sysUserOrgs);
-        Map<String, String> param = new HashMap<>();
+        Map<String, String> param = new HashMap<>(16);
         param.put(Constant.USER_IDS, userIds);
         if (StringUtils.isNotBlank(roleIds)) {
             param.put(Constant.ROLE_IDS, roleIds);
-            param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
+            param.put(Constant.TENANT_ID, tenantId);
             JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
             if (!jsonResult.getSuccess()) {
                 throw new CustomException(jsonResult.getMessage());
@@ -179,7 +178,7 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
         this.removeByIds(Arrays.asList(userOrgDelDto.getJdUserOrgIds().split(",")));
         Map<String, String> param = new HashMap<>();
         param.put(Constant.USER_IDS, userOrgDelDto.getUserIds());
-        param.put(Constant.TENANT_ID, ContextUtil.getCurrentTenantId());
+        param.put(Constant.TENANT_ID, userOrgDelDto.getTenantId());
         JsonResult jsonResult = jpaasUserClientFeignHandler.updateUserRoleJd(param);
         if (!jsonResult.getSuccess()) {
             throw new CustomException(jsonResult.getMessage());
@@ -187,8 +186,8 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
         return jsonResult;
     }
 
-    public List<Map<String, Object>> getCurrentUserOrg() {
-        String currentUserId = ContextUtil.getCurrentUserId();
+    public List<Map<String, Object>> getCurrentUserOrg(Map<String, String> param) {
+        String currentUserId = param.get(Constant.TENANT_ID);
         List<SysUserOrg> sysUserOrgs = list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
         if (CollectionUtils.isEmpty(sysUserOrgs)) {
             throw new CustomException("当前登陆人无已绑定组织");
@@ -203,8 +202,8 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
      *
      * @param userId
      */
-    private void judgeRelation(String userId) {
-        List<String> userIdList = Arrays.asList(userId);
+    private void judgeRelation(String userId, String currentUserId) {
+        List<String> userIdList = Collections.singletonList(userId);
         List<Map<String, String>> mapList = orgManageClientFeignHandler.getOrgManageByUser(userIdList);
         String orgId1 = null;
         for (Map<String, String> map : mapList) {
@@ -212,7 +211,6 @@ public class SysUserOrgServiceImpl extends SuperServiceImpl<com.hdwa.constructio
                 orgId1 = map.get(Constant.ORG);
             }
         }
-        String currentUserId = ContextUtil.getCurrentUserId();
         List<SysUserOrg> sysUserOrgs = sysUserOrgService.list(new LambdaQueryWrapper<SysUserOrg>().eq(SysUserOrg::getUserId, currentUserId));
         if (CollectionUtils.isEmpty(sysUserOrgs)) {
             throw new CustomException("当前登陆人未绑定组织:" + currentUserId);

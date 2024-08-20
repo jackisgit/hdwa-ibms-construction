@@ -19,6 +19,7 @@ import com.redxun.common.utils.ContextUtil;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -81,7 +82,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
      * @return
      */
     @RequestMapping("/getProjectsByUserId")
-    public JsonResult getProjectsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId) {
+    public JsonResult getProjectsByUserId(@RequestParam @NotBlank(message = "请选择用户") String userId, String tenantId) {
         List<Map<String, Object>> list = new ArrayList<>();
         List<SysUserProject> sysUserProjects = sysUserProjectService.list(new LambdaQueryWrapper<SysUserProject>()
                 .eq(SysUserProject::getUserId, userId).select(SysUserProject::getProjectId));
@@ -91,8 +92,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
             return JsonResult.Fail("请绑定用户权限");
         }
         if (!CollectionUtils.isEmpty(sysUserProjects)) {
-            List<String> projectIds = new ArrayList<>();
-            projectIds.addAll(sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList()));
+            List<String> projectIds = sysUserProjects.stream().distinct().map(SysUserProject::getProjectId).collect(Collectors.toList());
             try {
                 List<Map<String, Object>> data = spaceClientFeignHandlert.getObjectByJdProjectIdList(projectIds);
                 list.addAll(data);
@@ -101,8 +101,7 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
             }
         }
         if (!CollectionUtils.isEmpty(sysUserOrgs)) {
-            String tenantId = ContextUtil.getCurrentTenantId();
-            Map<String, String> param = new HashMap<>();
+            Map<String, String> param = new HashMap<>(16);
             param.put(Constant.TENANT_ID, tenantId);
             param.put(Constant.ONLINE_SYSTEM_CODE, Constant.JD);
             sysUserOrgs.forEach(sysUserOrg -> {
@@ -142,10 +141,12 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
      * @param queryData
      * @return
      */
-    @Override
-    @PostMapping("/query")
-    public JsonPageResult query(@RequestBody QueryData queryData) {
-        return sysUserProjectService.query(queryData);
+    //@Override
+    @PostMapping("/queryListNew")
+    public JsonPageResult queryListNew(@RequestBody Map<String, Object> param) {
+        QueryData queryData = new QueryData();
+        BeanUtils.copyProperties(param, queryData);
+        return sysUserProjectService.query(queryData,(String) param.get(Constant.TENANT_ID));
     }
 
     /**

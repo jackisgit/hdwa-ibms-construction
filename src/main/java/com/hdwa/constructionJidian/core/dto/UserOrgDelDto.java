@@ -20,4 +20,9 @@ public class UserOrgDelDto {
     @NotBlank(message = "请选择用户组织")
     private String jdUserOrgIds;
 
+    /**
+     * 租户id
+     */
+    @NotBlank(message = "租户id")
+    private String tenantId;
 }
