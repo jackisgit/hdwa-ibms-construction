@@ -1,6 +1,7 @@
 package com.hdwa.constructionJidian.core.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.hdwa.constructionJidian.constants.Constant;
 import com.hdwa.constructionJidian.core.dto.UserOrgAddDto;
 import com.hdwa.constructionJidian.core.dto.UserOrgDelDto;
 import com.hdwa.constructionJidian.core.entity.SysUserOrg;
@@ -13,12 +14,14 @@ import com.redxun.common.base.entity.QueryData;
 import com.redxun.web.controller.BaseController;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Validated
@@ -86,8 +89,8 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
      * @return
      */
     @PostMapping("/updateAll")
-    public JsonResult updateAll(@RequestBody @Validated List<SysUserOrg> sysUserOrgs, String roleIds) {
-        return sysUserOrgService.updateAll(sysUserOrgs, roleIds);
+    public JsonResult updateAll(@RequestBody @Validated List<SysUserOrg> sysUserOrgs,@RequestParam String roleIds, @RequestParam String tenantId) {
+        return sysUserOrgService.updateAll(sysUserOrgs, roleIds, tenantId);
     }
 
     /**
@@ -106,9 +109,9 @@ public class SysUserOrgController extends BaseController<SysUserOrg> {
      *
      * @return
      */
-    @GetMapping("/getCurrentUserOrg")
-    public JsonResult getCurrentUserOrg() {
-        Object data = sysUserOrgService.getCurrentUserOrg();
+    @PostMapping("/getCurrentUserOrg")
+    public JsonResult getCurrentUserOrg(@RequestBody Map<String, String> param) {
+        Object data = sysUserOrgService.getCurrentUserOrg(param);
         return JsonResult.Success().setData(data);
     }
 }
