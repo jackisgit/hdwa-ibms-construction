@@ -758,7 +758,7 @@ public class MpObjectServiceImpl {
             try {
                 mapList = spaceClientFeignHandler.getByIds(objectId);
             } catch (CustomException e) {
-                log.error("数据异常", e);
+                log.error("数据异常：{}", e.getMessage());
                 return null;
             }
             objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
