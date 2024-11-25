@@ -767,28 +767,18 @@ public class MpObjectServiceImpl {
                 log.error("查询DMP数据出现异常", e);
             }
 
-            List<Map<String, Object>> mapList = new ArrayList<>();
             if (object == null || object.size() == 0) {
                 log.error("未查询到DMP数据id：" + objectId);
-                //查询不到再查询中台数据
-                try {
-                    mapList = spaceClientFeignHandler.getByIds(objectId);
-                } catch (CustomException e) {
-                    log.error("数据异常：{}", e.getMessage());
-                    return null;
-                }
-            } else {
-                mapList.add(object);
+                return null;
             }
-
-            objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
+            objectDto.setLocalName(String.valueOf(object.get(Constant.LOCAL_NAME)));
             if (objectId.toUpperCase().contains(Constant.EQ.toUpperCase())) {
-                String classCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
+                String classCode = String.valueOf(object.get(Constant.CLASS_CODE));
                 final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
                 objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
             } else if (objectId.toUpperCase().contains(Constant.SP.toUpperCase())) {
-                String constructionClassCode = String.valueOf(mapList.get(0).get(Constant.CLASS_CODE));
-                String constructionObjType = String.valueOf(mapList.get(0).get(Constant.OBJ_TYPE));
+                String constructionClassCode = String.valueOf(object.get(Constant.CLASS_CODE));
+                String constructionObjType = String.valueOf(object.get(Constant.OBJ_TYPE));
                 final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
                         .eq(ConstructionMapping::getConstructionType, constructionObjType)
                         .eq(ConstructionMapping::getConstructionClassCode, constructionClassCode));
