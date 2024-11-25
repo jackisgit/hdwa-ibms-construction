@@ -130,13 +130,13 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 .eq(StringUtils.isNotBlank(objTo), BasicRelation::getObjTo, objTo)
                 .eq(BasicRelation::getStatus, 0)
         );
-        log.warn("导出关系数据-t1用时："+(System.currentTimeMillis() - t1) / 1000.0 + "秒");
+        log.warn("导出关系数据-t1用时：" + (System.currentTimeMillis() - t1) / 1000.0 + "秒");
 
         long t2 = System.currentTimeMillis();
         if (!CollectionUtils.isEmpty(list)) {
-            data.addAll(basicRelation2RelationDetailVo(list));
+            data.addAll(basicRelation2RelationDetailVoNew(list));
         }
-        log.warn("导出关系数据-t2用时："+(System.currentTimeMillis() - t2) / 1000.0 + "秒");
+        log.warn("导出关系数据-t2用时：" + (System.currentTimeMillis() - t2) / 1000.0 + "秒");
 
         long t3 = System.currentTimeMillis();
         Map<String, String> map = new HashMap<>(16);
@@ -166,7 +166,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             }
             relCode = newRelCode.substring(0, newRelCode.length() - 1);
         }
-        log.warn("导出关系数据-t3用时："+(System.currentTimeMillis() - t3) / 1000.0 + "秒");
+        log.warn("导出关系数据-t3用时：" + (System.currentTimeMillis() - t3) / 1000.0 + "秒");
 
         long t4 = System.currentTimeMillis();
         map.put(Constant.TYPE, relCode);
@@ -178,7 +178,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             return data;
         }
         data.addAll(object2RelationDetailVo(dataList));
-        log.warn("导出关系数据-t4用时："+(System.currentTimeMillis() - t4) / 1000.0 + "秒");
+        log.warn("导出关系数据-t4用时：" + (System.currentTimeMillis() - t4) / 1000.0 + "秒");
         return data;
     }
 
@@ -238,6 +238,23 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         List<RelationDetailVo> data = new ArrayList<>();
         for (BasicRelation basicRelation : list) {
             data.add(getRelationDetailVo(basicRelation));
+        }
+        return data;
+    }
+
+    /**
+     * 关系转RelationDetailVo数组
+     *
+     * @param list
+     * @return
+     */
+    public List<RelationDetailVo> basicRelation2RelationDetailVoNew(List<BasicRelation> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
+        List<RelationDetailVo> data = new ArrayList<>();
+        for (BasicRelation basicRelation : list) {
+            data.add(getRelationDetailVoNew(basicRelation));
         }
         return data;
     }
@@ -313,6 +330,38 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         RelationDetailVo relationDetailVo = RelationDetailVo
                 .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
         return relationDetailVo;
+    }
+
+    /**
+     * 构建getRelationDetailVo
+     *
+     * @param basicRelation
+     * @return
+     */
+    private RelationDetailVo getRelationDetailVoNew(BasicRelation basicRelation) {
+        final String objFrom = basicRelation.getObjFrom();
+        final String objTo = basicRelation.getObjTo();
+        String fromName = null, toName = null;
+        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelCode(basicRelation.getRelCode());
+        String fromType = null;
+        String toType = null;
+        if (ObjectUtils.isNotEmpty(relationModelEnum)) {
+            fromType = relationModelEnum.getObjFromType();
+            toType = relationModelEnum.getObjToType();
+            basicRelation.setRelCode(relationModelEnum.getRelName());
+        }
+        ObjectDto objFromDto = mpObjectService.buildObjectDto(basicRelation.getProjectId(), objFrom, true);
+        if (ObjectUtils.isNotEmpty(objFromDto)) {
+            fromName = objFromDto.getLocalName();
+            fromType = objFromDto.getObjType();
+        }
+        ObjectDto objToDto = mpObjectService.buildObjectDto(basicRelation.getProjectId(), objTo, true);
+        if (ObjectUtils.isNotEmpty(objToDto)) {
+            toName = objToDto.getLocalName();
+            toType = objToDto.getObjType();
+        }
+        return RelationDetailVo
+                .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
     }
 
 
