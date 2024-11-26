@@ -79,6 +79,8 @@ public class MpObjectServiceImpl {
     private RedisTemplate redisTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
+    @Resource(name = "xkzxdmpCloudKafkaTemplate")
+    private KafkaTemplate<String, String> xkzxdmpCloudKafkaTemplate;
     @Resource
     private DmpFeignClient dmpFeignClient;
 
@@ -938,12 +940,11 @@ public class MpObjectServiceImpl {
         try {
             data = spaceClientFeignHandler.getSpaceList(params);
         } catch (CustomException e) {
-            log.error("数据异常", e);
+            log.error("数据异常：{}", e.getMessage());
             return;
         }
         //遍历发送设备数据
-        for (int i = 0; i < data.size(); i++) {
-            Map<String, Object> map = data.get(i);
+        for (Map<String, Object> map : data) {
             sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), String.valueOf(map.get(Constant.ID)),
                     String.valueOf(map.get(Constant.LOCAL_NAME)));
         }
@@ -1005,6 +1006,11 @@ public class MpObjectServiceImpl {
         // 异步回调，确认响应信息生产是否成功
         future.addCallback(okResult -> log.info("推送DMP设备台账成功，offset:{} ", okResult.getRecordMetadata().offset()),
                 failResult -> log.error("推送DMP设备台账失败:{} ", failResult.getMessage()));
+
+        ListenableFuture<SendResult<String, String>> future2 = xkzxdmpCloudKafkaTemplate.send(topic, str);
+        // 异步回调，确认响应信息生产是否成功
+        future2.addCallback(okResult -> log.info("推送DMP-cloud设备台账成功，offset:{} ", okResult.getRecordMetadata().offset()),
+                failResult -> log.error("推送DMP-cloud设备台账失败:{} ", failResult.getMessage()));
     }
 
     /**
