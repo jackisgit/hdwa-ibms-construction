@@ -28,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -64,14 +66,20 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     private BasicRelationMapper basicRelationMapper;
     @Resource
     private SpaceClientFeignHandler spaceClientFeignHandler;
-    @Resource
-    private MpObjectServiceImpl mpObjectService;
+
+    private Lazy<MpObjectServiceImpl> mpObjectService;
+
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
 
     @Override
     public BaseDao<BasicRelation> getRepository() {
         return basicRelationMapper;
+    }
+
+    @Autowired
+    public BasicRelationServiceImpl(@org.springframework.context.annotation.Lazy MpObjectServiceImpl mpObjectService) {
+        this.mpObjectService = Lazy.of(mpObjectService);
     }
 
     /**
@@ -317,12 +325,14 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             toType = relationModelEnum.getObjToType();
             basicRelation.setRelCode(relationModelEnum.getRelName());
         }
-        ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom, true);
+        MpObjectServiceImpl mpObjectServiceImpl = mpObjectService.get();
+
+        ObjectDto objFromDto = mpObjectServiceImpl.buildObjectDto(objFrom, true);
         if (ObjectUtils.isNotEmpty(objFromDto)) {
             fromName = objFromDto.getLocalName();
             fromType = objFromDto.getObjType();
         }
-        ObjectDto objToDto = mpObjectService.buildObjectDto(objTo, true);
+        ObjectDto objToDto = mpObjectServiceImpl.buildObjectDto(objTo, true);
         if (ObjectUtils.isNotEmpty(objToDto)) {
             toName = objToDto.getLocalName();
             toType = objToDto.getObjType();
@@ -339,6 +349,8 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
      * @return
      */
     private RelationDetailVo getRelationDetailVoNew(BasicRelation basicRelation) {
+        MpObjectServiceImpl mpObjectServiceImpl = mpObjectService.get();
+
         final String objFrom = basicRelation.getObjFrom();
         final String objTo = basicRelation.getObjTo();
         String fromName = null, toName = null;
@@ -350,12 +362,12 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             toType = relationModelEnum.getObjToType();
             basicRelation.setRelCode(relationModelEnum.getRelName());
         }
-        ObjectDto objFromDto = mpObjectService.buildObjectDto(basicRelation.getProjectId(), objFrom, true);
+        ObjectDto objFromDto = mpObjectServiceImpl.buildObjectDto(basicRelation.getProjectId(), objFrom, true);
         if (ObjectUtils.isNotEmpty(objFromDto)) {
             fromName = objFromDto.getLocalName();
             fromType = objFromDto.getObjType();
         }
-        ObjectDto objToDto = mpObjectService.buildObjectDto(basicRelation.getProjectId(), objTo, true);
+        ObjectDto objToDto = mpObjectServiceImpl.buildObjectDto(basicRelation.getProjectId(), objTo, true);
         if (ObjectUtils.isNotEmpty(objToDto)) {
             toName = objToDto.getLocalName();
             toType = objToDto.getObjType();
