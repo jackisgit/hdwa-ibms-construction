@@ -31,6 +31,7 @@ import com.redxun.common.base.entity.QueryData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -53,6 +54,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Service
+@Lazy
 public class MpObjectServiceImpl {
 
     @Value("${wzt.tenantId}")
