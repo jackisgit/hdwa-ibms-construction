@@ -28,10 +28,11 @@ import com.hdwa.constructionJidian.core.vo.ObjectInfoPointVo;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
+import com.redxun.core.entity.DmpInParam;
+import com.redxun.core.feign.DmpFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -54,7 +55,6 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Service
-@Lazy
 public class MpObjectServiceImpl {
 
     @Value("${wzt.tenantId}")
@@ -79,6 +79,9 @@ public class MpObjectServiceImpl {
     private RedisTemplate redisTemplate;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
+    @Resource
+    private DmpFeignClient dmpFeignClient;
+
 
     //表格分为项目、建筑、楼层、空间、系统、设备六个sheet页。
     //项目页字段包括：序号、项目名称、项目编码、项目ID（机电ID）、省市区、建筑层数、气候带、经度、纬度、开业时间。
@@ -731,6 +734,76 @@ public class MpObjectServiceImpl {
      * @param flag     是否构建完成参数
      * @return
      */
+    public ObjectDto buildObjectDto(String projectId, String objectId, boolean flag) {
+        String objType = null;
+        ObjectDto objectDto;
+        if (objectId.contains(Constant.SY)) {
+            final BasicSystem basicSystem = basicSystemService.getById(objectId);
+            if (ObjectUtils.isEmpty(basicSystem)) {
+                return null;
+            }
+            objectDto = new ObjectDto();
+            if (!flag) {
+                return objectDto;
+            }
+            objectDto.setLocalName(basicSystem.getLocalName());
+            String classCode = basicSystem.getClassCode();
+            final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
+            objType = CollectionUtils.isEmpty(systemEquipmentTypes) ? classCode : systemEquipmentTypes.get(0).getName();
+        } else {
+            objectDto = new ObjectDto();
+            if (!flag) {
+                return objectDto;
+            }
+
+            //先去dmp查询数据
+            Map<String, Object> object = new LinkedHashMap<>();
+            try {
+                DmpInParam dmpInParam = new DmpInParam();
+                dmpInParam.setProjectId(projectId);
+                dmpInParam.setId(objectId);
+                object = (LinkedHashMap<String, Object>) dmpFeignClient.getObjectDataByIdFeign(dmpInParam).getData();
+            } catch (Exception e) {
+                log.error("查询DMP数据出现异常", e);
+            }
+
+            if (object == null || object.size() == 0) {
+                log.error("未查询到DMP数据id：" + objectId);
+                return null;
+            }
+            objectDto.setLocalName(String.valueOf(object.get(Constant.LOCAL_NAME)));
+            if (objectId.toUpperCase().contains(Constant.EQ.toUpperCase())) {
+                String classCode = String.valueOf(object.get(Constant.CLASS_CODE));
+                final List<SystemEquipmentType> systemEquipmentTypes = systemEquipmentTypeService.getByClassCode(classCode);
+                objType = systemEquipmentTypes.size() > 0 ? systemEquipmentTypes.get(0).getName() : classCode;
+            } else if (objectId.toUpperCase().contains(Constant.SP.toUpperCase())) {
+                String constructionClassCode = String.valueOf(object.get(Constant.CLASS_CODE));
+                String constructionObjType = String.valueOf(object.get(Constant.OBJ_TYPE));
+                final List<ConstructionMapping> constructionMappings = constructionMappingService.list(new LambdaQueryWrapper<ConstructionMapping>()
+                        .eq(ConstructionMapping::getConstructionType, constructionObjType)
+                        .eq(ConstructionMapping::getConstructionClassCode, constructionClassCode));
+                objType = CollectionUtils.isEmpty(constructionMappings) ? null : constructionMappings.get(0).getName();
+            } else if (objectId.toUpperCase().contains(Constant.FL.toUpperCase())) {
+                objType = "楼层";
+            } else if (objectId.toUpperCase().contains(Constant.BD.toUpperCase())) {
+                objType = "建筑";
+            } else if (objectId.toUpperCase().contains(Constant.PJ.toUpperCase())) {
+                objType = "项目";
+            }
+        }
+        objectDto.setObjType(objType);
+        return objectDto;
+    }
+
+
+    /**
+     * 构建buildObjectDto
+     * 如果对象的id是以Sy开头则查询项目构建-机电数据库，否则查询中台数据
+     *
+     * @param objectId 对象id
+     * @param flag     是否构建完成参数
+     * @return
+     */
     public ObjectDto buildObjectDto(String objectId, boolean flag) {
         String objType = null;
         ObjectDto objectDto;
@@ -782,6 +855,7 @@ public class MpObjectServiceImpl {
         objectDto.setObjType(objType);
         return objectDto;
     }
+
 
     /**
      * 组装对象视图实体
