@@ -134,7 +134,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
         long t2 = System.currentTimeMillis();
         if (!CollectionUtils.isEmpty(list)) {
-            data.addAll(basicRelation2RelationDetailVoNew(list));
+            data.addAll(basicRelation2RelationDetailVo(list));
         }
         log.warn("导出关系数据-t2用时：" + (System.currentTimeMillis() - t2) / 1000.0 + "秒");
 
