@@ -243,23 +243,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     }
 
     /**
-     * 关系转RelationDetailVo数组
-     *
-     * @param list
-     * @return
-     */
-    public List<RelationDetailVo> basicRelation2RelationDetailVoNew(List<BasicRelation> list) {
-        if (CollectionUtils.isEmpty(list)) {
-            return null;
-        }
-        List<RelationDetailVo> data = new ArrayList<>();
-        for (BasicRelation basicRelation : list) {
-            data.add(getRelationDetailVoNew(basicRelation));
-        }
-        return data;
-    }
-
-    /**
      * 中台对象转RelationDetailVo数组
      *
      * @param list
@@ -331,39 +314,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
         return relationDetailVo;
     }
-
-    /**
-     * 构建getRelationDetailVo
-     *
-     * @param basicRelation
-     * @return
-     */
-    private RelationDetailVo getRelationDetailVoNew(BasicRelation basicRelation) {
-        final String objFrom = basicRelation.getObjFrom();
-        final String objTo = basicRelation.getObjTo();
-        String fromName = null, toName = null;
-        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelCode(basicRelation.getRelCode());
-        String fromType = null;
-        String toType = null;
-        if (ObjectUtils.isNotEmpty(relationModelEnum)) {
-            fromType = relationModelEnum.getObjFromType();
-            toType = relationModelEnum.getObjToType();
-            basicRelation.setRelCode(relationModelEnum.getRelName());
-        }
-        ObjectDto objFromDto = mpObjectService.buildObjectDto(basicRelation.getProjectId(), objFrom, true);
-        if (ObjectUtils.isNotEmpty(objFromDto)) {
-            fromName = objFromDto.getLocalName();
-            fromType = objFromDto.getObjType();
-        }
-        ObjectDto objToDto = mpObjectService.buildObjectDto(basicRelation.getProjectId(), objTo, true);
-        if (ObjectUtils.isNotEmpty(objToDto)) {
-            toName = objToDto.getLocalName();
-            toType = objToDto.getObjType();
-        }
-        return RelationDetailVo
-                .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
-    }
-
 
     /**
      * 根据对象id获取系统

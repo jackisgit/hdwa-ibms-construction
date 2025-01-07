@@ -28,7 +28,6 @@ import com.hdwa.constructionJidian.core.vo.ObjectInfoPointVo;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.core.entity.DmpInParam;
 import com.redxun.core.feign.DmpFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -761,7 +760,7 @@ public class MpObjectServiceImpl {
             try {
                 mapList = spaceClientFeignHandler.getByIds(objectId);
             } catch (CustomException e) {
-                log.error("数据异常", e);
+                log.error("数据异常：{}", e.getMessage());
                 return null;
             }
             objectDto.setLocalName(String.valueOf(mapList.get(0).get(Constant.LOCAL_NAME)));
