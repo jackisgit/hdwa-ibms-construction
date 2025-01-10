@@ -28,8 +28,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.util.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -66,20 +64,14 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     private BasicRelationMapper basicRelationMapper;
     @Resource
     private SpaceClientFeignHandler spaceClientFeignHandler;
-
-    private Lazy<MpObjectServiceImpl> mpObjectService;
-
+    @Resource
+    private MpObjectServiceImpl mpObjectService;
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;
 
     @Override
     public BaseDao<BasicRelation> getRepository() {
         return basicRelationMapper;
-    }
-
-    @Autowired
-    public BasicRelationServiceImpl(@org.springframework.context.annotation.Lazy MpObjectServiceImpl mpObjectService) {
-        this.mpObjectService = Lazy.of(mpObjectService);
     }
 
     /**
@@ -142,7 +134,7 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
 
         long t2 = System.currentTimeMillis();
         if (!CollectionUtils.isEmpty(list)) {
-            data.addAll(basicRelation2RelationDetailVoNew(list));
+            data.addAll(basicRelation2RelationDetailVo(list));
         }
         log.warn("导出关系数据-t2用时：" + (System.currentTimeMillis() - t2) / 1000.0 + "秒");
 
@@ -251,23 +243,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     }
 
     /**
-     * 关系转RelationDetailVo数组
-     *
-     * @param list
-     * @return
-     */
-    public List<RelationDetailVo> basicRelation2RelationDetailVoNew(List<BasicRelation> list) {
-        if (CollectionUtils.isEmpty(list)) {
-            return null;
-        }
-        List<RelationDetailVo> data = new ArrayList<>();
-        for (BasicRelation basicRelation : list) {
-            data.add(getRelationDetailVoNew(basicRelation));
-        }
-        return data;
-    }
-
-    /**
      * 中台对象转RelationDetailVo数组
      *
      * @param list
@@ -325,14 +300,12 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
             toType = relationModelEnum.getObjToType();
             basicRelation.setRelCode(relationModelEnum.getRelName());
         }
-        MpObjectServiceImpl mpObjectServiceImpl = mpObjectService.get();
-
-        ObjectDto objFromDto = mpObjectServiceImpl.buildObjectDto(objFrom, true);
+        ObjectDto objFromDto = mpObjectService.buildObjectDto(objFrom, true);
         if (ObjectUtils.isNotEmpty(objFromDto)) {
             fromName = objFromDto.getLocalName();
             fromType = objFromDto.getObjType();
         }
-        ObjectDto objToDto = mpObjectServiceImpl.buildObjectDto(objTo, true);
+        ObjectDto objToDto = mpObjectService.buildObjectDto(objTo, true);
         if (ObjectUtils.isNotEmpty(objToDto)) {
             toName = objToDto.getLocalName();
             toType = objToDto.getObjType();
@@ -341,41 +314,6 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
         return relationDetailVo;
     }
-
-    /**
-     * 构建getRelationDetailVo
-     *
-     * @param basicRelation
-     * @return
-     */
-    private RelationDetailVo getRelationDetailVoNew(BasicRelation basicRelation) {
-        MpObjectServiceImpl mpObjectServiceImpl = mpObjectService.get();
-
-        final String objFrom = basicRelation.getObjFrom();
-        final String objTo = basicRelation.getObjTo();
-        String fromName = null, toName = null;
-        final RelationModelEnum relationModelEnum = RelationModelEnum.getRelationByRelCode(basicRelation.getRelCode());
-        String fromType = null;
-        String toType = null;
-        if (ObjectUtils.isNotEmpty(relationModelEnum)) {
-            fromType = relationModelEnum.getObjFromType();
-            toType = relationModelEnum.getObjToType();
-            basicRelation.setRelCode(relationModelEnum.getRelName());
-        }
-        ObjectDto objFromDto = mpObjectServiceImpl.buildObjectDto(basicRelation.getProjectId(), objFrom, true);
-        if (ObjectUtils.isNotEmpty(objFromDto)) {
-            fromName = objFromDto.getLocalName();
-            fromType = objFromDto.getObjType();
-        }
-        ObjectDto objToDto = mpObjectServiceImpl.buildObjectDto(basicRelation.getProjectId(), objTo, true);
-        if (ObjectUtils.isNotEmpty(objToDto)) {
-            toName = objToDto.getLocalName();
-            toType = objToDto.getObjType();
-        }
-        return RelationDetailVo
-                .basicRelation2RelationDetail(basicRelation, fromName, fromType, toName, toType);
-    }
-
 
     /**
      * 根据对象id获取系统

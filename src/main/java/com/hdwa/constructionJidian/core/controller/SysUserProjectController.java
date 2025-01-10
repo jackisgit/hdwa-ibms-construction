@@ -108,11 +108,11 @@ public class SysUserProjectController extends BaseController<SysUserProject> {
                 String orgId = sysUserOrg.getOrgId();
                 try {
                     param.put(Constant.ORG_ID, orgId);
-                    List<Map<String, Object>> data = null;
+                    List<Map<String, Object>> data;
                     try {
                         data = spaceClientFeignHandlert.getProjectListByOrgRangeId(param);
                     } catch (Exception e) {
-                        log.error("数据异常", e);
+                        return;
                     }
                     list.addAll(data);
                 } catch (CustomException e) {

@@ -7,6 +7,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.UUID;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.nacos.api.config.annotation.NacosValue;
 import com.hdwa.constructionJidian.core.dto.xinke.UserSendMessage;
 import com.hdwa.constructionJidian.core.util.UserInfoUtil;
 import com.redxun.api.feign.JpaasUserClient;
@@ -16,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -44,10 +44,10 @@ public class XinKeUserServiceImpl {
     JpaasUserClient userClient;
     @Autowired
     private ConfigFeignClient configFeignClient;
-    @Value(value = "${wzt.huiyun.appId}")
+    @NacosValue(value = "${wzt.huiyun.appId}", autoRefreshed = true)
     private String wztHuiyunAppId;
 
-    @Value(value = "${wzt.tenantId}")
+    @NacosValue(value = "${wzt.tenantId}", autoRefreshed = true)
     private String wztTenantId;
 
     /**
