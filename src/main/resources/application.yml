@@ -117,3 +117,8 @@ spring:
       discovery:
         metadata:
           developer: ray
+
+logging:
+  level:
+    # Mapper所在包路径（如果想单独设置个别的包或者设置多个包也是可以的）
+    com.hdwa.constructionJidian.core.mapper: debug

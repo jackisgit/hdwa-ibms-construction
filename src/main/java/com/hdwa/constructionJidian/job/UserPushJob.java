@@ -31,6 +31,8 @@ public class UserPushJob extends IJobHandler {
     XinKeUserServiceImpl xinKeUserService;
     @Resource(name = "xkzxdmpKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
+    @Resource(name = "xkzxdmpCloudKafkaTemplate")
+    private KafkaTemplate<String, String> xkzxdmpCloudKafkaTemplate;
 
     @Override
     @XxlJob("userInfoJob")
@@ -43,6 +45,7 @@ public class UserPushJob extends IJobHandler {
                 userLogList.forEach(userLogSendMessage -> {
                     log.info("推送DMP信科用户数据体：{}", JSONObject.toJSONString(userLogSendMessage));
                     xkzxdmpKafkaTemplate.send(topic, JSONObject.toJSONString(userLogSendMessage));
+                    xkzxdmpCloudKafkaTemplate.send(topic, JSONObject.toJSONString(userLogSendMessage));
                 });
             }
         } catch (Exception e) {
