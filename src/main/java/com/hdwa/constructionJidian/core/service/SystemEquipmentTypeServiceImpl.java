@@ -81,12 +81,12 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         if (CollectionUtils.isEmpty(systemEquipmentTypes)) {
             return result;
         }
-        Map<String, Integer> map = new HashMap<>();
+       /* Map<String, Integer> map = new HashMap<>();
         try {
             map = ibmsMonitorFeignHandler.queryDmpData(projectId);
         } catch (CustomException e) {
             log.error("数据异常", e);
-        }
+        }*/
         for (SystemEquipmentType systemEquipmentType : systemEquipmentTypes) {
             OverviewVo overviewVo = new OverviewVo();
             overviewVo.setName(systemEquipmentType.getName());
@@ -127,8 +127,9 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
                 int dmpAll = infoPointService.countByInfoPointDto(infoPointDtoParam);
                 overviewVo.setDmpAll(dmpAll * equipmentAll);
                 //DMP数据开始
-                final Integer count = map.get(systemEquipmentType.getClassCode());
-                overviewVo.setDmpNotNull(count == null ? 0 : count);
+                //final Integer count = map.get(systemEquipmentType.getClassCode());
+                //overviewVo.setDmpNotNull(count == null ? 0 : count);
+                overviewVo.setDmpNotNull(0);
                 //DMP数据结束
             }
             data.add(overviewVo);
