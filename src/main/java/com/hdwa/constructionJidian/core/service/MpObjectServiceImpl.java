@@ -77,8 +77,8 @@ public class MpObjectServiceImpl {
     private BasicRelationServiceImpl basicRelationService;
     @Resource(name = "redisTemplate2")
     private RedisTemplate redisTemplate;
-    @Resource(name = "xkzxdmpKafkaTemplate")
-    private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
+    @Resource(name = "xkzxdmpCloudKafkaTemplate")
+    private KafkaTemplate<String, String> xkzxdmpCloudKafkaTemplate;
     @Resource
     private DmpFeignClient dmpFeignClient;
 
@@ -931,7 +931,7 @@ public class MpObjectServiceImpl {
         String str = JSONObject.toJSONStringWithDateFormat(messageModelDto, "yyyy-MM-dd HH:mm:ss", SerializerFeature.WriteMapNullValue);
         log.info("推送DMP设备台账数据为：{}", str);
         // 消息消费响应信息返回到响应队列，等待进一步处理
-        ListenableFuture<SendResult<String, String>> future = xkzxdmpKafkaTemplate.send(topic, str);
+        ListenableFuture<SendResult<String, String>> future = xkzxdmpCloudKafkaTemplate.send(topic, str);
         // 异步回调，确认响应信息生产是否成功
         future.addCallback(okResult -> log.info("推送DMP设备台账成功，offset:{} ", okResult.getRecordMetadata().offset()),
                 failResult -> log.error("推送DMP设备台账失败:{} ", failResult.getMessage()));

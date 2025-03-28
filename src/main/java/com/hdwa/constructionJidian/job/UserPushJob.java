@@ -44,7 +44,7 @@ public class UserPushJob extends IJobHandler {
             if (CollectionUtil.isNotEmpty(userLogList)) {
                 userLogList.forEach(userLogSendMessage -> {
                     log.info("推送DMP信科用户数据体：{}", JSONObject.toJSONString(userLogSendMessage));
-                    xkzxdmpKafkaTemplate.send(topic, JSONObject.toJSONString(userLogSendMessage));
+                    //xkzxdmpKafkaTemplate.send(topic, JSONObject.toJSONString(userLogSendMessage));
                     xkzxdmpCloudKafkaTemplate.send(topic, JSONObject.toJSONString(userLogSendMessage));
                 });
             }
