@@ -28,7 +28,6 @@ import com.hdwa.constructionJidian.core.vo.ObjectInfoPointVo;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.base.entity.QueryData;
-import com.redxun.core.entity.DmpInParam;
 import com.redxun.core.feign.DmpFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -47,6 +46,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
@@ -81,6 +81,8 @@ public class MpObjectServiceImpl {
     private KafkaTemplate<String, String> xkzxdmpCloudKafkaTemplate;
     @Resource
     private DmpFeignClient dmpFeignClient;
+
+    public static ConcurrentHashMap<String, List<Map<String, Object>>> OBJECT_ID_CACHE = new ConcurrentHashMap<>();
 
 
     //表格分为项目、建筑、楼层、空间、系统、设备六个sheet页。
@@ -757,7 +759,17 @@ public class MpObjectServiceImpl {
             }
             List<Map<String, Object>> mapList;
             try {
-                mapList = spaceClientFeignHandler.getByIds(objectId);
+                if (OBJECT_ID_CACHE.containsKey(objectId)) {
+                    log.warn("从缓存获取数据: objectId={}", objectId);
+                    mapList = OBJECT_ID_CACHE.get(objectId);
+                } else {
+                    mapList = spaceClientFeignHandler.getByIds(objectId);
+                    if (!CollectionUtils.isEmpty(mapList)) {
+                        OBJECT_ID_CACHE.put(objectId, mapList);
+                    } else {
+                        return null;
+                    }
+                }
             } catch (CustomException e) {
                 log.error("数据异常", e);
                 return null;

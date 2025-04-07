@@ -29,13 +29,16 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.util.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 import static com.hdwa.constructionJidian.constants.RelationModelEnum.EQ2SP;
@@ -80,6 +83,20 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
     @Autowired
     public BasicRelationServiceImpl(@org.springframework.context.annotation.Lazy MpObjectServiceImpl mpObjectService) {
         this.mpObjectService = Lazy.of(mpObjectService);
+    }
+
+    @Value("${exRedExePool:4}")
+    private Integer exRedExePool;
+
+    private ExecutorService executor;
+
+    @PostConstruct
+    public void init() {
+        executor = new ThreadPoolExecutor(
+                exRedExePool, exRedExePool * 2, 30, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(10000),
+                new ThreadPoolExecutor.CallerRunsPolicy()
+        );
     }
 
     /**
@@ -243,10 +260,14 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         if (CollectionUtils.isEmpty(list)) {
             return null;
         }
-        List<RelationDetailVo> data = new ArrayList<>();
-        for (BasicRelation basicRelation : list) {
-            data.add(getRelationDetailVo(basicRelation));
-        }
+        List<RelationDetailVo> data = Collections.synchronizedList(new ArrayList<>());
+        MpObjectServiceImpl.OBJECT_ID_CACHE = new ConcurrentHashMap<>(16);
+        List<CompletableFuture<Void>> futures = list.stream()
+                .map(basicRelation -> CompletableFuture.runAsync(() -> {
+                    data.add(getRelationDetailVo(basicRelation));
+                }, executor)).collect(Collectors.toList());
+
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         return data;
     }
 
@@ -260,8 +281,46 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
         if (CollectionUtils.isEmpty(list)) {
             return null;
         }
+
+        MpObjectServiceImpl.OBJECT_ID_CACHE = new ConcurrentHashMap<>(16);
+        // 预加载所有 constructionMappings 数据到内存（减少数据库查询）
+        Map<String, Set<String>> typeMappingCache = constructionMappingService.list()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        ConstructionMapping::getConstructionType,
+                        Collectors.mapping(ConstructionMapping::getType, Collectors.toSet())
+                ));
+
         List<RelationDetailVo> data = new ArrayList<>();
-        for (Map<String, Object> map : list) {
+
+        // 指定使用自定义线程池
+        List<CompletableFuture<Void>> futures = list.stream()
+                .map(map -> CompletableFuture.runAsync(() -> {
+                    BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
+                    try {
+                        if (ObjectUtils.isNotEmpty(map.get(Constant.TYPE))) {
+                            String relCode = String.valueOf(map.get(Constant.TYPE));
+                            String[] splitRelCode = relCode.split("2");
+
+                            if (splitRelCode.length == 2) {
+                                Set<String> oneSet = typeMappingCache.getOrDefault(splitRelCode[0], newHashSet(splitRelCode[0]));
+                                Set<String> twoSet = typeMappingCache.getOrDefault(splitRelCode[1], newHashSet(splitRelCode[1]));
+                                String newRelCode = generateCartesianProduct(oneSet, twoSet);
+                                relCode = newRelCode.isEmpty() ? "" : newRelCode.substring(0, newRelCode.length() - 1);
+                            }
+                            basicRelation.setRelCode(relCode);
+                        }
+                        data.add(getRelationDetailVo(basicRelation));
+                    } catch (Exception e) {
+                        log.error("处理数据异常, map={}", map, e);
+                    }
+                }, executor)).collect(Collectors.toList());
+
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+
+
+// 最终结果转换
+      /*  for (Map<String, Object> map : list) {
             BasicRelation basicRelation = JSON.parseObject(JSON.toJSONString(map), BasicRelation.class);
             if (ObjectUtils.isNotEmpty(map.get(Constant.TYPE))) {
                 String relCode = String.valueOf(map.get(Constant.TYPE));
@@ -286,8 +345,20 @@ public class BasicRelationServiceImpl extends SuperServiceImpl<BasicRelationMapp
                 basicRelation.setRelCode(relCode);
             }
             data.add(getRelationDetailVo(basicRelation));
-        }
+        }*/
         return data;
+    }
+
+    private Set<String> newHashSet(String element) {
+        Set<String> set = new HashSet<>();
+        set.add(element);
+        return set;
+    }
+
+    private String generateCartesianProduct(Set<String> setA, Set<String> setB) {
+        return setA.stream()
+                .flatMap(a -> setB.stream().map(b -> a + "2" + b))
+                .collect(Collectors.joining(","));
     }
 
     /**
