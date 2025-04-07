@@ -1,5 +1,6 @@
 package com.hdwa.constructionJidian.core.feignHandlder;
 
+import com.hdwa.constructionJidian.Exception.CustomException;
 import com.redxun.common.base.entity.JsonPageResult;
 import com.redxun.common.base.entity.JsonResult;
 import lombok.extern.slf4j.Slf4j;
@@ -10,16 +11,16 @@ public class ResultHandler {
 
     public static void jsonResult(JsonResult jsonResult) {
         if (!jsonResult.getSuccess()) {
-            log.error("调用中台接口失败：" + jsonResult);
+            throw new CustomException("调用中台接口失败");
         }
         if (ObjectUtils.isEmpty(jsonResult.getData())) {
-            log.error("调用中台接口结果为空：" + jsonResult);
+            throw new CustomException("调用中台接口结果为空");
         }
     }
 
     public static void jsonPageResult(JsonPageResult jsonPageResult) {
         if (!jsonPageResult.getSuccess()) {
-            log.error("调用中台接口失败：" + jsonPageResult);
+            throw new CustomException("调用中台接口失败");
         }
     }
 }
