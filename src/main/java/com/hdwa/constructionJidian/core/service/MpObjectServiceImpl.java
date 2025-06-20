@@ -59,6 +59,8 @@ public class MpObjectServiceImpl {
 
     @Value("${wzt.tenantId}")
     String tenantId;
+    @Value("${spring.kafka.xkzxdmp.cloud.topics}")
+    String cloudTopic;
     @Value("${spring.kafka.xkzxdmp.topics}")
     String topic;
     @Resource
@@ -79,6 +81,9 @@ public class MpObjectServiceImpl {
     private RedisTemplate redisTemplate;
     @Resource(name = "xkzxdmpCloudKafkaTemplate")
     private KafkaTemplate<String, String> xkzxdmpCloudKafkaTemplate;
+
+    @Resource(name = "xkzxdmpKafkaTemplate")
+    private KafkaTemplate<String, String> xkzxdmpKafkaTemplate;
     @Resource
     private DmpFeignClient dmpFeignClient;
 
@@ -943,7 +948,12 @@ public class MpObjectServiceImpl {
         String str = JSONObject.toJSONStringWithDateFormat(messageModelDto, "yyyy-MM-dd HH:mm:ss", SerializerFeature.WriteMapNullValue);
         log.info("推送DMP设备台账数据为：{}", str);
         // 消息消费响应信息返回到响应队列，等待进一步处理
-        ListenableFuture<SendResult<String, String>> future = xkzxdmpCloudKafkaTemplate.send(topic, str);
+        ListenableFuture<SendResult<String, String>> future = xkzxdmpCloudKafkaTemplate.send(cloudTopic, str);
+        try {
+            xkzxdmpKafkaTemplate.send(topic , str);
+        } catch (Exception e) {
+            log.error("发送DMP设备台账到慧云总部平台出现异常", e);
+        }
         // 异步回调，确认响应信息生产是否成功
         future.addCallback(okResult -> log.info("推送DMP设备台账成功，offset:{} ", okResult.getRecordMetadata().offset()),
                 failResult -> log.error("推送DMP设备台账失败:{} ", failResult.getMessage()));
