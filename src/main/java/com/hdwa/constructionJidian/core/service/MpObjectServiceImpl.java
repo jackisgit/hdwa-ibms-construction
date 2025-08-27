@@ -59,7 +59,7 @@ public class MpObjectServiceImpl {
 
     @Value("${wzt.tenantId}")
     String tenantId;
-    @Value("${spring.kafka.xkzxdmp.topics}")
+    @Value("${spring.kafka.xkzxdmp.cloud.topics}")
     String topic;
     @Resource
     private ConstructionMappingServiceImpl constructionMappingService;

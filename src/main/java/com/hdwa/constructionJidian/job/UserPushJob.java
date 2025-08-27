@@ -25,7 +25,7 @@ import java.util.List;
 @Component
 public class UserPushJob extends IJobHandler {
 
-    @Value("${spring.kafka.xkzxdmp.topics}")
+    @Value("${spring.kafka.xkzxdmp.cloud.topics}")
     String topic;
     @Autowired
     XinKeUserServiceImpl xinKeUserService;
