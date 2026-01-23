@@ -42,6 +42,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.util.concurrent.ListenableFuture;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
@@ -84,6 +85,29 @@ public class MpObjectServiceImpl {
 
     public static ConcurrentHashMap<String, List<Map<String, Object>>> OBJECT_ID_CACHE = new ConcurrentHashMap<>();
 
+
+    /**
+     * 启动时加载到内存的 信科设备/系统编码缓存
+     * key: classCode
+     * value: XkzxClassCodeDto
+     */
+    private final Map<String, XkzxClassCodeDto> xkzxClassCodeCache = new HashMap<>();
+
+    @PostConstruct
+    public void preloadXkzxClassCodeCache() {
+        log.warn("【启动初始化】开始加载 信科设备/系统类型 到内存缓存");
+        List<XkzxClassCodeDto> list = systemEquipmentTypeService.queryAllXkzxClassCode();
+        if (CollectionUtils.isEmpty(list)) {
+            log.warn("【启动初始化】未加载到任何设备类型数据");
+            return;
+        }
+        for (XkzxClassCodeDto dto : list) {
+            if (dto.getClassCode() != null) {
+                xkzxClassCodeCache.put(dto.getClassCode(), dto);
+            }
+        }
+        log.warn("【启动初始化】信科设备/系统类型内存缓存加载完成，共 {} 条", xkzxClassCodeCache.size());
+    }
 
     //表格分为项目、建筑、楼层、空间、系统、设备六个sheet页。
     //项目页字段包括：序号、项目名称、项目编码、项目ID（机电ID）、省市区、建筑层数、气候带、经度、纬度、开业时间。
@@ -923,17 +947,23 @@ public class MpObjectServiceImpl {
      * @param localName
      */
     private void sendMsg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
-        List<XkzxClassCodeDto> xkzxClassCodeDtos = systemEquipmentTypeService.queryXkzxClassCodeDto(classCode);
-        if (CollectionUtils.isEmpty(xkzxClassCodeDtos)) {
+        //缓存中获取
+        XkzxClassCodeDto xkzxClassCodeDto = xkzxClassCodeCache.get(classCode);
+        if (xkzxClassCodeDto == null) {
+            log.warn("未查询到缓存，从数据库中查询，对象id为：{}",objectId);
+            xkzxClassCodeDto = systemEquipmentTypeService.queryXkzxClassCodeDto(classCode).get(0);
+        }
+        if (xkzxClassCodeDto == null) {
             log.info("推送DMP设备台账失败，系统设备类型为空。对象id为：{}", objectId);
             return;
         }
-        String syClassCode = xkzxClassCodeDtos.get(0).getSyClassCode();
-        String eqClassCode = xkzxClassCodeDtos.get(0).getEqClassCode();
+        String syClassCode = xkzxClassCodeDto.getSyClassCode();
+        String eqClassCode = xkzxClassCodeDto.getEqClassCode();
         if (ObjectUtils.isEmpty(syClassCode) || ObjectUtils.isEmpty(eqClassCode)) {
             log.info("推送DMP设备台账失败，系统设备类型信科中心编码为空,跳过。对象id为：{},信科系统编码:{},信科设备编码:{}", objectId, syClassCode, eqClassCode);
             return;
         }
+
         List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
                 .getBasicObjectParamInfoPointDto(projectId, objectId, Constant.HUI_YUN_ZONG_BU_MING_CHENG);
         String mountSite = CollectionUtils.isEmpty(objectParamInfoPointDtos) ? null : objectParamInfoPointDtos.get(0).getOutParamId();

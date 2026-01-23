@@ -61,6 +61,19 @@
         </if>
     </select>
 
+    <!--    查询全量的映射数据-->
+    <select id="queryAllXkzxClassCode" resultType="com.hdwa.constructionJidian.core.dto.XkzxClassCodeDto">
+        SELECT
+            t1.CLASS_CODE_ AS classCode,
+            t1.XKZX_CODE_  AS eqClassCode,
+            t2.XKZX_CODE_  AS syClassCode
+        FROM w_system_equipment_type t1
+                 LEFT JOIN w_system_equipment_type t2
+                           ON t1.PARENT_ID_ = t2.CLASS_CODE_
+                               AND t2.TYPE_ = 'system'
+        WHERE t1.TYPE_ = 'equipment'
+    </select>
+
 </mapper>
 
 

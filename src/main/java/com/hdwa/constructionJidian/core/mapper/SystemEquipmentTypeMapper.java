@@ -22,4 +22,11 @@ public interface SystemEquipmentTypeMapper extends BaseDao<SystemEquipmentType> 
      */
     List<XkzxClassCodeDto> queryXkzxClassCodeDto(@Param("classCode") String classCode);
 
+    /**
+     * 查询所有XkzxClassCodeDto
+     *
+     * @return
+     */
+    List<XkzxClassCodeDto> queryAllXkzxClassCode();
+
 }

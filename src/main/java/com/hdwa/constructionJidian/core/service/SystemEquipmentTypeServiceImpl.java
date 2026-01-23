@@ -198,4 +198,12 @@ public class SystemEquipmentTypeServiceImpl extends SuperServiceImpl<SystemEquip
         return systemEquipmentTypeMapper.queryXkzxClassCodeDto(classCode);
     }
 
+    /**
+     * 查询所有XkzxClassCodeDto
+     * @return
+     */
+    public List<XkzxClassCodeDto> queryAllXkzxClassCode() {
+        return systemEquipmentTypeMapper.queryAllXkzxClassCode();
+    }
+
 }
