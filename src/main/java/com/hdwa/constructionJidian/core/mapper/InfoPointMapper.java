@@ -1,15 +1,13 @@
 package com.hdwa.constructionJidian.core.mapper;
 
-import com.hdwa.constructionJidian.core.dto.BasicObjectParamInfoPointDto;
-import com.hdwa.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
-import com.hdwa.constructionJidian.core.dto.InfoPointDto;
-import com.hdwa.constructionJidian.core.dto.InfoPointObjectParamDto;
+import com.hdwa.constructionJidian.core.dto.*;
 import com.hdwa.constructionJidian.core.entity.InfoPoint;
 import com.redxun.common.base.db.BaseDao;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 信息点定义表数据库访问层
@@ -69,4 +67,11 @@ public interface InfoPointMapper extends BaseDao<InfoPoint> {
      */
     List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(
             @Param("projectId") String projectId, @Param("objectId") String objectId, @Param("code") String code);
+
+    /**
+     * 获取一个广场的对象安装位置
+     * @param projectId
+     * @return
+     */
+    List<MountSiteDto> getMountSiteList(@Param("projectId") String projectId);
 }

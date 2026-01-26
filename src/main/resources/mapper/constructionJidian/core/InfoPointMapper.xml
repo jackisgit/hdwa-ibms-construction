@@ -344,6 +344,18 @@
             AND t4.CODE_ = #{code}
         </if>
     </select>
+
+    <select id="getMountSiteList" resultType="com.hdwa.constructionJidian.core.dto.MountSiteDto"
+            parameterType="java.lang.String">
+        select OBJECT_ID_ as objectId, OUT_PARAM_ID_ as outParamId
+        from w_basic_object_param
+        where PROJECT_ID_ = #{projectId}
+          and INFO_POINT_ID_ in (select id_
+                                 from w_info_point
+                                 where CODE_ = 'huiyunzongbumingcheng')
+          and OUT_PARAM_ID_ != '';
+    </select>
+
 </mapper>
 
 

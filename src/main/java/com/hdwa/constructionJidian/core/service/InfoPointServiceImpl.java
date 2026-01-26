@@ -2,10 +2,7 @@ package com.hdwa.constructionJidian.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
-import com.hdwa.constructionJidian.core.dto.BasicObjectParamInfoPointDto;
-import com.hdwa.constructionJidian.core.dto.InfoPointBasicObjectParamDto;
-import com.hdwa.constructionJidian.core.dto.InfoPointDto;
-import com.hdwa.constructionJidian.core.dto.InfoPointObjectParamDto;
+import com.hdwa.constructionJidian.core.dto.*;
 import com.hdwa.constructionJidian.core.entity.BasicObjectParam;
 import com.hdwa.constructionJidian.core.entity.InfoPoint;
 import com.hdwa.constructionJidian.core.mapper.InfoPointMapper;
@@ -23,6 +20,7 @@ import org.springframework.util.CollectionUtils;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -180,5 +178,21 @@ public class InfoPointServiceImpl extends SuperServiceImpl<InfoPointMapper, Info
      */
     public List<BasicObjectParamInfoPointDto> getBasicObjectParamInfoPointDto(String projectId, String objectId, String code) {
         return infoPointMapper.getBasicObjectParamInfoPointDto(projectId, objectId, code);
+    }
+
+    /**
+     * 获取一个广场的对象安装位置
+     *
+     * @param projectId
+     * @return
+     */
+    public Map<String, String> getMountSiteList(String projectId) {
+        List<MountSiteDto> list = infoPointMapper.getMountSiteList(projectId);
+        return list.stream()
+                .collect(Collectors.toMap(
+                        MountSiteDto::getObjectId,
+                        MountSiteDto::getOutParamId,
+                        (a, b) -> a
+                ));
     }
 }

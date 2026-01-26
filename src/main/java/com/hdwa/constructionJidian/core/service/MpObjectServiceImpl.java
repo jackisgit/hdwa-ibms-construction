@@ -880,10 +880,14 @@ public class MpObjectServiceImpl {
         String projectId = String.valueOf(map.get(Constant.JD_PROJECT_ID));
         log.info("同步广场:{}开始", projectId);
         String leaseProjectId = String.valueOf(map.get(Constant.LEASE_PROJECT_ID));
+
+        //查询这个广场的所有设备安装位置
+        Map<String, String> mountSiteMap = infoPointService.getMountSiteList(projectId);
+
         //同步设备台账
-        syncEquipmentLedgerByProjectId(projectId, leaseProjectId);
+        syncEquipmentLedgerByProjectId(projectId, leaseProjectId, mountSiteMap);
         //同步系统级设备台账
-        syncSystemLedgerByProjectId(projectId, leaseProjectId);
+        syncSystemLedgerByProjectId(projectId, leaseProjectId, mountSiteMap);
         log.info("同步广场:{}结束", projectId);
         return new AsyncResult(projectId);
     }
@@ -894,7 +898,7 @@ public class MpObjectServiceImpl {
      * @param projectId
      * @param leaseProjectId
      */
-    private void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId) {
+    private void syncEquipmentLedgerByProjectId(String projectId, String leaseProjectId, Map<String, String> mountSiteMap) {
         Map<String, String> params = new HashMap<>();
         params.put(Constant.JD_PROJECT_ID, projectId);
         params.put(Constant.TENANT_ID, tenantId);
@@ -908,10 +912,10 @@ public class MpObjectServiceImpl {
             return;
         }
         //遍历发送设备数据
-        for (int i = 0; i < data.size(); i++) {
-            Map<String, Object> map = data.get(i);
-            sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), String.valueOf(map.get(Constant.ID)),
-                    String.valueOf(map.get(Constant.LOCAL_NAME)));
+        for (Map<String, Object> map : data) {
+            String objectId = String.valueOf(map.get(Constant.ID));
+            sendMsg(projectId, leaseProjectId, String.valueOf(map.get(Constant.CLASS_CODE)), objectId,
+                    String.valueOf(map.get(Constant.LOCAL_NAME)), mountSiteMap.get(objectId));
         }
     }
 
@@ -921,7 +925,7 @@ public class MpObjectServiceImpl {
      * @param projectId
      * @param leaseProjectId
      */
-    public void syncSystemLedgerByProjectId(String projectId, String leaseProjectId) {
+    public void syncSystemLedgerByProjectId(String projectId, String leaseProjectId,Map<String, String> mountSiteMap) {
         //获取系统数据
         BasicSystem basicSystemParam = new BasicSystem();
         basicSystemParam.setProjectId(projectId);
@@ -931,9 +935,8 @@ public class MpObjectServiceImpl {
             return;
         }
         //遍历发送系统数据
-        for (int i = 0; i < basicSystems.size(); i++) {
-            final BasicSystem basicSystem = basicSystems.get(i);
-            sendMsg(projectId, leaseProjectId, basicSystem.getClassCode(), basicSystem.getId(), basicSystem.getLocalName());
+        for (final BasicSystem basicSystem : basicSystems) {
+            sendMsg(projectId, leaseProjectId, basicSystem.getClassCode(), basicSystem.getId(), basicSystem.getLocalName(), mountSiteMap.get(basicSystem.getId()));
         }
     }
 
@@ -946,27 +949,28 @@ public class MpObjectServiceImpl {
      * @param objectId
      * @param localName
      */
-    private void sendMsg(String projectId, String leaseProjectId, String classCode, String objectId, String localName) {
+    private void sendMsg(String projectId, String leaseProjectId, String classCode, String objectId, String localName, String mountSite) {
         //缓存中获取
         XkzxClassCodeDto xkzxClassCodeDto = xkzxClassCodeCache.get(classCode);
         if (xkzxClassCodeDto == null) {
-            log.warn("未查询到缓存，从数据库中查询，对象id为：{}",objectId);
+            log.warn("未查询到缓存，从数据库中查询，对象id为：{}", objectId);
             xkzxClassCodeDto = systemEquipmentTypeService.queryXkzxClassCodeDto(classCode).get(0);
         }
         if (xkzxClassCodeDto == null) {
-            log.info("推送DMP设备台账失败，系统设备类型为空。对象id为：{}", objectId);
+            log.warn("推送DMP设备台账失败，系统设备类型为空。对象id为：{}", objectId);
             return;
         }
         String syClassCode = xkzxClassCodeDto.getSyClassCode();
         String eqClassCode = xkzxClassCodeDto.getEqClassCode();
         if (ObjectUtils.isEmpty(syClassCode) || ObjectUtils.isEmpty(eqClassCode)) {
-            log.info("推送DMP设备台账失败，系统设备类型信科中心编码为空,跳过。对象id为：{},信科系统编码:{},信科设备编码:{}", objectId, syClassCode, eqClassCode);
+            log.warn("推送DMP设备台账失败，系统设备类型信科中心编码为空,跳过。对象id为：{},信科系统编码:{},信科设备编码:{}", objectId, syClassCode, eqClassCode);
             return;
         }
 
-        List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
+       /* List<BasicObjectParamInfoPointDto> objectParamInfoPointDtos = infoPointService
                 .getBasicObjectParamInfoPointDto(projectId, objectId, Constant.HUI_YUN_ZONG_BU_MING_CHENG);
-        String mountSite = CollectionUtils.isEmpty(objectParamInfoPointDtos) ? null : objectParamInfoPointDtos.get(0).getOutParamId();
+        String mountSite = CollectionUtils.isEmpty(objectParamInfoPointDtos) ? null : objectParamInfoPointDtos.get(0).getOutParamId();*/
+
         final MessageModelDto messageModelDto = fromModel(mountSite, leaseProjectId, syClassCode,
                 eqClassCode, buildBatchNo(projectId), objectId, localName);
         TypeUtils.compatibleWithJavaBean = true;
