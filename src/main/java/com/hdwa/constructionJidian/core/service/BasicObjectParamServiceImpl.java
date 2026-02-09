@@ -218,7 +218,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                 Page<ObjectInfoPointListVo> page = basicSystemService.page(queryData, false);
                 List<ObjectInfoPointListVo> list = page.getRecords();
                 for (ObjectInfoPointListVo obj : list) {
-                    buildData(data, obj.getClassCode(), obj.getProjectId(), code, name, obj.getId(), obj.getLocalName(), collectorCode);
+                    buildData(data, obj.getClassCode(), obj.getProjectId(), code, name, obj.getId(), obj.getLocalName(),obj.getLocalId(), collectorCode);
                 }
             } else {
                 projectIdParam = queryData.getParams().get(Constant.JD_PROJECT_ID);
@@ -237,7 +237,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
                             classCode = constructionMappingList.get(0).getClassCode();
                         }
                     }
-                    buildData(data, classCode, String.valueOf(obj.get(Constant.JD_PROJECT_ID)), code, name, String.valueOf(obj.get("id")),
+                    buildData(data, classCode, String.valueOf(obj.get(Constant.JD_PROJECT_ID)), code, name, String.valueOf(obj.get("id")), String.valueOf(obj.get(Constant.LOCAL_ID)),
                             String.valueOf(obj.get(Constant.LOCAL_NAME)), collectorCode);
                 }
             }
@@ -252,7 +252,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
      * 构建导出数据
      */
     private void buildData(List<InfoPointBasicObjectParamDto> data, String classCode, String projectId, String code, String name,
-                           String objectId, String localName, String collectorCode) {
+                           String objectId, String localId,String localName, String collectorCode) {
         InfoPointObjectParamDto infoPointObjectParamDto = new InfoPointObjectParamDto();
         infoPointObjectParamDto.setClassCode(classCode);
         infoPointObjectParamDto.setProjectId(projectId);
@@ -260,6 +260,7 @@ public class BasicObjectParamServiceImpl extends SuperServiceImpl<BasicObjectPar
         infoPointObjectParamDto.setCode(code);
         infoPointObjectParamDto.setName(name);
         infoPointObjectParamDto.setObjectId(objectId);
+        infoPointObjectParamDto.setLocalId(localId);
         infoPointObjectParamDto.setLocalName(localName);
         infoPointObjectParamDto.setCollectorCode(collectorCode);
         final List<InfoPointBasicObjectParamDto> infoPointBasicObjectParamDtoList = infoPointService.getInfoPointBasicObjectParamDto(infoPointObjectParamDto);

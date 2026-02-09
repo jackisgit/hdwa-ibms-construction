@@ -247,6 +247,7 @@
         SELECT
         t5.*,
         #{objectId} AS objectId,
+        #{localId} AS localId,
         #{localName} AS localName,
         t4.ID_ infoPointId,
         t4.CODE_ infoPointCode,

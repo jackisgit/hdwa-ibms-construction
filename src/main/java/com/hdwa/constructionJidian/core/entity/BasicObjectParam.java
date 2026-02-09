@@ -37,14 +37,14 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
     /**
      * 主键
      */
-    @Excel(name = "已绑定对象点位id", orderNum = "4", width = 25)
+    @Excel(name = "已绑定对象点位id", orderNum = "5", width = 25)
     @TableId(value = "ID_", type = IdType.INPUT)
     private String id;
     /**
      * 信息点id
      */
     @TableField(value = "INFO_POINT_ID_")
-    @Excel(name = "点位id", orderNum = "3", width = 25)
+    @Excel(name = "点位id", orderNum = "4", width = 25)
     @NotBlank(message = "请选择点位")
     private String infoPointId;
     /**
@@ -57,7 +57,7 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
      * 采集器编号，如果为空则向上查找。点位→(设备→)系统
      */
     @TableField(value = "COLLECTOR_CODE_")
-    @Excel(name = "采集器编号", orderNum = "7", width = 25)
+    @Excel(name = "采集器编号", orderNum = "8", width = 25)
     private String collectorCode;
     /**
      * 创建人名称
@@ -85,36 +85,36 @@ public class BasicObjectParam extends BaseExtEntity<java.lang.String> {
      * 运算符
      */
     @TableField(value = "OPERATOR_")
-    @Excel(name = "运算符", orderNum = "9", width = 25)
+    @Excel(name = "运算符", orderNum = "10", width = 25)
     private String operator;
     /**
      * 参数
      */
     @TableField(value = "OPERATOR_PARAM_")
-    @Excel(name = "参数", orderNum = "10", width = 25)
+    @Excel(name = "参数", orderNum = "11", width = 25)
     private String operatorParam;
     /**
      * 控制语句
      */
-    @Excel(name = "控制语句", orderNum = "11", width = 25)
+    @Excel(name = "控制语句", orderNum = "12", width = 25)
     @TableField(value = "OPERATOR_CONTROL_")
     private String operatorControl;
     /**
      * 状态语句
      */
-    @Excel(name = "状态语句", orderNum = "12", width = 25)
+    @Excel(name = "状态语句", orderNum = "13", width = 25)
     @TableField(value = "OPERATOR_STATUS_")
     private String operatorStatus;
     /**
      * 子系统地址
      */
-    @Excel(name = "子系统地址", orderNum = "13", width = 25)
+    @Excel(name = "子系统地址", orderNum = "14", width = 25)
     @TableField(value = "OUT_PARAM_ID_")
     private String outParamId;
     /**
      * 子系统地址
      */
-    @Excel(name = "读数", orderNum = "14", width = 25)
+    @Excel(name = "读数", orderNum = "15", width = 25)
     @TableField(value = "READING_")
     private String reading;
     /**

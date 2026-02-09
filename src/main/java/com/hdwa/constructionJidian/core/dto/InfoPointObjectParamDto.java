@@ -12,5 +12,7 @@ public class InfoPointObjectParamDto extends InfoPointDto {
 
     private String collectorCode;
 
+    private String localId;
+
     private String localName;
 }
